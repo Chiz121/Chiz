@@ -335,6 +335,66 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .pttkey{flex:none;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--tx);font-weight:700}
 .pttkey.listen{border-color:var(--acc);color:var(--acc);animation:pulse2 1s infinite}
 @keyframes pulse2{50%{opacity:.45}}
+/* ===== Ana sayfa (Discord tarzı arkadaş paneli) ===== */
+.home-side,.home-main{display:none}
+.app.home{grid-template-columns:72px 264px 1fr}
+.app.home .home-side,.app.home .home-main{display:flex}
+.app.home .chat,.app.home .ban,.app.home #list,.app.home .main>:not(.home-main){display:none}
+.home-side{flex:1;min-height:0;flex-direction:column;padding:12px 8px 0;gap:3px}
+.hs-search{padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--rail);color:var(--tx);margin-bottom:8px}
+.hs-search:focus{outline:none;border-color:var(--acc)}
+.hn{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border-radius:10px;color:var(--mut);font-weight:600;text-align:left}
+.hn:hover{background:var(--line);color:var(--tx)}.hn.on{background:var(--card);color:var(--tx)}
+.hn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cnt{margin-left:auto;min-width:20px;padding:1px 6px;border-radius:99px;background:#e5484d;color:#fff;font-size:12px;font-weight:700;text-align:center}
+.cnt[hidden]{display:none}
+.hgrp{display:flex;align-items:center;justify-content:space-between;color:var(--mut);font-size:12px;font-weight:700;padding:14px 10px 4px}
+.hgrp button{font-size:18px;line-height:1;color:var(--mut);width:24px;height:24px;border-radius:6px}
+.hgrp button:hover{color:var(--tx);background:var(--line)}
+.hs-list{flex:1;overflow:auto;min-height:0}
+.hrow{display:flex;align-items:center;gap:12px;padding:7px 10px;border-radius:10px;cursor:pointer}
+.hrow:hover{background:var(--line)}
+.hrow.off{opacity:.55}.hrow.off:hover{opacity:.9}
+.hav{position:relative;flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
+.hdot{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;border:3px solid var(--panel);background:#2fd08a}
+.hdot.busy{background:#e5484d}.hdot.away{background:#f5a623}.hdot.off{background:#7a7194}
+.hi{min-width:0;flex:1;line-height:1.25}
+.hi b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hi span{display:block;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hj{flex:none;width:28px;height:28px;border-radius:8px;background:var(--card);color:var(--acc);font-size:11px}
+.vbar{display:flex;align-items:center;gap:8px;margin:6px 0 0;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600}
+.vbar[hidden]{display:none}
+.vbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#2fd08a}
+.vbar button{padding:5px 10px;border-radius:8px;background:var(--acc);color:#fff;font-size:12px;font-weight:700}
+.home-main{flex:1;min-width:0;min-height:0;flex-direction:column}
+.hm-top{display:flex;align-items:center;gap:6px;padding:14px 24px;border-bottom:1px solid var(--line)}
+.hm-top h1{font-size:18px;font-weight:800;margin-right:14px}
+.ht{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;color:var(--mut);font-weight:600}
+.ht:hover{background:var(--line);color:var(--tx)}.ht.on{background:var(--card);color:var(--tx)}
+.ht.add{background:var(--acc);color:#fff;margin-left:8px}
+.hm-body{flex:1;overflow:auto;padding:18px 24px}
+.hm-h{color:var(--mut);font-size:12px;font-weight:700;margin-bottom:8px}
+.hm-body .hrow{padding:12px 14px;border-top:1px solid var(--line);border-radius:12px}
+.hm-body .hav{width:42px;height:42px;font-size:16px}
+.hm-body .hdot{border-color:var(--bg)}
+.hact{display:flex;gap:8px}
+.hact button{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+.hact button:hover{background:var(--line)}
+.hact .ok{color:#2fd08a}.hact .no{color:#e5484d}
+.hempty{color:var(--mut);text-align:center;padding:36px 12px;line-height:1.6}
+.hadd{max-width:560px}
+.hadd h2{font-size:17px;font-weight:800;margin-bottom:4px}
+.hadd .codeRow{display:flex;gap:8px;align-items:center;margin-top:10px}
+.hadd input{flex:1;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);letter-spacing:1px}
+.hadd input:focus{outline:none;border-color:var(--acc)}
+.hadd .codeRow button{padding:11px 16px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700}
+.hadd b{font-size:20px;letter-spacing:2px}
+.me .mb{flex:none;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--mut)}
+.me .mb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.me .mb:hover{background:var(--line);color:var(--tx)}
+.me .mb[aria-pressed="true"]{color:#e5484d}
+#meMic{margin-left:auto}
+.me .gear{margin-left:0}
 </style>
 </head>
 <body>
@@ -360,9 +420,33 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
   <aside class="side">
     <div class="ban">Gece Ekibi</div>
     <div class="list" id="list"></div>
-    <div class="me"><div class="a">SN</div><div><b>Sen</b><div class="st">Çevrimiçi</div></div><button class="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></div>
+    <div class="home-side" id="homeSide">
+      <input class="hs-search" id="hsSearch" placeholder="Arkadaşlarda ara…" aria-label="Arkadaşlarda ara">
+      <button class="hn on" id="hnFr"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Arkadaşlar</button>
+      <button class="hn" id="hnReq"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Arkadaş istekleri<span class="cnt" id="hnReqCnt" hidden>0</span></button>
+      <button class="hn" id="hnRooms"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Ses odaları</button>
+      <div class="hgrp"><span>ARKADAŞLAR — <b id="hsCnt">0</b></span><button id="hsAdd" title="Arkadaş ekle" aria-label="Arkadaş ekle">+</button></div>
+      <div class="hs-list" id="hsList"></div>
+      <div class="vbar" id="hsVoice" hidden><span id="hsVoiceTxt"></span><button id="hsBack">Odaya dön</button></div>
+    </div>
+    <div class="me"><div class="a">SN</div><div><b>Sen</b><div class="st">Çevrimiçi</div></div><button class="mb" id="meMic" aria-label="Mikrofon"></button><button class="mb" id="meDeaf" aria-label="Sesi kapat"></button><button class="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></div>
   </aside>
   <main class="main">
+    <section class="home-main" id="homeMain">
+      <div class="hm-top"><h1>Arkadaşlar</h1>
+        <button class="ht on" data-t="online">Çevrimiçi</button><button class="ht" data-t="all">Tümü</button>
+        <button class="ht" data-t="pending">Bekleyen<span class="cnt" id="htCnt" hidden>0</span></button>
+        <button class="ht add" data-t="add">Arkadaş ekle</button></div>
+      <div class="hm-body">
+        <div id="hmList"></div>
+        <div class="hadd" id="hmAdd" hidden>
+          <h2>Arkadaş ekle</h2><p class="st">Arkadaşının Chiz kodunu yaz, ona istek gitsin.</p>
+          <div class="codeRow"><input id="hmInput" maxlength="9" placeholder="K7QW-2M4X" aria-label="Arkadaş kodu"><button id="hmBtn">İstek gönder</button></div>
+          <h2 style="margin-top:26px">Senin kodun</h2><p class="st">Bu kodu arkadaşına ver.</p>
+          <div class="codeRow"><b id="hmCode">—</b><button id="hmCopy">Kopyala</button></div>
+        </div>
+      </div>
+    </section>
     <header class="top"><h1 id="title"></h1><span class="st" id="count"></span><span class="pill"><i></i><span id="ping">Bağlanıyor</span></span><button class="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></header>
     <section class="screens" id="screens"></section>
     <section class="stage" id="stage" aria-live="polite"></section>
@@ -976,11 +1060,11 @@ $("selfTest").onclick = async () => {
 $("fixMic").onclick = () => {
   $("fixInfo").textContent = "Çalıştırılıyor…";
   // Electron IPC varsa scripti çalıştır
-  if (window.require) {
+  if (window.chizDesktop) {
     try {
-      const { ipcRenderer } = window.require("electron");
+      const ipcRenderer = { invoke: () => window.chizDesktop.fixMic(), send: () => window.chizDesktop.openScripts() };
       ipcRenderer.invoke("fix-mic").then(r => {
-        $("fixInfo").textContent = r;
+        $("fixInfo").textContent = r.output || "";
         toast(r.success ? "Windows mikrofon ayarları düzeltildi!" : "Script çalıştırılamadı, link tıkla.");
         if (r.url) { const a = document.createElement("a"); a.href = r.url; a.textContent = "Dükkan fix-mic.ps1"; a.onclick = e => { e.preventDefault(); ipcRenderer.send("open-script"); }; $("fixInfo").appendChild(a); }
       }).catch(e => {
@@ -1179,6 +1263,7 @@ $("addBtn").onclick = () => {
 };
 $("addCode").onkeydown = e => { if (e.key === "Enter") $("addBtn").click(); };
 function renderFr() {
+  renderHome();
   $("myCode").textContent = CODE;
   const n = FR.requests.length, badge = $("frBadge");
   badge.textContent = n; badge.hidden = !n;
@@ -1505,7 +1590,6 @@ function stopShare() {
   Object.values(peers).forEach(st => {
     if (st.vs) { try { st.pc.removeTrack(st.vs); } catch {} st.vs = null; }
     if (st.sat) { try { st.pc.removeTrack(st.sat); } catch {} st.sat = null; }
-    if (st.sa) st.sa.srcObject = null;
   });
   delete shares[me.id]; delete kinds[me.id]; screen = null; vkind = null; renderScreens(); setBtn();
   send({ t: "share", on: false });
@@ -1566,13 +1650,13 @@ $("pFile").onchange = e => {
 $("sCam").onchange = e => { S.cam = e.target.value; saveS(); };
 // ===== Title bar (Electron-only) =====
 (function(){
-  const isElectron = navigator.userAgent.includes("Electron") || (window.require && window.require("electron"));
+  const isElectron = navigator.userAgent.includes("Electron");
   if (!isElectron) return;
   const tb = $("titlebar");
   tb.style.display = "flex";
   const main = document.querySelector(".app");
   main.style.paddingTop = "38px";
-  const ipc = (() => { try { return window.require("electron").ipcRenderer; } catch { return null; } })();
+  const ipc = window.chizDesktop ? { send: ch => ({ "chiz-win-min": window.chizDesktop.min, "chiz-win-max": window.chizDesktop.max, "chiz-win-close": window.chizDesktop.close })[ch]() } : null;
   if (!ipc) return;
   $("tbMin").onclick = () => ipc.send("chiz-win-min");
   $("tbMax").onclick = () => ipc.send("chiz-win-max");
@@ -1583,6 +1667,87 @@ $("sCam").onchange = e => { S.cam = e.target.value; saveS(); };
   if (navigator.userAgent.includes("Electron")) return s.remove(); // masaüstünde yerel açılış ekranı var
   setTimeout(() => { s.classList.add("out"); setTimeout(() => s.remove(), 600); }, 1900);
 })();
+
+// ===== Ana sayfa: Discord tarzı arkadaş paneli =====
+var hTab = "online", hQuery = "", hView = "rooms";
+function hStText(f) { return !f.online ? "Çevrimdışı" : f.room ? "🔊 " + f.room : (STXT[f.status] || "Çevrimiçi"); }
+function hAv(f, noDot) {
+  const i = safeImg(f.avatar), c = f.color || col(f.name || "?");
+  return `<div class="hav" style="background:${i ? `url('${i}') center/cover` : esc(c)}">${i ? "" : esc((f.name || "?")[0])}${noDot ? "" : `<i class="hdot ${f.online ? (f.status || "online") : "off"}"></i>`}</div>`;
+}
+function hRow(f, big) {
+  const join = f.online && f.room ? `<button class="hj" data-jump="${esc(f.room)}" title="Odaya katıl" aria-label="Odaya katıl">${big ? "🔊" : "▶"}</button>` : "";
+  const act = big ? `<div class="hact"><button title="Mesaj gönder" aria-label="Mesaj gönder">💬</button>${join}<button data-rm="${esc(f.code)}" title="Arkadaşlıktan çıkar" aria-label="Arkadaşlıktan çıkar">✕</button></div>` : join;
+  return `<div class="hrow ${f.online ? "" : "off"}" data-code="${esc(f.code)}" data-name="${esc(f.name)}">${hAv(f)}<div class="hi"><b>${esc(f.name)}</b><span>${esc(hStText(f))}</span></div>${act}</div>`;
+}
+function renderHome() {
+  const tab = hTab || "online", q = (hQuery || "").trim().toLowerCase();
+  const L = (FR.list || []).slice().sort((a, b) => (b.online - a.online) || String(a.name).localeCompare(String(b.name), "tr"));
+  const vis = q ? L.filter(f => String(f.name).toLowerCase().includes(q)) : L;
+  const reqs = FR.requests || [], n = reqs.length;
+  $("hsCnt").textContent = L.length;
+  $("hsList").innerHTML = vis.length ? vis.map(f => hRow(f)).join("") : `<p class="hempty">${L.length ? "Sonuç yok" : "Henüz arkadaşın yok.<br>Yukarıdaki + ile ekle."}</p>`;
+  ["hnReqCnt", "htCnt"].forEach(id => { $(id).textContent = n; $(id).hidden = !n; });
+  $("hnFr").classList.toggle("on", tab !== "pending");
+  $("hnReq").classList.toggle("on", tab === "pending");
+  document.querySelectorAll(".ht").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+  $("hmAdd").hidden = tab !== "add"; $("hmList").hidden = tab === "add";
+  $("hmCode").textContent = CODE;
+  let html = "";
+  if (tab === "pending") {
+    html = `<div class="hm-h">BEKLEYEN İSTEKLER — ${n}</div>` + (n ? reqs.map(r => `<div class="hrow" data-code="${esc(r.code)}">${hAv({ name: r.name }, true)}<div class="hi"><b>${esc(r.name)}</b><span>${esc(r.code)}</span></div><div class="hact"><button class="ok" data-ac="${esc(r.code)}" title="Kabul et" aria-label="Kabul et">✓</button><button class="no" data-de="${esc(r.code)}" title="Reddet" aria-label="Reddet">✕</button></div></div>`).join("") : '<p class="hempty">Bekleyen istek yok.</p>');
+  } else if (tab !== "add") {
+    const arr = tab === "online" ? vis.filter(f => f.online) : vis;
+    html = `<div class="hm-h">${tab === "online" ? "ÇEVRİMİÇİ" : "TÜM ARKADAŞLAR"} — ${arr.length}</div>` + (arr.length ? arr.map(f => hRow(f, true)).join("") : `<p class="hempty">${tab === "online" ? "Şu an çevrimiçi arkadaşın yok." : "Henüz arkadaşın yok. “Arkadaş ekle” sekmesinden kodla ekleyebilirsin."}</p>`);
+  }
+  $("hmList").innerHTML = html;
+}
+function setView(v) {
+  hView = v;
+  document.querySelector(".app").classList.toggle("home", v === "home");
+  const sv = [...document.querySelectorAll(".rail .srv:not(.frbtn)")];
+  $("frOpen").classList.toggle("on", v === "home");
+  if (v === "home") sv.forEach(b => { b.dataset.was = b.classList.contains("on") ? "1" : ""; b.classList.remove("on"); });
+  else if (!sv.some(b => b.classList.contains("on"))) (sv.find(b => b.dataset.was) || sv[0]).classList.add("on");
+  if (v === "home") renderHome();
+}
+function hClick(e) {
+  const t = e.target;
+  const j = t.closest("[data-jump]"); if (j) { e.stopPropagation(); setView("rooms"); join(j.dataset.jump); return; }
+  const rm = t.closest("[data-rm]");
+  if (rm) { e.stopPropagation(); const row = rm.closest(".hrow"); if (confirm((row ? row.dataset.name : "Bu kişi") + " arkadaşlıktan çıkarılsın mı?")) send({ t: "friend-remove", code: rm.dataset.rm }); return; }
+  const ac = t.closest("[data-ac]"); if (ac) return send({ t: "friend-accept", code: ac.dataset.ac });
+  const de = t.closest("[data-de]"); if (de) return send({ t: "friend-decline", code: de.dataset.de });
+  const row = t.closest(".hrow"); if (row && row.dataset.name) openDM(row.dataset.code, row.dataset.name);
+}
+$("hsList").onclick = hClick; $("hmList").onclick = hClick;
+$("frOpen").onclick = () => setView("home");
+document.querySelectorAll(".rail .srv:not(.frbtn)").forEach(b => b.onclick = () => { setView("rooms"); document.querySelectorAll(".rail .srv:not(.frbtn)").forEach(x => x.classList.toggle("on", x === b)); });
+$("hnFr").onclick = () => { hTab = "online"; renderHome(); };
+$("hnReq").onclick = () => { hTab = "pending"; renderHome(); };
+$("hnRooms").onclick = () => setView("rooms");
+$("hsAdd").onclick = () => { hTab = "add"; renderHome(); setTimeout(() => $("hmInput").focus(), 0); };
+document.querySelectorAll(".ht").forEach(b => b.onclick = () => { hTab = b.dataset.t; renderHome(); if (hTab === "add") setTimeout(() => $("hmInput").focus(), 0); });
+$("hsSearch").oninput = e => { hQuery = e.target.value; renderHome(); };
+$("hmBtn").onclick = () => {
+  const v = $("hmInput").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (v.length < 8) return toast("Kod 8 haneli olmalı (örn: K7QW-2M4X)");
+  send({ t: "friend-add", code: v.slice(0, 4) + "-" + v.slice(4, 8) }); $("hmInput").value = "";
+};
+$("hmInput").onkeydown = e => { if (e.key === "Enter") $("hmBtn").click(); };
+$("hmCopy").onclick = () => {
+  if (navigator.clipboard) navigator.clipboard.writeText(CODE).then(() => toast("Kodun kopyalandı")).catch(() => toast("Kodun: " + CODE));
+  else toast("Kodun: " + CODE);
+};
+$("hsBack").onclick = () => setView("rooms");
+setInterval(() => { if (hView !== "home") return; $("hsVoice").hidden = !room; if (room) $("hsVoiceTxt").textContent = "🔊 Bağlısın · " + room; }, 1000);
+// Sol alt profil kutusu: mikrofon / kulaklık kısayolları (dock'taki düğmeleri yansıtır)
+function syncMe() {
+  [["mic", "meMic"], ["deaf", "meDeaf"]].forEach(([a, b]) => { const s = $(a), d = $(b); d.innerHTML = s.innerHTML; d.setAttribute("aria-pressed", s.getAttribute("aria-pressed") || "false"); });
+}
+["mic", "deaf"].forEach(id => new MutationObserver(syncMe).observe($(id), { attributes: true, childList: true, subtree: true }));
+$("meMic").onclick = () => $("mic").click(); $("meDeaf").onclick = () => $("deaf").click();
+syncMe(); renderHome();
 
 </script>
 </body>
