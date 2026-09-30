@@ -70,22 +70,33 @@ app.whenReady().then(() => {
     pickerWin = null;
   };
   session.defaultSession.setDisplayMediaRequestHandler(async (_req, cb) => {
-    denyDisplay(); // açık seçim varsa önce onu iptal et
+    denyDisplay();
     displayCb = cb;
+    console.log("[Chiz] Ekran paylaşımı isteği alındı");
+    // Timeout: 8 sn içinde cb çağrılmazsa otomatik ilk ekranı ver
+    const timeout = setTimeout(() => {
+      if (!displayCb) return;
+      console.log("[Chiz] Ekran paylaşımı timeout → otomatik ilk ekran");
+      desktopCapturer.getSources({ types: ["screen"] }).then(s => {
+        if (displayCb) { try { displayCb(s.length ? { video: s[0] } : {}); } catch {} displayCb = null; }
+      }).catch(() => { if (displayCb) { try { displayCb({}); } catch {} displayCb = null; } });
+    }, 8000);
     try {
       const sources = await desktopCapturer.getSources({
         types: ["screen", "window"], fetchWindowIcons: true, thumbnailSize: { width: 320, height: 180 }
       });
+      clearTimeout(timeout);
       if (!displayCb) return;
-      pickSources = sources.filter(s => !/Chiz|Paylaşılacak/.test(s.name)); // kendi pencerelerimiz listelenmesin
+      pickSources = sources.filter(s => !/Chiz|Paylaşılacak/.test(s.name));
+      console.log("[Chiz] Kaynaklar: " + pickSources.length + " adet");
       if (!pickSources.length) { if (displayCb) { try { displayCb({}); } catch {} displayCb = null; } return; }
       openPicker();
     } catch (err) {
-      // Fallback: picker açamazsa ilk ekranı direkt ver
-      console.log("Display capture hatası:", err && err.message);
+      clearTimeout(timeout);
+      console.log("[Chiz] Display capture hatası:", err && err.message);
       if (displayCb) {
         desktopCapturer.getSources({ types: ["screen"] }).then(s => {
-          if (displayCb) { displayCb(s.length ? { video: s[0] } : {}); displayCb = null; }
+          if (displayCb) { try { displayCb(s.length ? { video: s[0] } : {}); } catch {} displayCb = null; }
         }).catch(() => { if (displayCb) { try { displayCb({}); } catch {} displayCb = null; } });
       }
     }
