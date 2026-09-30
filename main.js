@@ -119,7 +119,8 @@ app.whenReady().then(() => {
   });
   const win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 900, minHeight: 600, show: false,
-    backgroundColor: "#0f0c1a", title: "Chiz", frame: false, autoHideMenuBar: true
+    backgroundColor: "#0f0c1a", title: "Chiz", frame: false, autoHideMenuBar: true,
+    webPreferences: { nodeIntegration: true, contextIsolation: false }
   });
   win.setMenuBarVisibility(false);
   let shown = false;
