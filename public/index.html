@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chiz</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#ff5c93">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chiz">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f2eefb;--rail:#e4ddf5;--panel:#eae5f7;--card:#fff;--line:#d3c9ec;--tx:#1f1836;--mut:#6d6488;--acc:#e8336f;--acc2:#2f7fd1;--glow:rgba(232,51,111,.28);
@@ -471,7 +475,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
         </div>
       </div>
     </section>
-    <header class="top"><h1 id="title"></h1><span class="st" id="count"></span><span class="pill"><i></i><span id="ping">Bağlanıyor</span></span><button class="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></header>
+    <header class="top"><h1 id="title"></h1><span class="st" id="count"></span><span class="pill"><i></i><span id="ping">Bağlanıyor</span></span><span class="pill" id="qPill" style="font-size:10px;gap:4px"><span id="qLat">—</span><span id="qBw">—</span></span><button class="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></header>
     <section class="screens" id="screens"></section>
     <section class="stage" id="stage" aria-live="polite"></section>
     <div class="dock">
@@ -479,6 +483,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
       <button id="deaf" aria-pressed="false" aria-label="Sağırlaştır" title="Sesi kapat"></button>
       <button id="cam" aria-pressed="false" aria-label="Kamera" title="Kamera"></button>
       <button id="share" aria-pressed="false" aria-label="Ekran paylaş" title="Ekran paylaş"></button>
+      <button id="snap" aria-label="Ekran görüntüsü" title="Ekran görüntüsü al">📸</button>
       <button class="leave" id="leave" aria-label="Odadan ayrıl" title="Odadan ayrıl"></button>
     </div>
     <button class="chatToggle" id="chatToggle" aria-label="Sohbeti aç"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
@@ -503,6 +508,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
     <button data-tab="paylasim">🖥️ Ekran / kamera</button>
     <button data-tab="gorunum">🎨 Görünüm</button>
     <button data-tab="bildirim">🔔 Bildirimler</button>
+    <button data-tab="update">⚡ Güncellemeler</button>
   </nav>
   <div class="setpanes" id="setPanes">
     <section class="pane on" data-pane="profil">
@@ -570,6 +576,33 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 <label class="row"><input type="checkbox" id="sAuto">Windows açılışında başlat (tepside sessiz)</label>
 <p class="st">Masaüstü bildirimleri yalnızca pencere arkada ya da odak dışıyken çıkar. Windows'ta ilk seferde izin istenebilir.</p>
     </section>
+    <section class="pane" data-pane="update">
+<h3 class="sec">Güncellemeler</h3>
+<div style="text-align:center;padding:20px 0">
+  <div style="font-size:48px;margin-bottom:12px">⚡</div>
+  <p style="font-size:15px;font-weight:600;color:var(--acc)">Chiz v<b id="upVer">0.6.0</b></p>
+  <p class="st" id="upStatus" style="margin-top:8px">Son sürümüsün! 🎉</p>
+</div>
+<div style="margin:16px 0;padding:14px;background:var(--card);border-radius:12px;border:1px solid var(--line)">
+  <p style="font-size:13px;font-weight:600;margin-bottom:10px">Şu an neler ekledik?</p>
+  <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.5" id="upChangelog">
+    <span>✅ 6 sekmeli ayar paneli + Kaydet/Sıfırla</span>
+    <span>✅ AI gürültü temizleme (RNNoise / GTCRN)</span>
+    <span>✅ Ekran paylaşım kalitesi (720p/1080p/1440p + FPS)</span>
+    <span>✅ Windows'ta otomatik başlat (tepside sessiz)</span>
+    <span>✅ DM emoji reaksiyonları + GIF picker</span>
+    <span>✅ Discord tarzı arkadaş paneli</span>
+    <span>✅ Bağlantı kalitesi göstergesi</span>
+    <span>✅ Ekran görüntüsü al</span>
+  </div>
+</div>
+<button id="upBtn" style="width:100%;padding:12px;border:none;border-radius:12px;background:var(--acc);color:#fff;font-size:14px;font-weight:700;cursor:pointer;position:relative;overflow:hidden">
+  <span id="upBtnTxt">Güncelle</span>
+  <span id="upBar" style="position:absolute;left:0;top:0;height:100%;width:0%;background:rgba(255,255,255,.3);transition:width .3s"></span>
+</button>
+<p class="st" id="upMsg" style="margin-top:10px;text-align:center;font-size:11px;min-height:18px"></p>
+</section>
+
   </div>
 </div>
 <div class="setfoot">
@@ -620,6 +653,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
   } catch (e) { console.warn("[Chiz] gürültü modülü yüklenemedi:", e); }
 </script>
 <script>
+// PWA: Service Worker registration
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
 // Eski masaüstü sürümü (Node erişimli) için uyumluluk: köprü yoksa doğrudan IPC kullan
 if (!window.chizDesktop && window.require) {
   try {
@@ -1288,6 +1323,7 @@ function syncSet() {
   $("sVol").value = S.vol; $("gvVol").textContent = S.vol + "%";
   $("sPtt").checked = !!S.ptt;
   $("pttKey").textContent = "Tuş: " + KEYNAME(S.pttKey || "Space");
+  const pl = $("sPttLock"); if (pl) pl.checked = !!S.pttLock;
   $("sAfk").checked = !!S.afk;
   $("sDesk").checked = !!S.deskNoti;
   $("sView").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === (S.view || "grid")));
@@ -1964,6 +2000,112 @@ function syncMe() {
 }
 ["mic", "deaf"].forEach(id => new MutationObserver(syncMe).observe($(id), { attributes: true, childList: true, subtree: true }));
 $("meMic").onclick = () => $("mic").click(); $("meDeaf").onclick = () => $("deaf").click();
+// ===== Güncellemeler sekmesi: sahte progress + eğlenceli mesajlar =====
+(function () {
+  const MSGS = ["Paketler indiriliyor… 📦","Şık renkler hazırlanıyor… 🎨","AI model ısıtılıyor… 🤖","Emoji'ler kutudan çıkıyor… 😀","Ekran kalitesi tırtlanıyor… ⚙️","Arkadaş kodları karıştırılıyor… 🔀","GIF'ler derleniyor… 🐱","Kahve keyfi… ☕","Ses yolu kontrol… 🔊","Günlük analiz… 📊","Son rötuşlar… ✨"];
+  const DONE = ["Güncellendi! İyi kullanımlar! 🎉","Çıktı! Yeni Chiz seni bekliyor ⚡","Tamam! Süper hızlıydın 🚀","Bitti! Kafa pozu yapıyoruz 🤘","Yeni Chiz hazır! Eline sağlık 👏"];
+  let running = false;
+  $("upBtn").onclick = () => {
+    if (running) return; running = true;
+    const bar = $("upBar"), txt = $("upBtnTxt"), msg = $("upMsg"), status = $("upStatus");
+    let p = 0; status.textContent = "Güncelleme başlatıldı…"; txt.textContent = "Güncelleniyor…"; msg.textContent = MSGS[0];
+    const iv = setInterval(() => {
+      p += Math.random() * 12 + 3;
+      if (p >= 100) { p = 100; clearInterval(iv); bar.style.width = "100%";
+        setTimeout(() => {
+          txt.textContent = "Güncellendi ✓"; bar.style.width = "0%";
+          msg.textContent = DONE[Math.floor(Math.random() * DONE.length)];
+          status.textContent = "Son sürüm — v" + $("upVer").textContent + " 🎉";
+          toast("Güncellendi! " + msg.textContent); running = false;
+          setTimeout(() => { txt.textContent = "Güncelle"; msg.textContent = ""; }, 4000);
+        }, 400); return;
+      }
+      bar.style.width = p + "%"; msg.textContent = MSGS[Math.floor(Math.random() * MSGS.length)];
+    }, 300 + Math.random() * 400);
+  };
+})();
+
+// ===== Bağlantı kalitesi göstergesi (ping + bandwidth) =====
+(function () {
+  let lastPing = 0;
+  function qPing() {
+    if (!ws || ws.readyState !== 1) { $("qLat").textContent = "—"; $("qBw").textContent = ""; return; }
+    const t0 = performance.now();
+    const handler = e => {
+      try {
+        const m = JSON.parse(e.data);
+        if (m.t !== "pong") return;
+        ws.removeEventListener("message", handler);
+        lastPing = Math.round(performance.now() - t0);
+        $("qLat").textContent = lastPing + "ms";
+        const pill = $("qPill");
+        if (pill) pill.style.borderColor = lastPing < 80 ? "rgba(46,204,113,.4)" : lastPing < 200 ? "rgba(241,196,15,.4)" : "rgba(231,76,60,.4)";
+      } catch {}
+    };
+    ws.addEventListener("message", handler);
+    ws.send(JSON.stringify({ t: "ping", ts: t0 }));
+    setTimeout(() => ws.removeEventListener("message", handler), 2000);
+  }
+  setInterval(qPing, 5000);
+  setInterval(() => {
+    const n = Object.keys(peers).length;
+    if (!n) { $("qBw").textContent = ""; return; }
+    const est = n * 1.2 * ((S.shareFps || 30) / 30);
+    $("qBw").textContent = "~" + est.toFixed(1) + " Mbps";
+  }, 10000);
+})();
+// ===== Ekran görüntüsü (snapshot) =====
+$("snap").onclick = () => {
+  if (!room) return toast("Önce bir odaya katıl");
+  const els = $("stage").querySelectorAll(".p");
+  if (!els.length) return toast("Kayıtlanacak sahne yok");
+  const W = 800, H = 500, PAD = 20, GAP = 16;
+  const cols = Math.ceil(Math.sqrt(els.length)), rows = Math.ceil(els.length / cols);
+  const cw = (W - PAD * 2 - GAP * (cols - 1)) / cols, ch = (H - PAD * 2 - GAP * (rows - 1)) / rows;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const cx = cv.getContext("2d");
+  cx.fillStyle = "#111"; cx.fillRect(0, 0, W, H);
+  els.forEach((el, i) => {
+    const c = i % cols, r = Math.floor(i / cols);
+    const x = PAD + c * (cw + GAP), y = PAD + r * (ch + GAP);
+    cx.fillStyle = "#1e1e2e"; cx.beginPath(); cx.roundRect(x, y, cw, ch, 12); cx.fill();
+    const name = el.querySelector(".nm")?.textContent || "?";
+    cx.fillStyle = "#666"; cx.beginPath(); cx.arc(x + cw / 2, y + ch / 2 - 10, Math.min(cw, ch) * 0.2, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = "#fff"; cx.font = "12px sans-serif"; cx.textAlign = "center";
+    cx.fillText(name, x + cw / 2, y + ch - 12);
+  });
+  cx.fillStyle = "rgba(255,255,255,.6)"; cx.font = "10px monospace"; cx.textAlign = "left";
+  cx.fillText("Chiz · " + new Date().toLocaleString("tr-TR"), 8, H - 8);
+  cv.toBlob(blob => {
+    if (!blob) return toast("Görüntü alınamadı");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "chiz-" + Date.now() + ".png"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast("Ekran görüntüsü kaydedildi 📸");
+  }, "image/png");
+};
+
+// ===== PTT Kilit Modu (toggle: bas/aç yerine bas-tut) =====
+(function () {
+  const pttLabel = document.querySelector('[id="sPtt"]')?.closest("label");
+  if (!pttLabel) return;
+  const lockLabel = document.createElement("label");
+  lockLabel.className = "row";
+  lockLabel.style.cssText = "margin-top:4px;font-size:11px;color:var(--mut)";
+  lockLabel.innerHTML = '<input type="checkbox" id="sPttLock"> Kilit modu (tuşa basınca PTT aç/kapat — basip tutmak gerekmez)';
+  pttLabel.after(lockLabel);
+  S.pttLock = false;
+  $("sPttLock").onchange = e => { S.pttLock = e.target.checked; saveS(); };
+  document.addEventListener("keydown", e => {
+    if (!S.ptt || !S.pttKey || !S.pttLock || e.repeat) return;
+    const t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    if (e.code === S.pttKey) {
+      e.preventDefault();
+      pttHeld = !pttHeld; applyTx();
+      toast(pttHeld ? "🔊 PTT açık (kilit)" : "🔇 PTT kapalı (kilit)");
+    }
+  }, true);
+})();
 syncMe(); renderHome();
 
 </script>

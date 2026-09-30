@@ -1,0 +1,14 @@
+{
+  "name": "Chiz — Sesli Sohbet",
+  "short_name": "Chiz",
+  "description": "Merkezsiz WebRTC sesli sohbet ve ekran paylaşımı",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111118",
+  "theme_color": "#ff5c93",
+  "orientation": "any",
+  "icons": [
+    { "src": "/build/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/build/icon.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

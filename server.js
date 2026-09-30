@@ -123,6 +123,7 @@ wss.on("connection", ws => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m !== "object") return;
     ws.isAlive = true;
+    if (m.t === "ping") { send(ws, { t: "pong" }); return; }
     if (!c.ready && m.t !== "hello") return;
     if (m.t === "hello") {
       applyProfile(c, m); c.ready = true;
