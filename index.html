@@ -1414,9 +1414,8 @@ $("fr").addEventListener("click", e => {
   const fi = e.target.closest(".frow .fi");
   if (fi) {
     const row = fi.closest(".frow");
-    const delBtn = row && row.querySelector("[data-rm]");
-    const code = delBtn && delBtn.dataset.rm;
-    if (code) openDM(code, fi.querySelector("b").textContent);
+    const code = row && row.dataset.code;
+    if (code) { $("fr").hidden = true; openDM(code, fi.querySelector("b").textContent); }
   }
 });
 // ===== Profil Kartı: sahnede birine SOL tık =====
