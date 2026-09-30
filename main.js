@@ -1,4 +1,5 @@
-const { app, BrowserWindow, session, shell, desktopCapturer, dialog } = require("electron");
+const { app, BrowserWindow, session, shell, desktopCapturer, dialog, Tray, Menu, nativeImage, ipcMain } = require("electron");
+const path = require("path");
 const { autoUpdater } = require("electron-updater");
 
 // Render adresi app-config.json dosyasından okunur (bir kez yazman yeterli)
@@ -55,9 +56,65 @@ app.whenReady().then(() => {
   const t0 = Date.now();
   const splash = makeSplash();
   session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(perm === "media" || perm === "display-capture"));
-  // Ekran paylaşımı: ana ekranı paylaşır
-  session.defaultSession.setDisplayMediaRequestHandler((_req, cb) => {
-    desktopCapturer.getSources({ types: ["screen"] }).then(src => cb({ video: src[0] })).catch(() => cb({}));
+  // ===== Ekran paylaşımı: kaynak seçimi + sistem sesi =====
+  // Paylaş'a basınca seçim penceresi açılır (ekran/pencere); onaylanan kaynak
+  // isteğe bağlı olarak sistem sesiyle (loopback) birlikte verilir.
+  let displayCb = null, pickSources = [], pickerWin = null;
+  const denyDisplay = () => { if (displayCb) { try { displayCb({}); } catch {} displayCb = null; } };
+  const closePicker = () => {
+    if (pickerWin && !pickerWin.isDestroyed()) {
+      pickerWin.removeAllListeners("closed"); // eski pencerenin kapanması yeni isteği iptal etmesin
+      pickerWin.destroy();
+    }
+    pickerWin = null;
+  };
+  session.defaultSession.setDisplayMediaRequestHandler(async (_req, cb) => {
+    denyDisplay(); // açık seçim varsa önce onu iptal et
+    displayCb = cb;
+    try {
+      const sources = await desktopCapturer.getSources({
+        types: ["screen", "window"], fetchWindowIcons: true, thumbnailSize: { width: 320, height: 180 }
+      });
+      if (!displayCb) return;
+      pickSources = sources.filter(s => !/Chiz|Paylaşılacak/.test(s.name)); // kendi pencerelerimiz listelenmesin
+      openPicker();
+    } catch { denyDisplay(); }
+  });
+  function openPicker() {
+    closePicker();
+    pickerWin = new BrowserWindow({
+      width: 780, height: 560, resizable: false, minimizable: false, maximizable: false,
+      title: "Paylaşılacak kaynak", autoHideMenuBar: true, backgroundColor: "#0f0c1a",
+      parent: win, modal: true, show: false,
+      webPreferences: { nodeIntegration: true, contextIsolation: false }
+    });
+    pickerWin.setMenuBarVisibility(false);
+    pickerWin.on("closed", () => { pickerWin = null; denyDisplay(); }); // X ile kapatma = iptal
+    pickerWin.loadFile(path.join(__dirname, "public", "picker.html"));
+  }
+  const senderIsPicker = e => pickerWin && !pickerWin.isDestroyed() && e.sender === pickerWin.webContents;
+  ipcMain.on("chiz-pick-ready", e => {
+    if (!senderIsPicker(e)) return;
+    e.sender.send("chiz-pick-sources", pickSources.map(s => ({
+      id: s.id, name: s.name, screen: s.id.startsWith("screen:"),
+      img: s.thumbnail.toDataURL("image/png"),
+      icon: s.appIcon && !s.appIcon.isEmpty() ? s.appIcon.toDataURL("image/png") : ""
+    })));
+  });
+  ipcMain.on("chiz-pick", (e, id, withAudio) => {
+    if (!senderIsPicker(e)) return;
+    const src = pickSources.find(s => s.id === id);
+    const cb = displayCb; displayCb = null;
+    closePicker();
+    if (!cb) return;
+    if (!src) { try { cb({}); } catch {} return; }
+    const grant = { video: src };
+    if (withAudio) grant.audio = "loopback"; // sistem sesi (oyun sesi, müzik...)
+    try { cb(grant); } catch {}
+  });
+  ipcMain.on("chiz-pick-cancel", e => {
+    if (!senderIsPicker(e)) return;
+    denyDisplay(); closePicker();
   });
   const win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 900, minHeight: 600, show: false,
@@ -74,5 +131,52 @@ app.whenReady().then(() => {
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: "deny" }; });
   load();
   setupUpdates(win);
+
+  // ===== Sistem tepsisi =====
+  // Pencere kapatılınca uygulama kapanmaz, tepside arka planda durur.
+  function makeTrayPng() {
+    const zlib = require("zlib");
+    const w = 32, h = 32;
+    const raw = Buffer.alloc((w * 4 + 1) * h);
+    for (let y = 0; y < h; y++) {
+      const row = y * (w * 4 + 1);
+      raw[row] = 0;
+      for (let x = 0; x < w; x++) {
+        const dx = x - 15.5, dy = y - 15.5, i = row + 1 + x * 4;
+        const inside = Math.sqrt(dx * dx + dy * dy) <= 14;
+        raw[i] = 255; raw[i + 1] = 92; raw[i + 2] = 147; raw[i + 3] = inside ? 255 : 0; // RGBA pembe
+      }
+    }
+    const tbl = [];
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; tbl[n] = c >>> 0; }
+    const crc32 = b => { let c = 0xffffffff; for (const x of b) c = tbl[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+    const chunk = (type, data) => {
+      const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+      const td = Buffer.concat([Buffer.from(type), data]);
+      const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td));
+      return Buffer.concat([len, td, crc]);
+    };
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
+    return Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(raw)), chunk("IEND", Buffer.alloc(0))
+    ]);
+  }
+  let tray = null, quitting = false;
+  try {
+    const img = nativeImage.createFromBuffer(makeTrayPng());
+    if (!img.isEmpty()) {
+      tray = new Tray(img);
+      tray.setToolTip("Chiz — sesli sohbet");
+      tray.setContextMenu(Menu.buildFromTemplate([
+        { label: "Chiz'i göster", click: () => { win.show(); win.focus(); } },
+        { type: "separator" },
+        { label: "Çıkış yap", click: () => { quitting = true; app.quit(); } }
+      ]));
+      tray.on("double-click", () => { win.show(); win.focus(); });
+    }
+  } catch {}
+  if (tray) win.on("close", e => { if (!quitting) { e.preventDefault(); win.hide(); } });
 });
 app.on("window-all-closed", () => app.quit());
