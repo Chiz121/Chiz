@@ -28,7 +28,8 @@ h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)
 <body>
 <h1>Ne paylaşmak istiyorsun?</h1>
 <p class="st">Bir ekran veya pencere seç — örneğin oyununu tek pencere olarak ver.</p>
-<label class="aud"><input type="checkbox" id="aud" checked> Sistem sesini de paylaş (oyun sesi, müzik, video…)</label>
+<label class="aud"><input type="checkbox" id="aud"> Sistem sesini de paylaş (oyun sesi, müzik, video…)</label>
+<p class="st" id="audnote" hidden>Dikkat: bilgisayardan çıkan <b>tüm ses</b> paylaşılır, arkadaşlarının konuşmaları da dahil; onlar kendi seslerini yankı gibi duyabilir. Bunu önlemek için Chiz ayarlarında hoparlörü Windows varsayılan çıkışından farklı bir cihaza (örneğin kulaklığa) ayarla.</p>
 <div id="out"><p class="st">Kaynaklar yükleniyor…</p></div>
 <div class="foot"><button id="cancel">İptal (Esc)</button></div>
 <script>
@@ -47,6 +48,7 @@ document.getElementById("out").addEventListener("click", e => {
   const b = e.target.closest(".src");
   if (b) ipcRenderer.send("chiz-pick", b.dataset.id, document.getElementById("aud").checked);
 });
+document.getElementById("aud").onchange = e => { document.getElementById("audnote").hidden = !e.target.checked; };
 document.getElementById("cancel").onclick = () => ipcRenderer.send("chiz-pick-cancel");
 document.addEventListener("keydown", e => { if (e.key === "Escape") ipcRenderer.send("chiz-pick-cancel"); });
 </script>
