@@ -61,7 +61,7 @@ function leaveRoom(c) {
 
 // ===== Arkadaş sistemi (chiz-friends.json dosyasında saklanır) =====
 const DBF = path.join(__dirname, "chiz-friends.json");
-let DB = { friends: {}, requests: {}, names: {} };
+let DB = { friends: {}, requests: {}, names: {}, prof: {} };
 try { DB = Object.assign(DB, JSON.parse(fs.readFileSync(DBF, "utf8"))); } catch {}
 // Bayat istekleri temizle (14 günden eskiler)
 {
@@ -81,7 +81,8 @@ function friendsPayload(code) {
     code: code || "",
     list: (DB.friends[code] || []).map(fc => {
       const set = byCode.get(fc), oc = set && set.size ? [...set][0] : null;
-      return { code: fc, name: (oc && oc.name) || DB.names[fc] || "Bilinmeyen", online: !!oc, room: (oc && oc.room) || null };
+      const pr = (oc ? { color: oc.color, avatar: oc.avatar } : DB.prof[fc]) || {};
+      return { code: fc, name: (oc && oc.name) || DB.names[fc] || "Bilinmeyen", online: !!oc, room: (oc && oc.room) || null, status: oc ? oc.status : "", color: pr.color || "", avatar: pr.avatar || "" };
     }),
     requests: (DB.requests[code] || []).map(r => ({ code: r.from, name: r.name, ts: r.ts }))
   };
@@ -132,7 +133,7 @@ wss.on("connection", ws => {
           c.code = cd;
           if (!byCode.has(cd)) byCode.set(cd, new Set());
           byCode.get(cd).add(c);
-          DB.names[cd] = c.name; saveDB();
+          DB.names[cd] = c.name; DB.prof[cd] = { color: c.color, avatar: c.avatar }; saveDB();
           send(ws, friendsPayload(cd));
           notifyPresence(cd);
         }
@@ -141,7 +142,7 @@ wss.on("connection", ws => {
       broadcastRooms();
     } else if (m.t === "profile") {
       applyProfile(c, m);
-      if (c.code) { DB.names[c.code] = c.name; saveDB(); pushFriends(c.code); }
+      if (c.code) { DB.names[c.code] = c.name; DB.prof[c.code] = { color: c.color, avatar: c.avatar }; saveDB(); pushFriends(c.code); notifyPresence(c.code); }
       broadcastRooms();
     } else if (m.t === "join" && ROOMS.includes(m.room)) {
       leaveRoom(c);
