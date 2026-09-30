@@ -550,6 +550,13 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 </div>
 <div class="toasts" id="toasts"></div>
 <script>
+// Eski masaüstü sürümü (Node erişimli) için uyumluluk: köprü yoksa doğrudan IPC kullan
+if (!window.chizDesktop && window.require) {
+  try {
+    const { ipcRenderer: R } = window.require("electron");
+    window.chizDesktop = { min: () => R.send("chiz-win-min"), max: () => R.send("chiz-win-max"), close: () => R.send("chiz-win-close"), fixMic: () => R.invoke("fix-mic"), openScripts: () => R.send("open-script") };
+  } catch {}
+}
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const cols = ["#e8336f", "#2f7fd1", "#8a5cf5", "#e08a1e", "#1fa37a"];
