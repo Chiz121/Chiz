@@ -248,6 +248,35 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .fno{background:var(--card);color:var(--mut);border:1px solid var(--line)}
 .fdel{background:none;color:var(--mut);font-size:16px;padding:4px 8px!important}
 .fdel:hover{color:#e5484d}
+/* DM Panel */
+.dmbox{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:var(--bg)}
+.dmbox[hidden]{display:none}
+.dmpanel{width:min(440px,92vw);max-height:80vh;display:flex;flex-direction:column;border-radius:24px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.dmh{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dmh .dma{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:none}
+.dmh b{font-size:15px;flex:1}
+.dmh span{font-size:12px;color:var(--mut)}
+.dmmsgs{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.dmmsg{display:flex;flex-direction:column;gap:2px;max-width:80%}
+.dmmsg.own{align-self:flex-end;align-items:flex-end}
+.dmmsg .dmtxt{padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.dmmsg.own .dmtxt{background:color-mix(in srgb,var(--acc) 14%,var(--card));border-color:color-mix(in srgb,var(--acc) 30%,transparent)}
+.dmmsg .dmtime{font-size:11px;color:var(--mut)}
+.dmrow{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.dmrow input{flex:1;min-width:0;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:14px}
+.dmrow input:focus{outline:none;border-color:var(--acc)}
+.dmrow button{padding:0 16px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700}
+/* Profil Kartı */
+.pcard{position:fixed;z-index:20;width:260px;padding:20px;border-radius:20px;background:var(--panel);border:1px solid var(--line);box-shadow:0 16px 52px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:8px}
+.pcard[hidden]{display:none}
+.pcard .pca{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px}
+.pcard h3{font-size:17px;font-weight:800;margin:0}
+.pcard .pcst{font-size:13px;color:var(--mut)}
+.pcard .pcroom{font-size:12px;padding:3px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
+.pcard .pcbtns{display:flex;gap:6px;margin-top:8px;width:100%}
+.pcard .pcbtns button{flex:1;padding:8px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--tx);font-size:12px;font-weight:700;transition:background .15s}
+.pcard .pcbtns button:hover{background:var(--line)}
+.pcard .pcbtns button.prim{background:var(--acc);color:#fff;border-color:var(--acc)}
 .chd{display:flex;align-items:center;gap:6px;padding:14px 14px 6px}
 .chd h3{padding:0;font-size:17px;font-weight:800;flex:1}
 .chd button{width:32px;height:32px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--mut);font-size:14px;transition:color .15s,border-color .15s,background .15s}
@@ -397,6 +426,24 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 <div id="frreqs" class="fcol"></div>
 <div id="frlist" class="fcol"></div>
 </div></div>
+<div class="dmbox" id="dmBox" hidden>
+  <div class="dmpanel">
+    <div class="dmh"><div class="dma" id="dmA">?</div><div><b id="dmName">İsim</b><br><span id="dmSt">Çevrimiçi</span></div><button id="dmx" aria-label="Kapat" style="width:32px;height:32px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--mut);cursor:pointer">✕</button></div>
+    <div class="dmmsgs" id="dmMsgs"></div>
+    <div class="dmrow"><input id="dmIn" maxlength="500" placeholder="Mesaj yaz…" aria-label="DM mesajı"><button id="dmSend">Gönder</button></div>
+  </div>
+</div>
+<div class="pcard" id="pcard" hidden>
+  <div class="pca" id="pcA">?</div>
+  <h3 id="pcName">İsim</h3>
+  <div class="pcst" id="pcSt">Çevrimiçi</div>
+  <div class="pcroom" id="pcRoom">Oda</div>
+  <div class="pcbtns">
+    <button id="pcDm">💬 DM</button>
+    <button id="pcInvite">📣 Davet et</button>
+    <button id="pcClose">✕</button>
+  </div>
+</div>
 <div class="ctx" id="ctx" hidden>
   <div class="ctxh"><b id="ctxA">?</b><span id="ctxN">İsim</span></div>
   <label>Ses seviyesi<input type="range" id="ctxVol" min="0" max="200" value="100" step="5"><span class="ctxv" id="ctxV">100%</span></label>
@@ -636,6 +683,9 @@ async function on(m) {
   }
   else if (m.t === "typing") { if (m.id !== me.id && room) { typers.set(m.id, Date.now()); renderTyping(); } }
   else if (m.t === "friends") { FR = m; renderFr(); }
+  else if (m.t === "dm") onDM(m);
+  else if (m.t === "dm-hist") onDMHist(m);
+  else if (m.t === "invite") onInvite(m);
   else if (m.t === "toast") toast(m.text);
   else if (m.t === "friend-req") { toast(m.name + " seni arkadaş olarak eklemek istiyor"); if (canBuzz()) beep(760, 1040); renderFr(); deskNoti("Arkadaşlık isteği", m.name + " seni eklemek istiyor"); }
   else if (m.t === "friend-req-done") { toast(m.name + " arkadaşlık isteğini kabul etti"); if (canBuzz()) beep(600, 940); deskNoti("Arkadaşlık kabul edildi", m.name + " isteğini kabul etti"); }
@@ -1076,6 +1126,126 @@ function renderFr() {
     : '<p class="st">Henüz arkadaşın yok. Kodunu sağdaki alandan kopyalayıp ver ya da arkadaşının kodunu yazıp ekle.</p>';
 }
 renderFr();
+
+// ===== DM, Davet, Profil Kartı =====
+let dmPeer = null;
+const dmMsgs = [];
+function openDM(code, name) {
+  dmPeer = { code, name };
+  dmMsgs.length = 0;
+  $("dmA").textContent = name.slice(0, 2).toUpperCase();
+  $("dmA").style.background = col(name);
+  $("dmName").textContent = name;
+  $("dmSt").textContent = "Çevrimiçi";
+  $("dmMsgs").innerHTML = '<p class="st" style="text-align:center;padding:20px 0">Mesajlar yükleniyor…</p>';
+  $("dmBox").hidden = false;
+  send({ t: "dm-hist", to: code });
+  $("dmIn").focus();
+}
+function closeDM() { $("dmBox").hidden = true; dmPeer = null; }
+function renderDM() {
+  $("dmMsgs").innerHTML = dmMsgs.map(m => {
+    const own = m.from === CODE;
+    return `<div class="dmmsg ${own ? "own" : ""}"><div class="dmtxt">${esc(m.text)}</div><span class="dmtime">${esc(m.time || "")}</span></div>`;
+  }).join("");
+  $("dmMsgs").scrollTop = 1e6;
+}
+$("dmx").onclick = closeDM;
+$("dmBox").onclick = e => { if (e.target.id === "dmBox") closeDM(); };
+$("dmSend").onclick = sendDM;
+$("dmIn").onkeydown = e => { if (e.key === "Enter" && e.target.value.trim()) sendDM(); };
+function sendDM() {
+  if (!dmPeer) return;
+  const txt = $("dmIn").value.trim();
+  if (!txt) return;
+  dmMsgs.push({ from: CODE, text: txt, time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) });
+  $("dmIn").value = "";
+  renderDM();
+  send({ t: "dm", to: dmPeer.code, text: txt });
+}
+function onDM(m) {
+  if (!dmPeer || m.from !== dmPeer.code) {
+    toast(m.fromName + ": " + String(m.text).slice(0, 40));
+    if (canBuzz()) beep(880, 660);
+    deskNoti("Chiz — DM", m.fromName + ": " + String(m.text).slice(0, 60));
+    return;
+  }
+  dmMsgs.push({ from: m.from, text: m.text, time: m.time });
+  renderDM();
+}
+function onDMHist(m) {
+  if (!dmPeer || m.to !== dmPeer.code) return;
+  dmMsgs.length = 0;
+  (m.msgs || []).forEach(x => dmMsgs.push({ from: x.from, text: x.text, time: x.time }));
+  renderDM();
+}
+function onInvite(m) {
+  toast(m.fromName + " seni \"" + m.room + "\" odasına davet etti");
+  if (canBuzz()) beep(760, 1040);
+  deskNoti("Chiz — Davet", m.fromName + " seni \"" + m.room + "\" odasına çağırıyor");
+  const btn = document.createElement("button");
+  btn.textContent = "📣 " + m.room + " odasına katıl";
+  btn.style.cssText = "position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:25;padding:12px 24px;border-radius:16px;background:var(--acc);color:#fff;font-weight:700;font-size:14px;box-shadow:0 8px 32px rgba(0,0,0,.4)";
+  btn.onclick = () => { btn.remove(); join(m.room); };
+  document.body.appendChild(btn);
+  setTimeout(() => btn.remove(), 10000);
+}
+// Arkadaş listesinde isme tıkla → DM
+$("fr").addEventListener("click", e => {
+  const fi = e.target.closest(".frow .fi");
+  if (fi) {
+    const row = fi.closest(".frow");
+    const delBtn = row && row.querySelector("[data-rm]");
+    const code = delBtn && delBtn.dataset.rm;
+    if (code) openDM(code, fi.querySelector("b").textContent);
+  }
+});
+// ===== Profil Kartı: sahnede birine SOL tık =====
+let pcId = null;
+$("stage").addEventListener("click", e => {
+  const card = e.target.closest(".p");
+  if (!card || e.target.closest(".volbadge")) return;
+  const id = card.dataset.id;
+  if (id === me.id) return;
+  const u = (RS[room] || []).find(x => x.id === id);
+  if (!u) return;
+  pcId = id;
+  $("pcA").textContent = u.name.slice(0, 2).toUpperCase();
+  $("pcA").style.background = ucol(u);
+  $("pcA").style.backgroundImage = safeImg(u.avatar) ? `url('${u.avatar}')` : "";
+  $("pcA").style.backgroundSize = "cover";
+  $("pcName").textContent = u.name;
+  $("pcSt").textContent = STXT[stc(u)] || "Çevrimiçi";
+  $("pcRoom").textContent = room ? "Bu odada" : "";
+  $("pcInvite").disabled = !room;
+  const pc = $("pcard");
+  pc.hidden = false;
+  const x = Math.min(e.clientX, window.innerWidth - 280);
+  const y = Math.min(e.clientY, window.innerHeight - 220);
+  pc.style.left = x + "px";
+  pc.style.top = y + "px";
+});
+$("pcClose").onclick = () => { $("pcard").hidden = true; pcId = null; };
+$("pcDm").onclick = () => {
+  $("pcard").hidden = true;
+  if (!pcId) return;
+  const u = (RS[room] || []).find(x => x.id === pcId);
+  if (!u) return;
+  const fr = FR.list.find(f => f.name === u.name && f.online);
+  if (fr) openDM(fr.code, u.name);
+  else toast("Önce arkadaş ekleyin, sonra DM gönderebilirsiniz.");
+};
+$("pcInvite").onclick = () => {
+  $("pcard").hidden = true;
+  if (!pcId || !room) return;
+  const u = (RS[room] || []).find(x => x.id === pcId);
+  if (!u) return;
+  const fr = FR.list.find(f => f.name === u.name);
+  if (fr) { send({ t: "invite", to: fr.code }); toast(u.name + " odaya davet edildi"); }
+  else toast("Önce arkadaş ekleyin, sonra davet edebilirsiniz.");
+};
+document.addEventListener("click", e => { if (!e.target.closest("#pcard") && !$("pcard").hidden) { $("pcard").hidden = true; pcId = null; } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { $("pcard").hidden = true; pcId = null; closeDM(); } });
 
 
 // ===== Ekran paylaşımı =====
