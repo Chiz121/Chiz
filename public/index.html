@@ -140,7 +140,11 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .m{display:flex;gap:10px;align-items:flex-start}
 .ma{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
 .m.own b{color:var(--acc)}
-.toasts{position:fixed;top:16px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:20}
+.toasts{position:fixed;bottom:80px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:20}
+.conn{position:absolute;left:16px;bottom:20px;z-index:15;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--panel) 80%,transparent);backdrop-filter:blur(10px);border:1px solid var(--line);font-size:11px;font-weight:600;color:var(--mut);pointer-events:none}
+.conn i{width:8px;height:8px;border-radius:50%;background:#2fd08a;transition:background .3s}
+.conn i.warn{background:#f1c40f}.conn i.bad{background:#e74c3c}
+.conn span{letter-spacing:.3px}
 .toast{padding:10px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.35);animation:tin .3s}
 @keyframes tin{from{opacity:0;transform:translateY(-10px)}}
 
@@ -485,6 +489,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
       <button id="share" aria-pressed="false" aria-label="Ekran paylaş" title="Ekran paylaş"></button>
       <button id="snap" aria-label="Ekran görüntüsü" title="Ekran görüntüsü al">📸</button>
       <button class="leave" id="leave" aria-label="Odadan ayrıl" title="Odadan ayrıl"></button>
+      </div>
+    <div class="conn" id="conn">
+      <i></i><span id="connStatus">Bağlanıyor…</span>
     </div>
     <button class="chatToggle" id="chatToggle" aria-label="Sohbeti aç"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
   </main>
@@ -904,17 +911,36 @@ async function on(m) {
   else if (m.t === "chat-hist") { if (m.room === room) { msgs = Array.isArray(m.msgs) ? m.msgs : []; histShown = false; saveMsgs(room); chat(); } }
   else if (m.t === "chat-del") { msgs = msgs.filter(x => x.mid !== m.mid); if (room) saveMsgs(room); chat(); }
   else if (m.t === "room-stats") { if (m.room === room) renderStats(m.rows || []); }
+  else if (m.t === "pong") { lastPing = Date.now() - (m.ts || Date.now()); updateConn(); }
 }
-let hb, retry = 2000;
+// Bağlantı durumu göstergesi
+function setConn(status, good) {
+  const el = $("conn"), dot = el?.querySelector("i"), txt = el?.querySelector("span");
+  if (!el || !dot || !txt) return;
+  txt.textContent = status;
+  dot.className = good ? "" : good === false ? "warn" : "bad";
+  el.style.display = "flex";
+}
+function updateConn() {
+  if (!ws || ws.readyState !== 1) { setConn("Bağlanıyor…", false); return; }
+  if (lastPing === undefined) { setConn("Bağlı", true); return; }
+  const ms = Math.round(lastPing);
+  const good = ms < 80;
+  const warn = ms < 200;
+  setConn("İyi — " + ms + "ms", good ? true : warn ? false : "bad");
+}
+let hb, retry = 2000, lastPing = undefined;
 function connect() {
   ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host);
   ws.onopen = () => {
     retry = 2000; $("ping").textContent = "Bağlı"; send({ t: "hello", name: me.name, sid: SID, code: CODE, ...P });
-    clearInterval(hb); hb = setInterval(() => send({ t: "ping" }), 25000);
+    clearInterval(hb); hb = setInterval(() => send({ t: "ping", ts: Date.now() }), 5000);
+    setTimeout(updateConn, 500); // ilk pong gelene kadar bekle
   };
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } on(m); };
   ws.onclose = () => {
     clearInterval(hb); stopShare(); $("ping").textContent = "Yeniden bağlanıyor";
+    setConn("Bağlantı kesildi", false);
     Object.keys(peers).forEach(drop);
     if (room) rejoin = room; // kopunca aynı odaya geri dön
     room = null; RS = {}; list(); stage();
@@ -922,6 +948,8 @@ function connect() {
     setTimeout(connect, retry);
   };
 }
+// Bağlantı göstergesini periyodik kontrol et
+setInterval(updateConn, 2000);
 $("list").onclick = e => {
   const b = e.target.closest(".ch");
   if (b) return join(ROOMS[+b.dataset.i]);
