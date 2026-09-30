@@ -8,6 +8,8 @@ try { cfg = require("./app-config.json"); } catch {}
 const SERVER_URL = process.env.CHIZ_URL || cfg.serverUrl || "";
 const LOCAL = process.env.CHIZ_LOCAL === "1"; // geliştirme: yerel sunucuyla aç
 if (LOCAL) require("./server.js");
+// preload.js hem public/ içinde hem ana klasörde aranır
+const PRELOAD = [path.join(__dirname, "public", "preload.js"), path.join(__dirname, "preload.js")].find(p => require("fs").existsSync(p));
 const target = LOCAL ? "http://localhost:" + (process.env.PORT || 3000) : SERVER_URL;
 
 const gotLock = app.requestSingleInstanceLock();
@@ -150,10 +152,11 @@ app.whenReady().then(() => {
   const win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 900, minHeight: 600, show: false,
     backgroundColor: "#0f0c1a", title: "Chiz", frame: false, autoHideMenuBar: true,
-    webPreferences: { preload: path.join(__dirname, "public", "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true }
+    webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.setMenuBarVisibility(false);
   let shown = false;
+  win.webContents.on("preload-error", (_e, p, err) => console.log("[Chiz] preload hatası:", p, err && err.message));
   // Tepsideyken kısayola tekrar tıklanırsa mevcut pencereyi göster
   app.on("second-instance", () => { if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
   const showMain = () => { if (shown) return; shown = true; win.show(); if (!splash.isDestroyed()) splash.close(); };
