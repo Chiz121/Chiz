@@ -25,7 +25,8 @@
       "main.js",
       "server.js",
       "app-config.json",
-      "public/**"
+      "public/**",
+      "scripts/**"
     ],
     "win": {
       "target": "nsis",
