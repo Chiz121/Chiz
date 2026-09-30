@@ -392,11 +392,13 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 <label>Alçak kesme (fan, titreşim, homurtu)<div class="seg" id="sHp"><button data-v="">Kapalı</button><button data-v="80">Hafif</button><button data-v="160">Güçlü</button></div></label>
 <label class="row"><input type="checkbox" id="sNs">Gürültü engelleme (tarayıcı)</label>
 <label class="row"><input type="checkbox" id="sEcho">Yankı engelleme</label>
-<label class="row"><input type="checkbox" id="sAgc">Otomatik ses seviyesi</label>
+<label class="row"><input type="checkbox" id="sAgc">Otomatik ses seviyesi <span style="color:#f59e0b;font-size:10px">(Windows'ta kısılıyor → kapatın)</span></label>
 <label class="row"><input type="checkbox" id="sPtt">Bas-konuş (tuş basılıyken ses gider)</label>
 <div class="codeRow"><button class="pttkey" id="pttKey" title="Bas-konuş tuşunu değiştir">Tuş: —</button><button id="selfTest">Kendini duy (3 sn)</button></div>
 <p class="st" id="selfInfo">Test, filtre + gürültü kapısından çıkmış sesi kaydeder ve geri çalar.</p>
 <label class="row"><input type="checkbox" id="sAfk">AFK: 5 dk hiç dokunmazsam mikrofonu kapat</label>
+<label class="row"><button id="fixMic" style="background:var(--acc);color:#fff;padding:6px 14px;border-radius:8px;border:none;font-size:12px;cursor:pointer">🔊 Windows mikrofonunu düzelt</button></label>
+<p class="st" id="fixInfo"></p>
 
 <h3 class="sec">Hoparlör</h3>
 <label>Hoparlör<select id="sSpk"></select></label>
@@ -816,7 +818,7 @@ icons(); list(); stage();
 
 
 // ===== Ayarlar, mikrofon hattı, sesler =====
-const DEF = { mic: "", spk: "", ns: true, echo: true, agc: true, gate: 0, gateMode: "auto", hp: "", remote: false, vol: 100, ptt: false, pttKey: "Space", afk: false, noti: true, deskNoti: false, view: "grid", preset: "", theme: "dark", accent: "#ff5c93" };
+const DEF = { mic: "", spk: "", ns: true, echo: true, agc: false, gate: 0, gateMode: "auto", hp: "", remote: false, vol: 100, ptt: false, pttKey: "Space", afk: false, noti: true, deskNoti: false, view: "grid", preset: "", theme: "dark", accent: "#ff5c93" };
 let S = { ...DEF };
 try {
   const o = JSON.parse(localStorage.getItem("chiz-settings") || "{}");
@@ -953,9 +955,42 @@ $("selfTest").onclick = async () => {
   };
   testing = true; $("selfTest").textContent = "Kaydediliyor…";
   try { rec.start(); } catch { testing = false; $("selfTest").textContent = "Kendini duy (3 sn)"; return; }
-  setTimeout(() => { try { rec.stop(); } catch {} }, 3000);
+    setTimeout(() => { try { rec.stop(); } catch {} }, 3000);
   toast("Konuş — 3 sn sonra kendi sesini duyacaksın");
 };
+// ===== Windows mikrofon düzeltme =====
+$("fixMic").onclick = () => {
+  $("fixInfo").textContent = "Çalıştırılıyor…";
+  // Electron IPC varsa scripti çalıştır
+  if (window.require) {
+    try {
+      const { ipcRenderer } = window.require("electron");
+      ipcRenderer.invoke("fix-mic").then(r => {
+        $("fixInfo").textContent = r;
+        toast(r.success ? "Windows mikrofon ayarları düzeltildi!" : "Script çalıştırılamadı, link tıkla.");
+        if (r.url) { const a = document.createElement("a"); a.href = r.url; a.textContent = "Dükkan fix-mic.ps1"; a.onclick = e => { e.preventDefault(); ipcRenderer.send("open-script"); }; $("fixInfo").appendChild(a); }
+      }).catch(e => {
+        $("fixInfo").textContent = "IPC hatası: " + e.message;
+        showFixInstructions();
+      });
+    } catch { showFixInstructions(); }
+  } else {
+    showFixInstructions();
+  }
+};
+function showFixInstructions() {
+  $("fixInfo").innerHTML = `
+    <div style="text-align:left;padding:10px;background:#1a1435;border-radius:8px;font-size:12px;line-height:1.5">
+      <b>El ile yapman gerekenler:</b><br>
+      1. Denetim Masası → Ses → Kayıt sekmesi<br>
+      2. Mikrofonunu sağ tıkla → Özellikler → Gelişmiş sekmesi<br>
+      3. <b>"Bu cihazın özel haklarını yönetmeye izin ver"</b> kutusunu KALDIR<br>
+      4. Tüm <b>ses geliştirme / gürültü azaltma / otomatik kazanç</b> kutularını KALDIR<br>
+      5. Ayarlar → Sistem → Ses → Giriş → <b>"Giriş duyarlılığını otomatik ayarla"yı KAPAT<br>
+      <br>Chiz Ayarlar → Mikrofon → <b>"Otomatik ses seviyesi" kutusunu da kapat</b>
+    </div>`;
+  toast("El ile ayarları kapat, ardından yeniden başlat.");
+}
 // Sağ tık → kişi ses kontrolü (context menu)
 let ctxPeer = null;
 $("stage").addEventListener("contextmenu", e => {
@@ -1059,7 +1094,7 @@ $("set").onclick = e => { if (e.target.id === "set") closeSet(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSet(); $("fr").hidden = true; $("chatP").classList.remove("open"); } });
 $("sMic").onchange = async e => { S.mic = e.target.value; saveS(); try { await mic(); } catch {} };
 $("sSpk").onchange = e => { S.spk = e.target.value; saveS(); Object.values(peers).forEach(p => p.a.setSinkId && p.a.setSinkId(S.spk).catch(() => {})); };
-[["sNs", "ns"], ["sEcho", "echo"], ["sAgc", "agc"]].forEach(([id, k]) => $(id).onchange = async e => { S[k] = e.target.checked; saveS(); try { await mic(); } catch {} });
+[["sNs", "ns"], ["sEcho", "echo"], ["sAgc", "agc"]].forEach(([id, k]) => $(id).onchange = async e => { S[k] = e.target.checked; saveS(); if (k === "agc" && S.agc) toast("AGC açıkken Windows mikrofonunu kısabilir. Discord gibi çalışmaz. Kapatmanı öneririm."); try { await mic(); } catch {} });
 $("sGate").oninput = e => { S.gate = +e.target.value; saveS(); syncSet(); };
 $("sNoti").onchange = e => { S.noti = e.target.checked; saveS(); };
 $("sGateMode").onclick = e => { const b = e.target.closest("button"); if (b) { S.gateMode = b.dataset.v; saveS(); syncSet(); } };
