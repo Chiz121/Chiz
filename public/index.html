@@ -1106,7 +1106,7 @@ async function startVideo(kind) {
     const hd = { width: { ideal: 1280 }, height: { ideal: 720 } };
     screen = kind === "cam"
       ? await navigator.mediaDevices.getUserMedia({ video: S.cam ? { ...hd, deviceId: { exact: S.cam } } : hd, audio: false })
-      : await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true });
+      : await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true }).catch(() => navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 } }));
   } catch { screen = null; toast(kind === "cam" ? "Kamera açılamadı" : "Ekran paylaşımı başlatılamadı"); return; }
   vkind = kind;
   const vt = screen.getVideoTracks()[0]; vt.onended = stopShare;
