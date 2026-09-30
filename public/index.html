@@ -123,6 +123,14 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .toasts{position:fixed;top:16px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:20}
 .toast{padding:10px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.35);animation:tin .3s}
 @keyframes tin{from{opacity:0;transform:translateY(-10px)}}
+
+.screens{flex:none;display:grid;gap:14px;padding:0 26px 14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.screens:empty{display:none}
+.scr{position:relative;border-radius:22px;overflow:hidden;background:#000;border:1px solid var(--line);aspect-ratio:16/9;max-height:46vh}
+.scr video{width:100%;height:100%;object-fit:contain;background:#000}
+.scr span,.scr button{position:absolute;top:12px;padding:5px 12px;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-size:13px}
+.scr span{left:12px;border-radius:99px}.scr button{right:12px}
+#share[aria-pressed="true"]{background:var(--acc2)}
 </style>
 </head>
 <body>
@@ -143,10 +151,12 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
   </aside>
   <main class="main">
     <header class="top"><h1 id="title"></h1><span class="st" id="count"></span><span class="pill"><i></i><span id="ping">Bağlanıyor</span></span><button class="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></header>
+    <section class="screens" id="screens"></section>
     <section class="stage" id="stage" aria-live="polite"></section>
     <div class="dock">
       <button id="mic" aria-pressed="false" aria-label="Mikrofonu kapat"></button>
       <button id="deaf" aria-pressed="false" aria-label="Sağırlaştır"></button>
+      <button id="share" aria-pressed="false" aria-label="Ekran paylaş"></button>
       <button class="leave" id="leave" aria-label="Odadan ayrıl"></button>
     </div>
   </main>
@@ -181,7 +191,7 @@ const I = {
   deaf: '<svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>#</svg>',
   leave: '<svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>'
 };
-const ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+let ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
 let ws, ac, me = { id: null, name: "" }, ROOMS = [], RS = {}, room = null, local = null, peers = {}, muted = false, deaf = false, msgs = [], localWatch = false;
 const send = o => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
 
@@ -229,31 +239,43 @@ function watch(id, stream) {
 }
 function pc(id) {
   if (peers[id]) return peers[id].pc;
-  const p = new RTCPeerConnection(ICE), a = new Audio(); a.autoplay = true; a.muted = deaf; if (S.spk && a.setSinkId) a.setSinkId(S.spk).catch(() => {});
-  peers[id] = { pc: p, a };
+  const p = new RTCPeerConnection(ICE), a = new Audio(); a.autoplay = true; a.muted = deaf;
+  if (S.spk && a.setSinkId) a.setSinkId(S.spk).catch(() => {});
+  const st = peers[id] = { pc: p, a, polite: Number(me.id) > Number(id), making: false, ignore: false, vs: null, vstream: null };
   local.getTracks().forEach(t => p.addTrack(t, local));
+  if (screen) screen.getVideoTracks().forEach(t => { st.vs = p.addTrack(t, screen); });
+  p.onnegotiationneeded = async () => {
+    try { st.making = true; await p.setLocalDescription(); send({ t: "signal", to: id, data: { sdp: p.localDescription } }); }
+    catch (e) { console.warn(e); } finally { st.making = false; }
+  };
   p.onicecandidate = e => e.candidate && send({ t: "signal", to: id, data: { ice: e.candidate } });
-  p.ontrack = e => { a.srcObject = e.streams[0]; if (!peers[id].iv) peers[id].iv = watch(id, e.streams[0]); };
+  p.ontrack = e => {
+    if (e.track.kind === "video") {
+      st.vstream = e.streams[0]; shares[id] = st.vstream; renderScreens();
+      e.track.onmute = () => { delete shares[id]; renderScreens(); };
+      e.track.onunmute = () => { shares[id] = st.vstream; renderScreens(); };
+    } else { a.srcObject = e.streams[0]; if (!st.iv) st.iv = watch(id, e.streams[0]); }
+  };
   return p;
 }
-async function offer(id) {
-  const p = pc(id);
-  await p.setLocalDescription(await p.createOffer());
-  send({ t: "signal", to: id, data: { sdp: p.localDescription } });
-}
+function offer(id) { pc(id); } // teklif onnegotiationneeded ile kendiliğinden gider
 async function onSignal(from, d) {
-  const p = pc(from);
-  if (d.sdp) {
-    await p.setRemoteDescription(d.sdp);
-    if (d.sdp.type === "offer") {
-      await p.setLocalDescription(await p.createAnswer());
-      send({ t: "signal", to: from, data: { sdp: p.localDescription } });
+  const p = pc(from), st = peers[from];
+  try {
+    if (d.sdp) {
+      const collision = d.sdp.type === "offer" && (st.making || p.signalingState !== "stable");
+      st.ignore = !st.polite && collision;
+      if (st.ignore) return;
+      await p.setRemoteDescription(d.sdp);
+      if (d.sdp.type === "offer") { await p.setLocalDescription(); send({ t: "signal", to: from, data: { sdp: p.localDescription } }); }
+    } else if (d.ice) {
+      try { await p.addIceCandidate(d.ice); } catch (e) { if (!st.ignore) console.warn(e); }
     }
-  } else if (d.ice) { try { await p.addIceCandidate(d.ice); } catch {} }
+  } catch (e) { console.warn(e); }
 }
 function drop(id) {
   const p = peers[id]; if (!p) return;
-  clearInterval(p.iv); p.pc.close(); p.a.srcObject = null; delete peers[id];
+  clearInterval(p.iv); p.pc.close(); p.a.srcObject = null; delete peers[id]; if (shares[id]) { delete shares[id]; renderScreens(); }
 }
 async function join(r) {
   if (room === r) return;
@@ -270,17 +292,18 @@ async function join(r) {
 }
 function leave() {
   if (!room) return;
-  send({ t: "leave" });
+  stopShare(); send({ t: "leave" });
   Object.keys(peers).forEach(drop);
   room = null; msgs = []; chat(); list(); stage();
 }
 async function on(m) {
-  if (m.t === "welcome") { me.id = m.id; ROOMS = m.rooms; list(); stage(); }
+  if (m.t === "welcome") { me.id = m.id; ROOMS = m.rooms; if (m.ice) ICE = { iceServers: m.ice }; list(); stage(); }
   else if (m.t === "rooms") { RS = m.rooms; list(); stage(); }
   else if (m.t === "joined") { for (const p of m.peers) await offer(p.id); }
   else if (m.t === "peer-join") { toast(m.name + " odaya katıldı"); if (!deaf) beep(520, 720); }
   else if (m.t === "peer-leave") { const n = ((RS[room] || []).find(u => u.id === m.id) || {}).name; if (n) { toast(n + " ayrıldı"); if (!deaf) beep(720, 480); } drop(m.id); }
   else if (m.t === "signal") await onSignal(m.from, m.data);
+  else if (m.t === "share") { const st = peers[m.id]; if (m.on && st && st.vstream) shares[m.id] = st.vstream; else delete shares[m.id]; renderScreens(); }
   else if (m.t === "chat") { msgs.push(m); chat(); }
 }
 let hb;
@@ -292,7 +315,7 @@ function connect() {
   };
   ws.onmessage = e => on(JSON.parse(e.data));
   ws.onclose = () => {
-    clearInterval(hb); $("ping").textContent = "Yeniden bağlanıyor";
+    clearInterval(hb); stopShare(); $("ping").textContent = "Yeniden bağlanıyor";
     Object.keys(peers).forEach(drop); room = null; RS = {}; list(); stage();
     setTimeout(connect, 3000);
   };
@@ -403,6 +426,43 @@ $("sTheme").onclick = e => { const b = e.target.closest("button"); if (b) { S.th
 $("sAcc").onclick = e => { const b = e.target.closest("button"); if (b) { S.accent = b.dataset.v; saveS(); applyLook(); syncSet(); } };
 if (navigator.mediaDevices) navigator.mediaDevices.ondevicechange = () => { if (!$("set").hidden) fillDevices(); };
 applyLook();
+
+
+// ===== Ekran paylaşımı =====
+let screen = null, shares = {};
+$("share").innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
+if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) $("share").style.display = "none";
+function renderScreens() {
+  const box = $("screens"); box.innerHTML = "";
+  Object.entries(shares).forEach(([id, stream]) => {
+    const u = (RS[room] || []).find(x => x.id === id), you = id === me.id;
+    const d = document.createElement("div"); d.className = "scr";
+    const v = document.createElement("video"); v.autoplay = true; v.playsInline = true; v.muted = true; v.srcObject = stream;
+    const l = document.createElement("span"); l.textContent = you ? "Ekranını paylaşıyorsun" : ((u && u.name) || "Biri") + " ekranını paylaşıyor";
+    const b = document.createElement("button"); b.textContent = "Tam ekran"; b.onclick = () => v.requestFullscreen && v.requestFullscreen();
+    d.append(v, l, b); box.append(d);
+  });
+}
+async function toggleShare() {
+  if (screen) return stopShare();
+  if (!room) return toast("Önce bir ses odasına katıl");
+  try { screen = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false }); } catch { return; }
+  const vt = screen.getVideoTracks()[0];
+  vt.onended = stopShare;
+  Object.values(peers).forEach(st => { st.vs = st.pc.addTrack(vt, screen); });
+  shares[me.id] = screen; renderScreens();
+  $("share").setAttribute("aria-pressed", "true");
+  send({ t: "share", on: true });
+}
+function stopShare() {
+  if (!screen) return;
+  screen.getTracks().forEach(t => t.stop());
+  Object.values(peers).forEach(st => { if (st.vs) { try { st.pc.removeTrack(st.vs); } catch {} st.vs = null; } });
+  delete shares[me.id]; screen = null; renderScreens();
+  $("share").setAttribute("aria-pressed", "false");
+  send({ t: "share", on: false });
+}
+$("share").onclick = toggleShare;
 
 </script>
 </body>
