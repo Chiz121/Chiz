@@ -78,8 +78,17 @@ app.whenReady().then(() => {
       });
       if (!displayCb) return;
       pickSources = sources.filter(s => !/Chiz|Paylaşılacak/.test(s.name)); // kendi pencerelerimiz listelenmesin
+      if (!pickSources.length) { if (displayCb) { try { displayCb({}); } catch {} displayCb = null; } return; }
       openPicker();
-    } catch { denyDisplay(); }
+    } catch (err) {
+      // Fallback: picker açamazsa ilk ekranı direkt ver
+      console.log("Display capture hatası:", err && err.message);
+      if (displayCb) {
+        desktopCapturer.getSources({ types: ["screen"] }).then(s => {
+          if (displayCb) { displayCb(s.length ? { video: s[0] } : {}); displayCb = null; }
+        }).catch(() => { if (displayCb) { try { displayCb({}); } catch {} displayCb = null; } });
+      }
+    }
   });
   function openPicker() {
     closePicker();
@@ -91,6 +100,11 @@ app.whenReady().then(() => {
     });
     pickerWin.setMenuBarVisibility(false);
     pickerWin.on("closed", () => { pickerWin = null; denyDisplay(); }); // X ile kapatma = iptal
+    pickerWin.webContents.on("did-fail-load", () => {
+      // picker.html yüklenemezse fallback: ilk ekranı ver
+      closePicker();
+      if (displayCb) { const cb2 = displayCb; displayCb = null; desktopCapturer.getSources({ types: ["screen"] }).then(s => { try { cb2(s.length ? { video: s[0] } : {}); } catch {} }).catch(() => { try { cb2({}); } catch {} }); }
+    });
     pickerWin.loadFile(path.join(__dirname, "public", "picker.html"));
   }
   const senderIsPicker = e => pickerWin && !pickerWin.isDestroyed() && e.sender === pickerWin.webContents;
