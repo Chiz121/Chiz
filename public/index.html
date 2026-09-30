@@ -914,11 +914,12 @@ async function on(m) {
   else if (m.t === "pong") { lastPing = Date.now() - (m.ts || Date.now()); updateConn(); }
 }
 // Bağlantı durumu göstergesi
-function setConn(status, good) {
+function setConn(status, good, ms) {
   const el = $("conn"), dot = el?.querySelector("i"), txt = el?.querySelector("span");
   if (!el || !dot || !txt) return;
   txt.textContent = status;
   dot.className = good ? "" : good === false ? "warn" : "bad";
+  el.title = ms !== undefined ? ms + " ms" : "";
   el.style.display = "flex";
 }
 function updateConn() {
@@ -927,7 +928,7 @@ function updateConn() {
   const ms = Math.round(lastPing);
   const good = ms < 80;
   const warn = ms < 200;
-  setConn("İyi — " + ms + "ms", good ? true : warn ? false : "bad");
+  setConn("Bağlı", good ? true : warn ? false : "bad", ms);
 }
 let hb, retry = 2000, lastPing = undefined;
 function connect() {
