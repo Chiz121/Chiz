@@ -24,10 +24,20 @@ const clients = new Map(); // ws -> {id, name, room, ws}
 let nextId = 1;
 const send = (ws, o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
 const members = r => [...clients.values()].filter(c => c.room === r);
+const pub = c => ({ id: c.id, name: c.name, status: c.status, color: c.color, avatar: c.avatar });
 const broadcastRooms = () => {
-  const rooms = Object.fromEntries(ROOMS.map(r => [r, members(r).map(c => ({ id: c.id, name: c.name }))]));
-  clients.forEach(c => send(c.ws, { t: "rooms", rooms }));
+  const rooms = Object.fromEntries(ROOMS.map(r => [r, members(r).map(pub)]));
+  const online = [...clients.values()].filter(c => c.ready).map(pub);
+  clients.forEach(c => send(c.ws, { t: "rooms", rooms, online }));
 };
+const STATUSES = ["online", "busy", "away"];
+const IMG = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
+function applyProfile(c, m) {
+  if (typeof m.name === "string" && m.name.trim()) c.name = m.name.trim().slice(0, 20);
+  if (STATUSES.includes(m.status)) c.status = m.status;
+  if (typeof m.color === "string" && (m.color === "" || /^#[0-9a-fA-F]{6}$/.test(m.color))) c.color = m.color;
+  if (typeof m.avatar === "string" && (m.avatar === "" || (m.avatar.length <= 20000 && IMG.test(m.avatar)))) c.avatar = m.avatar;
+}
 function leaveRoom(c) {
   if (!c.room) return;
   const r = c.room; c.room = null;
@@ -35,14 +45,16 @@ function leaveRoom(c) {
 }
 
 wss.on("connection", ws => {
-  const c = { id: String(nextId++), name: "Misafir", room: null, ws };
+  const c = { id: String(nextId++), name: "Misafir", room: null, ws, status: "online", color: "", avatar: "", ready: false };
   clients.set(ws, c);
   ws.on("message", raw => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (m.t === "hello") {
-      c.name = String(m.name || "Misafir").trim().slice(0, 20) || "Misafir";
+      applyProfile(c, m); c.ready = true;
       send(ws, { t: "welcome", id: c.id, rooms: ROOMS, ice: ICE_SERVERS });
       broadcastRooms();
+    } else if (m.t === "profile") {
+      applyProfile(c, m); broadcastRooms();
     } else if (m.t === "join" && ROOMS.includes(m.room)) {
       leaveRoom(c);
       const others = members(m.room);
@@ -56,10 +68,10 @@ wss.on("connection", ws => {
       const target = members(c.room).find(x => x.id === m.to);
       if (target) send(target.ws, { t: "signal", from: c.id, data: m.data });
     } else if (m.t === "share" && c.room) {
-      members(c.room).filter(o => o !== c).forEach(o => send(o.ws, { t: "share", id: c.id, on: !!m.on }));
+      members(c.room).filter(o => o !== c).forEach(o => send(o.ws, { t: "share", id: c.id, on: !!m.on, kind: m.kind === "cam" ? "cam" : "screen" }));
     } else if (m.t === "chat" && c.room && m.text) {
       const time = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-      members(c.room).forEach(o => send(o.ws, { t: "chat", name: c.name, text: String(m.text).slice(0, 500), time }));
+      members(c.room).forEach(o => send(o.ws, { t: "chat", uid: c.id, name: c.name, text: String(m.text).slice(0, 500), time }));
     }
   });
   ws.on("close", () => { leaveRoom(c); clients.delete(ws); broadcastRooms(); });
