@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Paylaşılacak kaynak</title>
+<style>
+:root{--bg:#0f0c1a;--card:#1f1838;--line:#2b2250;--tx:#f3efff;--mut:#9a90bd;--acc:#ff5c93}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(600px 300px at 50% -10%,rgba(255,92,147,.18),transparent 70%),var(--bg);color:var(--tx);font:400 15px/1.4 system-ui,sans-serif;padding:22px;min-height:100vh}
+h1{font-size:20px;font-weight:800;margin-bottom:4px}
+p.st{color:var(--mut);font-size:13px;margin-bottom:14px}
+label.aud{display:flex;align-items:center;gap:9px;padding:11px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:14px;font-size:14px;cursor:pointer}
+label.aud:hover{border-color:var(--acc)}
+label.aud input{width:17px;height:17px;accent-color:var(--acc)}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.src{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;cursor:pointer;text-align:left;color:inherit;display:flex;flex-direction:column;gap:7px;transition:border-color .15s,transform .15s}
+.src:hover,.src:focus-visible{border-color:var(--acc);transform:translateY(-2px);outline:none}
+.src .th{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:#000}
+.src .n{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;min-width:0}
+.src .n .ic{width:18px;height:18px;flex:none;border-radius:4px}
+.src .n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.foot button{padding:10px 20px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-weight:600;cursor:pointer}
+.foot button:hover{border-color:var(--acc);color:var(--acc)}
+</style>
+</head>
+<body>
+<h1>Ne paylaşmak istiyorsun?</h1>
+<p class="st">Bir ekran veya pencere seç — örneğin oyununu tek pencere olarak ver.</p>
+<label class="aud"><input type="checkbox" id="aud" checked> Sistem sesini de paylaş (oyun sesi, müzik, video…)</label>
+<div id="out"><p class="st">Kaynaklar yükleniyor…</p></div>
+<div class="foot"><button id="cancel">İptal (Esc)</button></div>
+<script>
+const { ipcRenderer } = require("electron");
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+function render(items) {
+  const scr = items.filter(i => i.screen), win = items.filter(i => !i.screen);
+  const card = i => `<button class="src" data-id="${esc(i.id)}"><img class="th" src="${i.img}" alt=""><div class="n">${i.icon ? `<img class="ic" src="${i.icon}" alt="">` : ""}<span>${esc(i.name)}</span></div></button>`;
+  const sec = (t, arr) => arr.length ? `<h2>${t}</h2><div class="grid">${arr.map(card).join("")}</div>` : "";
+  const html = sec("Ekranlar", scr) + sec("Pencereler", win);
+  document.getElementById("out").innerHTML = html || '<p class="st">Paylaşılacak kaynak bulunamadı.</p>';
+}
+ipcRenderer.on("chiz-pick-sources", (_e, items) => render(items));
+ipcRenderer.send("chiz-pick-ready");
+document.getElementById("out").addEventListener("click", e => {
+  const b = e.target.closest(".src");
+  if (b) ipcRenderer.send("chiz-pick", b.dataset.id, document.getElementById("aud").checked);
+});
+document.getElementById("cancel").onclick = () => ipcRenderer.send("chiz-pick-cancel");
+document.addEventListener("keydown", e => { if (e.key === "Escape") ipcRenderer.send("chiz-pick-cancel"); });
+</script>
+</body>
+</html>
