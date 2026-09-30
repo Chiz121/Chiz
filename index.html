@@ -1098,16 +1098,19 @@ function renderScreens() {
 }
 function setBtn() { $("share").setAttribute("aria-pressed", vkind === "screen"); $("cam").setAttribute("aria-pressed", vkind === "cam"); }
 async function startVideo(kind) {
+  console.log("[Chiz UI] startVideo:", kind, "room:", room);
   if (!room) return toast("Önce bir ses odasına katıl");
   const same = screen && vkind === kind;
   stopShare();
   if (same) return;
   try {
+    console.log("[Chiz UI] getDisplayMedia çağrılıyor...");
     const hd = { width: { ideal: 1280 }, height: { ideal: 720 } };
     screen = kind === "cam"
       ? await navigator.mediaDevices.getUserMedia({ video: S.cam ? { ...hd, deviceId: { exact: S.cam } } : hd, audio: false })
       : await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true }).catch(() => navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 } }));
-  } catch { screen = null; toast(kind === "cam" ? "Kamera açılamadı" : "Ekran paylaşımı başlatılamadı"); return; }
+  } catch { screen = null; console.log("[Chiz UI] getDisplayMedia HATA"); toast(kind === "cam" ? "Kamera açılamadı" : "Ekran paylaşımı başlatılamadı"); return; }
+  console.log("[Chiz UI] getDisplayMedia OK, track:", screen.getVideoTracks().length, "audio:", screen.getAudioTracks().length);
   vkind = kind;
   const vt = screen.getVideoTracks()[0]; vt.onended = stopShare;
   Object.values(peers).forEach(st => {
