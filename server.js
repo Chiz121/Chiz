@@ -3,6 +3,8 @@ const { WebSocketServer } = require("ws");
 const PORT = process.env.PORT || 3000;
 const PUB = path.join(__dirname, "public");
 const ROOMS = ["Genel sohbet", "Oyun sesi", "Sessiz çalışma", "Film gecesi"];
+let ICE_SERVERS = null; // Render'da ICE_SERVERS ortam değişkeni (JSON) ile TURN eklenir
+try { if (process.env.ICE_SERVERS) ICE_SERVERS = JSON.parse(process.env.ICE_SERVERS); } catch { console.log("ICE_SERVERS geçerli bir JSON değil"); }
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
 
 const server = http.createServer((req, res) => {
@@ -39,7 +41,7 @@ wss.on("connection", ws => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (m.t === "hello") {
       c.name = String(m.name || "Misafir").trim().slice(0, 20) || "Misafir";
-      send(ws, { t: "welcome", id: c.id, rooms: ROOMS });
+      send(ws, { t: "welcome", id: c.id, rooms: ROOMS, ice: ICE_SERVERS });
       broadcastRooms();
     } else if (m.t === "join" && ROOMS.includes(m.room)) {
       leaveRoom(c);
@@ -53,6 +55,8 @@ wss.on("connection", ws => {
     } else if (m.t === "signal" && c.room) {
       const target = members(c.room).find(x => x.id === m.to);
       if (target) send(target.ws, { t: "signal", from: c.id, data: m.data });
+    } else if (m.t === "share" && c.room) {
+      members(c.room).filter(o => o !== c).forEach(o => send(o.ws, { t: "share", id: c.id, on: !!m.on }));
     } else if (m.t === "chat" && c.room && m.text) {
       const time = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
       members(c.room).forEach(o => send(o.ws, { t: "chat", name: c.name, text: String(m.text).slice(0, 500), time }));
