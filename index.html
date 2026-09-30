@@ -12,7 +12,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"]{--bg:#0f0c1a;--rail:#0a0812;--panel:#151027;--card:#1f1838;--line:#2b2250;--tx:#f3efff;--mut:#9a90bd;--acc:#ff5c93;--acc2:#6fb8ff;--glow:rgba(255,92,147,.35)}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{background:var(--bg);color:var(--tx);font:400 15px/1.4 "Bricolage Grotesque",system-ui,sans-serif;overflow:hidden}
+body{background:linear-gradient(145deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 88%,#1a1035) 100%);color:var(--tx);font:400 15px/1.4 "Bricolage Grotesque",system-ui,sans-serif;overflow:hidden}
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
@@ -27,7 +27,8 @@ button{background:none;border:0;cursor:pointer}
 .ban{height:96px;padding:14px 16px;display:flex;align-items:flex-end;font-size:20px;font-weight:800;background:linear-gradient(160deg,#8a5cf5,var(--acc));color:#fff}
 .list{overflow:auto;padding:8px;flex:1}
 .grp{color:var(--mut);font-size:13px;font-weight:600;padding:12px 8px 4px}
-.ch{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:10px;text-align:left;color:var(--mut)}
+.ch{display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;border-radius:11px;text-align:left;color:var(--mut);font-weight:600;transition:background .15s,color .15s,transform .12s}
+.ch:hover{background:color-mix(in srgb,var(--line) 45%,transparent);color:var(--tx);transform:translateX(2px)}
 .ch:hover{background:var(--line);color:var(--tx)}.ch.on{background:var(--card);color:var(--tx);font-weight:600}
 .mini{display:flex;align-items:center;gap:8px;padding:3px 10px 3px 34px;font-size:13px;color:var(--mut)}
 .mini b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:9px;color:#fff;box-shadow:0 0 0 2px transparent;transition:box-shadow .2s}
@@ -41,7 +42,8 @@ button{background:none;border:0;cursor:pointer}
 .pill{margin-left:auto;padding:5px 12px;border-radius:99px;background:var(--card);font-size:13px;color:var(--mut)}
 .pill i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fd08a;margin-right:6px}
 .stage{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;padding:8px 26px 110px;align-content:start}
-.p{--c:#8a5cf5;position:relative;aspect-ratio:4/5;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 34%,var(--card)),var(--card) 75%);border:1px solid var(--line);transition:transform .25s,box-shadow .25s,border-color .25s}
+.p{--c:#8a5cf5;position:relative;aspect-ratio:4/5;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 34%,var(--card)),var(--card) 75%);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.15);transition:transform .25s,box-shadow .25s,border-color .25s}
+.p:hover{box-shadow:0 10px 36px rgba(0,0,0,.25);border-color:color-mix(in srgb,var(--c) 50%,var(--line));transform:translateY(-3px)}
 .p.talk{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 14px 40px var(--glow)}
 .av{position:relative;width:92px;height:92px}
 .av i{position:absolute;inset:11px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:26px;color:#fff;background:linear-gradient(140deg,var(--c),color-mix(in srgb,var(--c) 55%,#000))}
@@ -154,7 +156,17 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 @keyframes sdraw{to{stroke-dashoffset:0}}
 @keyframes sup{from{opacity:0;transform:translateY(10px)}}
 
-/* ===== Yenileme: görünümlüktür ===== */
+/* ===== Title bar (Electron) ===== */
+.titlebar{display:none;height:38px;background:color-mix(in srgb,var(--bg) 85%,#000);-webkit-app-region:drag;position:fixed;top:0;left:0;right:0;z-index:99;align-items:center;padding:0 8px;gap:4px;border-bottom:1px solid var(--line)}
+.titlebar .tb-logo{display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px;font-weight:800;color:var(--tx);letter-spacing:.5px}
+.titlebar .tb-logo svg{width:16px;height:16px;fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round}
+.titlebar .tb-sp{flex:1}
+.titlebar .tb-btn{width:44px;height:28px;border-radius:8px;display:grid;place-items:center;-webkit-app-region:no-drag;cursor:pointer;transition:background .15s,transform .1s;color:var(--mut)}
+.titlebar .tb-btn:hover{background:var(--card);color:var(--tx)}
+.titlebar .tb-btn:active{transform:scale(.92)}
+.titlebar .tb-btn.tb-close:hover{background:#e5484d;color:#fff}
+.titlebar .tb-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:760px){.titlebar{height:34px}}
 *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 [hidden]{display:none!important}
 ::-webkit-scrollbar{width:9px;height:9px}
@@ -285,6 +297,13 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 </style>
 </head>
 <body>
+<div class="titlebar" id="titlebar">
+  <div class="tb-logo"><svg viewBox="0 0 24 24"><path d="M8 18c4-8 6 4 8-6s4 2 8-6"/></svg>Chiz</div>
+  <div class="tb-sp"></div>
+  <button class="tb-btn" id="tbMin" aria-label="Küçült"><svg viewBox="0 0 14 14"><path d="M3 11h8"/></svg></button>
+  <button class="tb-btn" id="tbMax" aria-label="Büyüt"><svg viewBox="0 0 14 14"><rect x="3" y="3" width="8" height="8" rx="1.5"/></svg></button>
+  <button class="tb-btn tb-close" id="tbClose" aria-label="Kapat"><svg viewBox="0 0 14 14"><path d="M4 4l6 6M10 4l-6 6"/></svg></button>
+</div>
 <div id="splash"><div class="sp"><div class="lg"><svg width="52" height="52" viewBox="0 0 52 52"><path pathLength="100" d="M8 36c8-20 12 8 18-12s10 6 18-12"/></svg></div><h1>Chiz</h1><p>Sesli sohbet</p></div></div>
 <div class="ov" id="ov"><div class="box"><h2>Chiz'e hoş geldin</h2><p class="st">Sohbette görünecek adını yaz.</p><input id="nm" maxlength="20" placeholder="Adın" aria-label="Adın"><button id="go">Devam</button></div></div>
 
@@ -1164,6 +1183,20 @@ $("pFile").onchange = e => {
   img.src = URL.createObjectURL(f); e.target.value = "";
 };
 $("sCam").onchange = e => { S.cam = e.target.value; saveS(); };
+// ===== Title bar (Electron-only) =====
+(function(){
+  const isElectron = navigator.userAgent.includes("Electron") || (window.require && window.require("electron"));
+  if (!isElectron) return;
+  const tb = $("titlebar");
+  tb.style.display = "flex";
+  const main = document.querySelector(".app");
+  main.style.paddingTop = "38px";
+  const ipc = (() => { try { return window.require("electron").ipcRenderer; } catch { return null; } })();
+  if (!ipc) return;
+  $("tbMin").onclick = () => ipc.send("chiz-win-min");
+  $("tbMax").onclick = () => ipc.send("chiz-win-max");
+  $("tbClose").onclick = () => ipc.send("chiz-win-close");
+})();
 (function () {
   const s = $("splash");
   if (navigator.userAgent.includes("Electron")) return s.remove(); // masaüstünde yerel açılış ekranı var
