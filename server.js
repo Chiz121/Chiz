@@ -8,18 +8,32 @@ try { if (process.env.ICE_SERVERS) ICE_SERVERS = JSON.parse(process.env.ICE_SERV
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
 
 const server = http.createServer((req, res) => {
-  let url = decodeURIComponent(req.url.split("?")[0]);
+  let url;
+  try { url = decodeURIComponent(req.url.split("?")[0]); } catch { res.writeHead(400); return res.end(); }
+  if (url === "/health") { res.writeHead(200, { "Content-Type": "text/plain" }); return res.end("ok"); }
   if (url === "/") url = "/index.html";
   const file = path.join(PUB, url);
-  if (!file.startsWith(PUB)) { res.writeHead(403); return res.end(); }
+  if (!file.startsWith(PUB + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end("Bulunamadı"); }
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+    res.writeHead(200, {
+      "Content-Type": TYPES[path.extname(file)] || "application/octet-stream",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+      "Cache-Control": "no-cache"
+    });
     res.end(data);
   });
 });
 
-const wss = new WebSocketServer({ server });
+const wss = new WebSocketServer({ server, maxPayload: 64 * 1024 });
+// Ölü bağlantıları temizle: 30 sn'de bir ping, cevap vermeyen kapatılır
+setInterval(() => {
+  wss.clients.forEach(ws => {
+    if (ws.isAlive === false) return ws.terminate();
+    ws.isAlive = false; try { ws.ping(); } catch {}
+  });
+}, 30000);
 const clients = new Map(); // ws -> {id, name, room, ws}
 let nextId = 1;
 const send = (ws, o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
@@ -39,42 +53,203 @@ function applyProfile(c, m) {
   if (typeof m.avatar === "string" && (m.avatar === "" || (m.avatar.length <= 20000 && IMG.test(m.avatar)))) c.avatar = m.avatar;
 }
 function leaveRoom(c) {
+  flushTalk(c);
   if (!c.room) return;
   const r = c.room; c.room = null;
   members(r).forEach(m => send(m.ws, { t: "peer-leave", id: c.id }));
 }
 
+// ===== Arkadaş sistemi (chiz-friends.json dosyasında saklanır) =====
+const DBF = path.join(__dirname, "chiz-friends.json");
+let DB = { friends: {}, requests: {}, names: {} };
+try { DB = Object.assign(DB, JSON.parse(fs.readFileSync(DBF, "utf8"))); } catch {}
+// Bayat istekleri temizle (14 günden eskiler)
+{
+  const old = Date.now() - 14 * 864e5;
+  Object.keys(DB.requests || {}).forEach(k => { DB.requests[k] = DB.requests[k].filter(r => r.ts > old); });
+}
+const saveDB = () => { try { fs.writeFileSync(DBF, JSON.stringify(DB)); } catch {} };
+const byCode = new Map(); // kod -> bağlı istemciler
+const normCode = c => { let s = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (s.length === 8) s = s.slice(0, 4) + "-" + s.slice(4); return s.slice(0, 9); };
+const isCode = c => /^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c);
+const addFriend = (a, b) => { const l = DB.friends[a] = DB.friends[a] || []; if (!l.includes(b)) l.push(b); };
+const dropFriend = (a, b) => { DB.friends[a] = (DB.friends[a] || []).filter(x => x !== b); };
+const reqOf = (to, from) => (DB.requests[to] || []).find(r => r.from === from);
+function friendsPayload(code) {
+  return {
+    t: "friends",
+    code: code || "",
+    list: (DB.friends[code] || []).map(fc => {
+      const set = byCode.get(fc), oc = set && set.size ? [...set][0] : null;
+      return { code: fc, name: (oc && oc.name) || DB.names[fc] || "Bilinmeyen", online: !!oc, room: (oc && oc.room) || null };
+    }),
+    requests: (DB.requests[code] || []).map(r => ({ code: r.from, name: r.name, ts: r.ts }))
+  };
+}
+const pushFriends = code => { const set = byCode.get(code); if (set) set.forEach(x => send(x.ws, friendsPayload(code))); };
+const notifyPresence = code => { if (code) (DB.friends[code] || []).forEach(pushFriends); };
+
+// ===== Oda sohbeti geçmişi ve konuşma istatistikleri =====
+const hist = new Map(); // oda -> son mesajlar (bellekte, en fazla 100)
+let nextMid = 1;
+DB.stats = DB.stats || {}; // { oda: { anahtar: saniye } }
+const statKey = c => c.code || c.name;
+function flushTalk(c) {
+  if (!c.talkOn || !c.talkTs || !c.room) return;
+  const sec = Math.min(30, (Date.now() - c.talkTs) / 1000);
+  const st = DB.stats[c.room] = DB.stats[c.room] || {};
+  const k = statKey(c);
+  st[k] = Math.round(((st[k] || 0) + sec) * 10) / 10;
+  c.talkOn = false; c.talkTs = Date.now();
+  saveDB();
+}
+
 wss.on("connection", ws => {
   const c = { id: String(nextId++), name: "Misafir", room: null, ws, status: "online", color: "", avatar: "", ready: false };
   clients.set(ws, c);
+  ws.isAlive = true;
+  ws.on("pong", () => { ws.isAlive = true; });
+  ws.on("error", () => {});
+  let chatTimes = []; // sohbet hız sınırı: 5 sn'de en fazla 6 mesaj
+  let lastTyping = 0; // "yazıyor" bildirimi en fazla 1,5 sn'de bir
+  let addTimes = []; // arkadaş isteği hız sınırı: 1 dk'da en fazla 5
   ws.on("message", raw => {
     let m; try { m = JSON.parse(raw); } catch { return; }
+    if (!m || typeof m !== "object") return;
+    ws.isAlive = true;
+    if (!c.ready && m.t !== "hello") return;
     if (m.t === "hello") {
       applyProfile(c, m); c.ready = true;
+      if (typeof m.sid === "string") c.sid = m.sid.slice(0, 40);
+      if (typeof m.code === "string") {
+        const cd = normCode(m.code);
+        if (isCode(cd)) {
+          c.code = cd;
+          if (!byCode.has(cd)) byCode.set(cd, new Set());
+          byCode.get(cd).add(c);
+          DB.names[cd] = c.name; saveDB();
+          send(ws, friendsPayload(cd));
+          notifyPresence(cd);
+        }
+      }
       send(ws, { t: "welcome", id: c.id, rooms: ROOMS, ice: ICE_SERVERS });
       broadcastRooms();
     } else if (m.t === "profile") {
-      applyProfile(c, m); broadcastRooms();
+      applyProfile(c, m);
+      if (c.code) { DB.names[c.code] = c.name; saveDB(); pushFriends(c.code); }
+      broadcastRooms();
     } else if (m.t === "join" && ROOMS.includes(m.room)) {
       leaveRoom(c);
       const others = members(m.room);
       c.room = m.room;
       send(ws, { t: "joined", room: m.room, peers: others.map(o => ({ id: o.id, name: o.name })) });
+      send(ws, { t: "chat-hist", room: m.room, msgs: (hist.get(m.room) || []).slice(-50) });
       others.forEach(o => send(o.ws, { t: "peer-join", id: c.id, name: c.name }));
-      broadcastRooms();
+      broadcastRooms(); notifyPresence(c.code);
     } else if (m.t === "leave") {
-      leaveRoom(c); broadcastRooms();
+      leaveRoom(c); broadcastRooms(); notifyPresence(c.code);
     } else if (m.t === "signal" && c.room) {
       const target = members(c.room).find(x => x.id === m.to);
       if (target) send(target.ws, { t: "signal", from: c.id, data: m.data });
     } else if (m.t === "share" && c.room) {
       members(c.room).filter(o => o !== c).forEach(o => send(o.ws, { t: "share", id: c.id, on: !!m.on, kind: m.kind === "cam" ? "cam" : "screen" }));
-    } else if (m.t === "chat" && c.room && m.text) {
+    } else if (m.t === "chat" && c.room && typeof m.text === "string" && m.text.trim()) {
+      const now = Date.now();
+      chatTimes = chatTimes.filter(t => now - t < 5000);
+      if (chatTimes.length >= 6) return;
+      chatTimes.push(now);
       const time = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-      members(c.room).forEach(o => send(o.ws, { t: "chat", uid: c.id, name: c.name, text: String(m.text).slice(0, 500), time }));
+      const mid = String(nextMid++);
+      const reply = (m.reply && typeof m.reply === "object" && typeof m.reply.text === "string" && m.reply.text.trim())
+        ? { name: String(m.reply.name || "Bilinmeyen").slice(0, 20), text: String(m.reply.text).slice(0, 120), uid: String(m.reply.uid || "").slice(0, 12), sid: String(m.reply.sid || "").slice(0, 40) }
+        : null;
+      const msg = { t: "chat", mid, uid: c.id, sid: c.sid || "", name: c.name, text: String(m.text).slice(0, 500), time };
+      if (reply) msg.reply = reply;
+      const h = hist.get(c.room) || [];
+      h.push(msg); if (h.length > 100) h.shift();
+      hist.set(c.room, h);
+      members(c.room).forEach(o => send(o.ws, msg));
+    } else if (m.t === "chat-del" && c.room) {
+      const h = hist.get(c.room) || [];
+      const i = h.findIndex(x => x.mid === m.mid && x.uid === c.id);
+      if (i >= 0) { h.splice(i, 1); members(c.room).forEach(o => send(o.ws, { t: "chat-del", mid: m.mid })); }
+    } else if (m.t === "talking" && c.room) {
+      flushTalk(c);
+      c.talkOn = !!m.on;
+      c.talkTs = Date.now();
+    } else if (m.t === "room-stats" && c.room) {
+      const st = DB.stats[c.room] || {};
+      const rows = Object.entries(st).map(([k, sec]) => ({ name: DB.names[k] || k, sec }))
+        .sort((a, b) => b.sec - a.sec).slice(0, 8);
+      send(ws, { t: "room-stats", room: c.room, rows });
+    } else if (m.t === "typing" && c.room) {
+      const n = Date.now();
+      if (n - lastTyping >= 1500) {
+        lastTyping = n;
+        members(c.room).filter(o => o !== c).forEach(o => send(o.ws, { t: "typing", id: c.id }));
+      }
+    } else if (m.t === "create-room" && typeof m.name === "string") {
+      const nm = m.name.trim().replace(/\s+/g, " ").slice(0, 24);
+      if (nm && ROOMS.length < 12 && !ROOMS.includes(nm)) { ROOMS.push(nm); broadcastRooms(); }
+    } else if (m.t === "friend-add" && c.code) {
+      const now = Date.now();
+      addTimes = addTimes.filter(t => now - t < 60000);
+      const tc = normCode(m.code);
+      if (addTimes.length >= 5) send(ws, { t: "toast", text: "Çok hızlısın, bir dakika sonra tekrar dene." });
+      else if (!isCode(tc)) send(ws, { t: "toast", text: "Geçersiz kod. Örnek: K7QW-2M4X" });
+      else if (tc === c.code) send(ws, { t: "toast", text: "Bu senin kendi kodun :)" });
+      else if ((DB.friends[c.code] || []).includes(tc)) send(ws, { t: "toast", text: "Zaten arkadaşsınız." });
+      else if (reqOf(c.code, tc)) {
+        // Karşı taraf daha önce istek atmışsa ikisi de kabul etmiş sayılır
+        DB.requests[c.code] = (DB.requests[c.code] || []).filter(r => r.from !== tc);
+        addFriend(tc, c.code); addFriend(c.code, tc); saveDB();
+        pushFriends(tc); pushFriends(c.code);
+        send(ws, { t: "toast", text: "Arkadaşlık kabul edildi!" });
+      } else {
+        addTimes.push(now);
+        DB.requests[tc] = DB.requests[tc] || [];
+        if (!reqOf(tc, c.code)) DB.requests[tc].push({ from: c.code, name: c.name, ts: now });
+        saveDB(); pushFriends(tc);
+        const set = byCode.get(tc);
+        if (set) set.forEach(x => send(x.ws, { t: "friend-req", name: c.name, code: c.code }));
+        send(ws, { t: "toast", text: set && set.size ? "İstek gönderildi." : "İstek gönderildi (kişi çevrimdışı, gelince görür)." });
+      }
+    } else if (m.t === "friend-accept" && c.code) {
+      const tc = normCode(m.code);
+      if (reqOf(c.code, tc)) {
+        DB.requests[c.code] = (DB.requests[c.code] || []).filter(r => r.from !== tc);
+        DB.requests[tc] = (DB.requests[tc] || []).filter(r => r.from !== c.code);
+        addFriend(tc, c.code); addFriend(c.code, tc); saveDB();
+        pushFriends(tc); pushFriends(c.code);
+        const set = byCode.get(tc);
+        if (set) set.forEach(x => send(x.ws, { t: "friend-req-done", name: c.name }));
+      }
+    } else if (m.t === "friend-decline" && c.code) {
+      DB.requests[c.code] = (DB.requests[c.code] || []).filter(r => r.from !== normCode(m.code));
+      saveDB(); pushFriends(c.code);
+    } else if (m.t === "friend-remove" && c.code) {
+      const tc = normCode(m.code);
+      dropFriend(c.code, tc); dropFriend(tc, c.code); saveDB();
+      pushFriends(c.code); pushFriends(tc);
     }
   });
-  ws.on("close", () => { leaveRoom(c); clients.delete(ws); broadcastRooms(); });
+  ws.on("close", () => {
+    leaveRoom(c); clients.delete(ws);
+    if (c.code) {
+      const set = byCode.get(c.code);
+      if (set) { set.delete(c); if (!set.size) byCode.delete(c.code); }
+      notifyPresence(c.code);
+    }
+    broadcastRooms();
+  });
 });
 
-server.listen(PORT, () => console.log("Chiz çalışıyor: http://localhost:" + PORT));
+server.listen(PORT, () => {
+  console.log("Chiz çalışıyor: http://localhost:" + PORT);
+  // Yerelde (Windows) sunucu açılınca tarayıcıyı da başlat; Electron/Render'da atl
+  if (process.platform === "win32" && !process.versions.electron && !process.env.CHIZ_NO_BROWSER) {
+    try {
+      require("child_process").spawn("cmd", ["/c", "start", "", "http://localhost:" + PORT], { detached: true, stdio: "ignore" }).unref();
+    } catch {}
+  }
+});
