@@ -486,6 +486,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 <label id="gateRow">Eşik: <b id="gv"></b><input type="range" id="sGate" min="0" max="20" step="0.5"></label>
 <p class="st" id="gateHint"></p>
 <label>Alçak kesme (fan, titreşim, homurtu)<div class="seg" id="sHp"><button data-v="">Kapalı</button><button data-v="80">Hafif</button><button data-v="160">Güçlü</button></div></label>
+<label>Yapay zekâ gürültü temizleme<div class="seg" id="sAi"><button data-v="">Kapalı</button><button data-v="rnnoise">RNNoise</button><button data-v="gtcrn">GTCRN</button></div></label>
+<p class="st" id="aiHint">RNNoise: klavye, fan ve arka plan konuşmasını keser. GTCRN: daha güçlü, biraz daha CPU.</p>
 <label class="row"><input type="checkbox" id="sNs">Gürültü engelleme (tarayıcı)</label>
 <label class="row"><input type="checkbox" id="sEcho">Yankı engelleme</label>
 <label class="row"><input type="checkbox" id="sAgc">Otomatik ses seviyesi <span style="color:#f59e0b;font-size:10px">(Windows'ta kısılıyor → kapatın)</span></label>
@@ -505,12 +507,18 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 <h3 class="sec">Kamera</h3>
 <label>Kamera<select id="sCam"></select></label>
 
+<h3 class="sec">Ekran paylaşımı</h3>
+<label>Çözünürlük<div class="seg" id="sShareRes"><button data-v="">Kaynak</button><button data-v="720">720p</button><button data-v="1080">1080p</button><button data-v="1440">1440p</button></div></label>
+<label>Kare hızı (FPS)<div class="seg" id="sShareFps"><button data-v="15">15</button><button data-v="30">30</button><button data-v="60">60</button></div></label>
+<p class="st">Çözünürlük ve FPS yükseldikçe daha çok internet gider. "Kaynak" = ekranın kendi boyutu. Yayın sürerken de değiştirebilirsin.</p>
+
 <h3 class="sec">Sahne</h3>
 <label>Görünüm<div class="seg" id="sView"><button data-v="grid">Izgara</button><button data-v="row">Sıra</button><button data-v="speaker">Konuşan öne</button></div></label>
 
 <h3 class="sec">Bildirimler ve görünüm</h3>
 <label class="row"><input type="checkbox" id="sNoti">Sesli bildirimler (katılma/ayrılma)</label>
 <label class="row"><input type="checkbox" id="sDesk">Masaüstü bildirimleri (pencere arkadayken)</label>
+<label class="row"><input type="checkbox" id="sAuto">Windows açılışında başlat (tepside sessiz)</label>
 <label>Tema<div class="seg" id="sTheme"><button data-v="dark">Koyu</button><button data-v="light">Açık</button><button data-v="auto">Sistem</button></div></label>
 <label>Hazır temalar<div class="seg" id="sPreset"><button data-v="gece">Gece</button><button data-v="neon">Neon</button><button data-v="gunbatimi">Gün batımı</button><button data-v="acik">Açık</button></div></label>
 <label>Vurgu rengi<div class="sw" id="sAcc"></div></label>
@@ -549,12 +557,20 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
   <button class="ctxbtn" id="ctxMute">Sustur / Aç</button>
 </div>
 <div class="toasts" id="toasts"></div>
+<!-- Yapay zekâ gürültü temizleme (RNNoise / GTCRN) — Web Audio işçileri -->
+<script type="module">
+  try {
+    const m = await import("./rnnoise/index.js");
+    window.__wns = m;
+    window.dispatchEvent(new Event("wns-ready"));
+  } catch (e) { console.warn("[Chiz] gürültü modülü yüklenemedi:", e); }
+</script>
 <script>
 // Eski masaüstü sürümü (Node erişimli) için uyumluluk: köprü yoksa doğrudan IPC kullan
 if (!window.chizDesktop && window.require) {
   try {
     const { ipcRenderer: R } = window.require("electron");
-    window.chizDesktop = { min: () => R.send("chiz-win-min"), max: () => R.send("chiz-win-max"), close: () => R.send("chiz-win-close"), fixMic: () => R.invoke("fix-mic"), openScripts: () => R.send("open-script") };
+    window.chizDesktop = { min: () => R.send("chiz-win-min"), max: () => R.send("chiz-win-max"), close: () => R.send("chiz-win-close"), fixMic: () => R.invoke("fix-mic"), openScripts: () => R.send("open-script"), getAutostart: () => R.invoke("chiz-get-autostart"), setAutostart: v => R.invoke("chiz-set-autostart", v) };
   } catch {}
 }
 const $ = id => document.getElementById(id);
@@ -911,7 +927,8 @@ $("chatToggle").onclick = () => $("chatP").classList.toggle("open");
 function start() {
   const n = $("nm").value.trim(); if (!n) return $("nm").focus();
   me.name = n.slice(0, 20); localStorage.setItem("chiz-name", me.name);
-  ac = new (window.AudioContext || window.webkitAudioContext)();
+  try { ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000, latencyHint: "interactive" }); }
+  catch { ac = new (window.AudioContext || window.webkitAudioContext)(); } // 48 kHz desteklenmezse varsayılan
   document.querySelector(".me b").textContent = me.name;
   document.querySelector(".me .a").textContent = me.name.slice(0, 2).toUpperCase();
   $("ov").remove(); renderMe(); connect();
@@ -923,7 +940,9 @@ icons(); list(); stage();
 
 
 // ===== Ayarlar, mikrofon hattı, sesler =====
-const DEF = { mic: "", spk: "", ns: true, echo: true, agc: false, gate: 0, gateMode: "auto", hp: "", remote: false, vol: 100, ptt: false, pttKey: "Space", afk: false, noti: true, deskNoti: false, view: "grid", preset: "", theme: "dark", accent: "#ff5c93" };
+const DEF = { mic: "", spk: "", ns: true, echo: true, agc: false, gate: 0, gateMode: "auto", hp: "", remote: false, vol: 100, ptt: false, pttKey: "Space", afk: false, noti: true, deskNoti: false, view: "grid", preset: "", theme: "dark", accent: "#ff5c93",
+  // Ekran paylaşım kalitesi + yapay zekâ gürültü temizleme
+  shareRes: "1080", shareFps: 30, ai: "" };
 let S = { ...DEF };
 try {
   const o = JSON.parse(localStorage.getItem("chiz-settings") || "{}");
@@ -939,6 +958,24 @@ function applyLook() {
   r.style.setProperty("--glow", "color-mix(in srgb," + S.accent + " 35%,transparent)");
 }
 let raw = null, srcNode = null, gate = null, dest = null, an = null, buf = null, hold = 0, hp = null, nf = 1, gateOpen = true;
+// ===== Yapay zekâ gürültü temizleme (RNNoise / GTCRN) =====
+const AI_ENGINES = {
+  rnnoise: { mod: "rnnoise/workletProcessor.js", load: m => m.loadRnnoise({ url: "rnnoise/rnnoise.wasm", simdUrl: "rnnoise/rnnoise_simd.wasm" }), Node: m => m.RnnoiseWorkletNode },
+  gtcrn: { mod: "rnnoise/gtcrn/workletProcessor.js", load: m => m.loadGtcrn({ url: "rnnoise/gtcrn.wasm" }), Node: m => m.GtcrnWorkletNode }
+};
+let aiNode = null;
+const aiCache = {}; // motor -> AudioWorkletNode (48 kHz bağlamda bir kez kurulur)
+async function initAi(eng) {
+  const e = AI_ENGINES[eng];
+  if (!e) throw new Error("bilinmeyen motor");
+  if (!ac || !ac.audioWorklet) throw new Error("AudioWorklet desteklenmiyor");
+  // Modül henüz yüklenmediyse kısa süre bekle (module script geç çalışabilir)
+  if (!window.__wns) await new Promise(res => { const t = setTimeout(res, 5000); window.addEventListener("wns-ready", () => { clearTimeout(t); res(); }, { once: true }); });
+  if (!window.__wns) throw new Error("gürültü modülü yüklenemedi");
+  const wasm = await e.load(window.__wns);
+  await ac.audioWorklet.addModule(e.mod);
+  return new (e.Node(window.__wns))(ac, { wasmBinary: wasm, maxChannels: 1 });
+}
 async function mic() {
   const c = { echoCancellation: S.echo, noiseSuppression: S.ns, autoGainControl: S.agc };
   if (raw) raw.getTracks().forEach(t => t.stop());
@@ -954,7 +991,28 @@ async function mic() {
     local = dest.stream; setInterval(tickGate, 30);
   }
   hp.frequency.value = S.hp ? +S.hp : 10; // 10 Hz ≈ kapalı
-  srcNode.connect(hp); ac.resume();
+  // Yapay zekâ katmanı: srcNode -> [RNNoise/GTCRN] -> hp -> gate -> dest
+  if (aiNode) { try { aiNode.disconnect(); } catch {} aiNode = null; }
+  const eng = S.ai && AI_ENGINES[S.ai] ? S.ai : "";
+  if (eng) {
+    try {
+      if (!aiCache[eng]) aiCache[eng] = await initAi(eng);
+      aiNode = aiCache[eng];
+      srcNode.connect(aiNode); aiNode.connect(hp);
+      const hint = $("aiHint");
+      if (hint) hint.textContent = (eng === "rnnoise" ? "RNNoise" : "GTCRN") + " aktif — arka plan gürültüsü kesiliyor.";
+    } catch (err) {
+      console.warn("[Chiz] AI gürültü hatası:", err);
+      toast("Yapay zekâ gürültü temizleme yüklenemedi, normal moda dönüldü.");
+      S.ai = ""; saveS(); syncSet();
+      srcNode.connect(hp);
+    }
+  } else {
+    srcNode.connect(hp);
+    const hint = $("aiHint");
+    if (hint) hint.textContent = "RNNoise: klavye, fan ve arka plan konuşmasını keser. GTCRN: daha güçlü, biraz daha CPU.";
+  }
+  ac.resume();
   applyTx();
 }
 function tickGate() {
@@ -1179,6 +1237,9 @@ function syncSet() {
   $("sAfk").checked = !!S.afk;
   $("sDesk").checked = !!S.deskNoti;
   $("sView").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === (S.view || "grid")));
+  $("sShareRes").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === (S.shareRes ?? "1080")));
+  $("sShareFps").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === String(S.shareFps ?? 30)));
+  $("sAi").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === (S.ai || "")));
   $("sPreset").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.preset));
   $("sTheme").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.theme));
   $("sAcc").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.accent));
@@ -1214,7 +1275,26 @@ $("sDesk").onchange = async e => {
     try { await Notification.requestPermission(); } catch {}
   }
 };
+// ===== Windows açılışında başlat (yalnızca masaüstü uygulaması) =====
+(function () {
+  const a = $("sAuto");
+  const off = () => { a.checked = false; a.disabled = true; const l = a.closest("label"); if (l) l.title = "Sadece kurulu masaüstü uygulamasında çalışır"; };
+  if (!window.chizDesktop || !window.chizDesktop.getAutostart) return off();
+  window.chizDesktop.getAutostart().then(v => { a.checked = !!v; }).catch(() => { });
+  a.onchange = async () => {
+    try {
+      const v = await window.chizDesktop.setAutostart(a.checked);
+      a.checked = !!v;
+      if (a.checked) toast("Windows açılışında başlatılacak (tepside sessiz)");
+      else toast("Otomatik başlatma kapatıldı");
+      if (!v && !a.disabled) toast("Not: bu ayar yalnızca kurulu (Setup) sürümde çalışır");
+    } catch { a.checked = false; toast("Ayar değiştirilemedi"); }
+  };
+})();
 $("sView").onclick = e => { const b = e.target.closest("button"); if (b) { S.view = b.dataset.v; saveS(); applyView(); syncSet(); } };
+$("sShareRes").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.shareRes = b.dataset.v; saveS(); syncSet(); applyShareQ(); };
+$("sShareFps").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.shareFps = +b.dataset.v; saveS(); syncSet(); applyShareQ(); };
+$("sAi").onclick = async e => { const b = e.target.closest("button"); if (!b) return; S.ai = b.dataset.v; saveS(); syncSet(); try { await mic(); } catch {} };
 $("sPreset").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   S.preset = b.dataset.v;
@@ -1567,6 +1647,27 @@ function renderScreens() {
   });
 }
 function setBtn() { $("share").setAttribute("aria-pressed", vkind === "screen"); $("cam").setAttribute("aria-pressed", vkind === "cam"); }
+// ===== Paylaşım kalitesi: çözünürlük + FPS =====
+const RES = { "720": [1280, 720], "1080": [1920, 1080], "1440": [2560, 1440] };
+function videoQ() {
+  const f = Math.max(5, Math.min(60, +S.shareFps || 30));
+  const q = { frameRate: { ideal: f, max: f } };
+  const r = RES[S.shareRes || "1080"];
+  if (r) { q.width = { ideal: r[0] }; q.height = { ideal: r[1] }; }
+  return q;
+}
+function shareBitrate() {
+  return ({ "720": 2500000, "1080": 4500000, "1440": 8000000 }[S.shareRes] || 4000000);
+}
+// Yayın sürerken kaliteyi canlı değiştir
+function applyShareQ() {
+  if (!screen) return;
+  const vt = screen.getVideoTracks()[0]; if (!vt) return;
+  vt.applyConstraints(videoQ()).catch(() => {});
+  const bps = shareBitrate();
+  Object.values(peers).forEach(st => { if (st.vs) { try { st.vs.setParameters({ encodings: [{ maxBitrate: bps }] }); } catch {} } });
+  toast("Paylaşım kalitesi: " + (S.shareRes ? S.shareRes + "p" : "kaynak") + " · " + (S.shareFps || 30) + " FPS");
+}
 async function startVideo(kind) {
   console.log("[Chiz UI] startVideo:", kind, "room:", room);
   if (!room) return toast("Önce bir ses odasına katıl");
@@ -1575,16 +1676,18 @@ async function startVideo(kind) {
   if (same) return;
   try {
     console.log("[Chiz UI] getDisplayMedia çağrılıyor...");
-    const hd = { width: { ideal: 1280 }, height: { ideal: 720 } };
     screen = kind === "cam"
-      ? await navigator.mediaDevices.getUserMedia({ video: S.cam ? { ...hd, deviceId: { exact: S.cam } } : hd, audio: false })
-      : await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true }).catch(() => navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 } }));
+      ? await navigator.mediaDevices.getUserMedia({ video: S.cam ? { ...videoQ(), deviceId: { exact: S.cam } } : videoQ(), audio: false })
+      : await navigator.mediaDevices.getDisplayMedia({ video: videoQ(), audio: true }).catch(() => navigator.mediaDevices.getDisplayMedia({ video: videoQ() }));
   } catch { screen = null; console.log("[Chiz UI] getDisplayMedia HATA"); toast(kind === "cam" ? "Kamera açılamadı" : "Ekran paylaşımı başlatılamadı"); return; }
   console.log("[Chiz UI] getDisplayMedia OK, track:", screen.getVideoTracks().length, "audio:", screen.getAudioTracks().length);
   vkind = kind;
   const vt = screen.getVideoTracks()[0]; vt.onended = stopShare;
+  try { vt.contentHint = kind === "cam" ? "motion" : "detail"; } catch {}
+  const bps = kind === "cam" ? 2500000 : shareBitrate();
   Object.values(peers).forEach(st => {
     st.vs = st.pc.addTrack(vt, screen);
+    try { st.vs.setParameters({ encodings: [{ maxBitrate: bps }] }); } catch {}
     const at2 = kind === "screen" ? screen.getAudioTracks()[0] : null;
     if (at2) st.sat = st.pc.addTrack(at2, screen); // ekranın/kliplin sesi
   });

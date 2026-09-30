@@ -8,6 +8,8 @@ try { cfg = require("./app-config.json"); } catch {}
 const SERVER_URL = process.env.CHIZ_URL || cfg.serverUrl || "";
 const LOCAL = process.env.CHIZ_LOCAL === "1"; // geliştirme: yerel sunucuyla aç
 if (LOCAL) require("./server.js");
+const START_HIDDEN = process.argv.includes("--hidden"); // Windows açılışında tepside sessiz başla
+const AUTOSTART_ARGS = ["--hidden"];
 // preload.js hem public/ içinde hem ana klasörde aranır
 const PRELOAD = [path.join(__dirname, "public", "preload.js"), path.join(__dirname, "preload.js")].find(p => require("fs").existsSync(p));
 const target = LOCAL ? "http://localhost:" + (process.env.PORT || 3000) : SERVER_URL;
@@ -54,13 +56,14 @@ function setupUpdates(win) {
 app.whenReady().then(() => {
   if (!gotLock) return; // ikinci kopya açılmasın
   Menu.setApplicationMenu(null); // beyaz menü çubuğunu tamamen kaldır
+  try { app.setAppUserModelId("com.chiz.app"); } catch {} // Windows masaüstü bildirimleri için gerekli
   if (!LOCAL && (!/^https?:\/\//.test(target) || /BURAYA/.test(target))) {
     dialog.showErrorBox("Chiz", "app-config.json dosyasındaki serverUrl alanına Render adresini yazmalısın.");
     return app.quit();
   }
   const t0 = Date.now();
-  const splash = makeSplash();
-  session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(perm === "media" || perm === "display-capture"));
+  const splash = START_HIDDEN ? null : makeSplash();
+  session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(perm === "media" || perm === "display-capture" || perm === "notifications"));
   // ===== Ekran paylaşımı: kaynak seçimi + sistem sesi =====
   // Paylaş'a basınca seçim penceresi açılır (ekran/pencere); onaylanan kaynak
   // isteğe bağlı olarak sistem sesiyle (loopback) birlikte verilir.
@@ -159,7 +162,7 @@ app.whenReady().then(() => {
   win.webContents.on("preload-error", (_e, p, err) => console.log("[Chiz] preload hatası:", p, err && err.message));
   // Tepsideyken kısayola tekrar tıklanırsa mevcut pencereyi göster
   app.on("second-instance", () => { if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
-  const showMain = () => { if (shown) return; shown = true; win.show(); if (!splash.isDestroyed()) splash.close(); };
+  const showMain = force => { if (shown) return; if (START_HIDDEN && !force) return; shown = true; win.show(); if (splash && !splash.isDestroyed()) splash.close(); };
   win.webContents.on("did-finish-load", () => setTimeout(showMain, Math.max(300, 1800 - (Date.now() - t0))));
   setTimeout(showMain, 90000); // 90 sn içinde açılmazsa yine de pencereyi göster
   const load = () => win.loadURL(target);
@@ -173,6 +176,18 @@ app.whenReady().then(() => {
   ipcMain.on("chiz-win-min", () => win.minimize());
   ipcMain.on("chiz-win-max", () => { win.isMaximized() ? win.unmaximize() : win.maximize(); });
   ipcMain.on("chiz-win-close", () => { if (!quitting && tray) win.hide(); else app.quit(); }); // tepsi yoksa gizlenip kaybolmasın
+
+  // ===== Windows açılışında başlat =====
+  ipcMain.handle("chiz-get-autostart", () => {
+    try { return !!app.getLoginItemSettings({ args: AUTOSTART_ARGS }).openAtLogin; } catch { return false; }
+  });
+  ipcMain.handle("chiz-set-autostart", (_e, on) => {
+    if (!app.isPackaged) return false; // yalnızca kurulu (Setup) sürümde yazılır
+    try {
+      app.setLoginItemSettings({ openAtLogin: !!on, path: process.execPath, args: AUTOSTART_ARGS });
+      return !!app.getLoginItemSettings({ args: AUTOSTART_ARGS }).openAtLogin;
+    } catch { return false; }
+  });
 
   // ===== Windows mikrofon düzeltici scripti =====
   ipcMain.handle("fix-mic", async () => {
