@@ -218,11 +218,14 @@ function watch(id, stream) {
   const an = ac.createAnalyser(); an.fftSize = 512;
   ac.createMediaStreamSource(stream).connect(an);
   const buf = new Uint8Array(an.fftSize);
+  let until = 0;
   return setInterval(() => {
     an.getByteTimeDomainData(buf);
-    let s = 0; for (const v of buf) s += Math.abs(v - 128);
-    setTalk(id, s / buf.length > 3);
-  }, 150);
+    let s = 0; for (const v of buf) { const d = (v - 128) / 128; s += d * d; }
+    const lvl = Math.sqrt(s / buf.length) * 100, now = Date.now();
+    if (lvl > 2) until = now + 500; // konuşma bitince ışık 0,5 sn daha yansın
+    setTalk(id, now < until);
+  }, 60);
 }
 function pc(id) {
   if (peers[id]) return peers[id].pc;
