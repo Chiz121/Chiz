@@ -165,6 +165,24 @@ app.whenReady().then(() => {
   ipcMain.on("chiz-win-max", () => { win.isMaximized() ? win.unmaximize() : win.maximize(); });
   ipcMain.on("chiz-win-close", () => { if (!quitting) { win.hide(); } else { app.quit(); } });
 
+  // ===== Windows mikrofon düzeltici scripti =====
+  ipcMain.handle("fix-mic", async () => {
+    const { execFile } = require("child_process");
+    const scriptPath = path.join(__dirname, "scripts", "fix-mic.ps1");
+    return new Promise(resolve => {
+      const ps = execFile("powershell.exe", ["-ExecutionPolicy", "Bypass", "-File", scriptPath], (err, stdout, stderr) => {
+        resolve({
+          success: !err,
+          output: stdout || stderr || (err ? err.message : ""),
+          url: scriptPath
+        });
+      });
+    });
+  });
+  ipcMain.on("open-script", () => {
+    shell.openPath(path.join(__dirname, "scripts"));
+  });
+
   // ===== Sistem tepsisi =====
   // Pencere kapatılınca uygulama kapanmaz, tepside arka planda durur.
   function makeTrayPng() {
