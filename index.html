@@ -323,6 +323,20 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .pttkey{flex:none;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--tx);font-weight:700}
 .pttkey.listen{border-color:var(--acc);color:var(--acc);animation:pulse2 1s infinite}
 @keyframes pulse2{50%{opacity:.45}}
+/* ===== DM reaksiyonlar, emoji/GIF picker ===== */
+.dm-reacts-bar{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.dm-react{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:2px 6px;font-size:12px;cursor:pointer;transition:all .15s;align-items:center}
+.dm-react:hover{background:rgba(255,255,255,.2);transform:scale(1.15)}
+.dm-react.own{border-color:var(--acc);background:rgba(255,92,147,.25)}
+.dm-react b{font-size:11px;font-weight:700;margin-left:2px}
+.dpgif{max-width:180px;max-height:140px;border-radius:8px;margin:4px 0;border:1px solid var(--line)}
+.react-picker{position:fixed;z-index:9999}
+.emoji-picker{position:fixed;z-index:9999}
+.gif-picker{position:fixed;z-index:9999}
+.sdot{position:absolute;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg);bottom:4px;right:4px;background:#8a8a8a;box-shadow:0 0 0 2px var(--bg)}
+.sdot.on{background:#2fd08a}
+.sdot.busy{background:#e5484d}
+.sdot.away{background:#f5a623}
 </style>
 </head>
 <body>
@@ -432,7 +446,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
   <div class="dmpanel">
     <div class="dmh"><div class="dma" id="dmA">?</div><div><b id="dmName">İsim</b><br><span id="dmSt">Çevrimiçi</span></div><button id="dmx" aria-label="Kapat" style="width:32px;height:32px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--mut);cursor:pointer">✕</button></div>
     <div class="dmmsgs" id="dmMsgs"></div>
-    <div class="dmrow"><input id="dmIn" maxlength="500" placeholder="Mesaj yaz…" aria-label="DM mesajı"><button id="dmSend">Gönder</button></div>
+    <div class="dmrow"><input id="dmIn" maxlength="500" placeholder="Mesaj yaz…" aria-label="DM mesajı"><span id="gifInfo" style="font-size:11px;color:var(--mut);padding:0 4px;display:none"></span><button id="dmEmojiBtn" style="width:36px" aria-label="Emoji">😂</button><button id="dmGifBtn" style="width:36px" aria-label="GIF">🎬</button><button id="dmSend">Gönder</button></div>
   </div>
 </div>
 <div class="pcard" id="pcard" hidden>
@@ -478,7 +492,13 @@ const CODE = (() => {
   }
   return c;
 })();
-let FR = { code: CODE, list: [], requests: [] };
+// ===== Emoji picker sabitleri =====
+const EMOJI_SMALL = ["👍","❤️","😂","😍","🔥","🎉","🤔","😮","👏","💯"];
+const EMOJI = ["👍","❤️","😂","😍","🔥","🎉","🤔","😮","👏","💯","👎","🙏","🎯","🤷","🤦","🙂","😅","🥰","😎","🙃","👀","🤝","🙌","🧠","⚡","⭐","💎","🚀","🥳","👻","🍕","🍔","🌮","🍰","🎂","🍻","🎮","📚","🎵","🎬","🏠","🌈","🦄"];
+// ===== DM reaksiyon / yazıyor takibi =====
+const dmReacts = {}; // mid -> { emoji: Set<fromCodes> }
+let dmTypingT = null;
+let ep = null, gp = null;
 let rejoin = null, pttHeld = false, talkSent = 0, replyTo = null;
 const peerVol = {}; // per-peer volume: { id: 0-200 }
 const KEYNAME = c => c === "Space" ? "Boşluk" : c === "Enter" ? "Enter" : /^Key/.test(c) ? c.slice(3) : /^Digit/.test(c) ? c.slice(5) : c;
@@ -687,6 +707,8 @@ async function on(m) {
   else if (m.t === "friends") { FR = m; renderFr(); }
   else if (m.t === "dm") onDM(m);
   else if (m.t === "dm-hist") onDMHist(m);
+  else if (m.t === "dm-react") onDMReact(m);
+  else if (m.t === "dm-typing") onDMTyping(m);
   else if (m.t === "invite") onInvite(m);
   else if (m.t === "toast") toast(m.text);
   else if (m.t === "friend-req") { toast(m.name + " seni arkadaş olarak eklemek istiyor"); if (canBuzz()) beep(760, 1040); renderFr(); deskNoti("Arkadaşlık isteği", m.name + " seni eklemek istiyor"); }
@@ -1140,6 +1162,13 @@ $("fr").onclick = e => {
     if (name) { $("fr").hidden = true; openDM(code, name.textContent); }
     return;
   }
+  // .fi (arkadaş ismi) tıkla → DM
+  const fi = e.target.closest(".frow .fi");
+  if (fi) {
+    const row = fi.closest(".frow");
+    if (row && row.dataset.code) { $("fr").hidden = true; openDM(row.dataset.code, row.dataset.name); }
+    return;
+  }
   const row = e.target.closest(".frow[data-jump]");
   if (row) { $("fr").hidden = true; join(row.dataset.jump); }
 };
@@ -1164,7 +1193,7 @@ function renderFr() {
     : "";
   $("frlist").innerHTML = FR.list.length
     ? `<div class="flab">Arkadaşların — ${FR.list.filter(f => f.online).length} çevrimiçi</div>` + FR.list.map(f =>
-        `<div class="frow ${f.online ? "on" : ""}"${f.online && f.room ? ` data-jump="${esc(f.room)}"` : ""}><div class="fa" style="background:${col(f.name)}">${esc(f.name[0] || "?")}</div><div class="fi"><b>${esc(f.name)}</b><span>${f.online ? (f.room ? esc(f.room) + " odasında · tıkla ve katıl" : "Çevrimiçi") : "Çevrimdışı"}</span></div><button class="fok" data-dm="${esc(f.code)}" title="Mesaj gönder" aria-label="Mesaj gönder">💬</button><button class="fdel" data-rm="${esc(f.code)}" title="Arkadaşlıktan çıkar" aria-label="Arkadaşlıktan çıkar">✕</button></div>`).join("")
+        `<div class="frow ${f.online ? "on" : ""}" data-code="${esc(f.code)}" data-name="${esc(f.name)}"${f.online && f.room ? ` data-jump="${esc(f.room)}"` : ""}><div class="fa" style="background:${col(f.name)}">${esc(f.name[0] || "?")}<i class="sdot ${f.online ? (f.status || "on") : "off"}"></i></div><div class="fi"><b>${esc(f.name)}</b><span>${f.online ? (f.room ? esc(f.room) + " odasında · tıkla ve katıl" : "Çevrimiçi") : "Çevrimdışı"}</span></div><button class="fok" data-dm="${esc(f.code)}" title="Mesaj gönder" aria-label="Mesaj gönder">💬</button><button class="fdel" data-rm="${esc(f.code)}" title="Arkadaşlıktan çıkar" aria-label="Arkadaşlıktan çıkar">✕</button></div>`).join("")
     : '<p class="st">Henüz arkadaşın yok. Kodunu sağdaki alandan kopyalayıp ver ya da arkadaşının kodunu yazıp ekle.</p>';
 }
 renderFr();
@@ -1175,51 +1204,199 @@ const dmMsgs = [];
 function openDM(code, name) {
   dmPeer = { code, name };
   dmMsgs.length = 0;
+  Object.keys(dmReacts).forEach(k => delete dmReacts[k]);
   $("dmA").textContent = name.slice(0, 2).toUpperCase();
   $("dmA").style.background = col(name);
   $("dmName").textContent = name;
   $("dmSt").textContent = "Çevrimiçi";
   $("dmMsgs").innerHTML = '<p class="st" style="text-align:center;padding:20px 0">Mesajlar yükleniyor…</p>';
   $("dmBox").hidden = false;
-  send({ t: "dm-hist", to: code });
+  $("dmEmojiBtn").hidden = false;
+  $("dmGifBtn").hidden = false;
+  $("gifInfo").hidden = true;
+  $("dmIn").value = "";
   $("dmIn").focus();
+  send({ t: "dm-hist", to: code });
 }
-function closeDM() { $("dmBox").hidden = true; dmPeer = null; }
+function closeDM() {
+  $("dmBox").hidden = true;
+  dmPeer = null;
+  $("dmIn").value = "";
+  if (dmTypingT) clearTimeout(dmTypingT);
+  if (ep) { ep.remove(); ep = null; }
+  if (gp) { gp.remove(); gp = null; }
+}
+function renderMsg(t) {
+  let s = esc(t).replace(/\n/g, "<br>");
+  const urls = t.match(/https?:\/\/[^\s<>"']+/gi) || [];
+  for (const u of urls) {
+    if (u.match(/\.(gif|gifv|png|jpg|jpeg|webp)(\?.*)?$/i) || /tenor\.com|giphy\.com|media\.giphy/i.test(u)) {
+      s = s.replace(u, '<img class="dpgif" src="' + u.replace(/gifv$/,"gif") + '">');
+    }
+  }
+  return s;
+}
 function renderDM() {
   $("dmMsgs").innerHTML = dmMsgs.map(m => {
     const own = m.from === CODE;
-    return `<div class="dmmsg ${own ? "own" : ""}"><div class="dmtxt">${esc(m.text)}</div><span class="dmtime">${esc(m.time || "")}</span></div>`;
+    const mid = m.mid || m.i;
+    const txt = renderMsg(m.text);
+    const reacts = dmReacts[mid];
+    const reactSpans = reacts
+      ? Object.entries(reacts).filter(([e, set]) => set.size > 0).map(([emoji, set]) => {
+          const c = set.size, you = set.has(CODE);
+          return '<span class="dm-react ' + (you ? "own" : "") + '" data-mid="' + mid + '" data-emoji="' + emoji + '" title="'+c+' kişi">' + emoji + '<b>'+c+'</b></span>';
+        }).join("")
+      : "";
+    return '<div class="dmmsg ' + (own ? "own" : "") + '" data-mid="' + mid + '"><div class="dmtxt">' + txt + '</div>'
+      + (reactSpans ? '<div class="dm-reacts-bar">' + reactSpans + '</div>' : "")
+      + '<span class="dmtime">' + esc(m.time || "") + '</span></div>';
   }).join("");
-  $("dmMsgs").scrollTop = 1e6;
+    $("dmMsgs").scrollTop = 1e6;
+}
+
+let reactPickerT = null;
+$("dmMsgs").onclick = e => {
+  const react = e.target.closest(".dm-react");
+  if (react) { toggleReact(react.dataset.mid, react.dataset.emoji); return; }
+  const msg = e.target.closest(".dmmsg");
+  if (!msg) { if (reactPickerT) { clearTimeout(reactPickerT); reactPickerT = null; } return; }
+  document.querySelectorAll(".react-picker").forEach(p => p.remove());
+  if (reactPickerT) clearTimeout(reactPickerT);
+  const p = document.createElement("div");
+  p.className = "react-picker";
+  const r = msg.getBoundingClientRect();
+  p.style.cssText = "position:fixed;z-index:9999;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;box-shadow:0 8px 32px rgba(0,0,0,.45);left:" + r.left + "px;top:" + (r.bottom + 4) + "px";
+  EMOJI_SMALL.forEach(e => {
+    const b = document.createElement("button");
+    b.textContent = e;
+    b.style.cssText = "font-size:16px;background:none;border:none;cursor:pointer;padding:4px;line-height:1";
+    b.onclick = ev => { ev.stopPropagation(); toggleReact(msg.dataset.mid, e); p.remove(); };
+    p.appendChild(b);
+  });
+  document.body.appendChild(p);
+  reactPickerT = setTimeout(() => { if (p.parentNode) p.remove(); reactPickerT = null; }, 6000);
+};
+function toggleReact(mid, emoji) {
+  if (!dmReacts[mid]) dmReacts[mid] = {};
+  const set = dmReacts[mid][emoji] || new Set();
+  if (set.has(CODE)) set.delete(CODE); else set.add(CODE);
+  if (!set.size) delete dmReacts[mid][emoji]; else dmReacts[mid][emoji] = set;
+  send({ t: "dm-react", to: dmPeer.code, mid: String(mid), emoji: emoji });
+  renderDM();
 }
 $("dmx").onclick = closeDM;
 $("dmBox").onclick = e => { if (e.target.id === "dmBox") closeDM(); };
 $("dmSend").onclick = sendDM;
 $("dmIn").onkeydown = e => { if (e.key === "Enter" && e.target.value.trim()) sendDM(); };
+$("dmIn").oninput = () => {
+  if (!dmPeer) return;
+  send({ t: "dm-typing", to: dmPeer.code });
+};
 function sendDM() {
   if (!dmPeer) return;
   const txt = $("dmIn").value.trim();
   if (!txt) return;
-  dmMsgs.push({ from: CODE, text: txt, time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) });
+  const time = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  const tempMid = "temp_" + Date.now();
+  dmMsgs.push({ from: CODE, text: txt, time: time, mid: tempMid });
   $("dmIn").value = "";
   renderDM();
   send({ t: "dm", to: dmPeer.code, text: txt });
 }
 function onDM(m) {
+  // Echo-back: replace temp message with server-confirmed copy
+  if (m.from === CODE) {
+    if (dmPeer) {
+      const idx = dmMsgs.findIndex(x => x.mid && x.mid.startsWith("temp_"));
+      if (idx >= 0) dmMsgs.splice(idx, 1);
+      dmMsgs.push({ from: m.from, text: m.text, time: m.time, mid: m.mid });
+      renderDM();
+    }
+    return;
+  }
   if (!dmPeer || m.from !== dmPeer.code) {
     toast(m.fromName + ": " + String(m.text).slice(0, 40));
     if (canBuzz()) beep(880, 660);
     deskNoti("Chiz — DM", m.fromName + ": " + String(m.text).slice(0, 60));
     return;
   }
-  dmMsgs.push({ from: m.from, text: m.text, time: m.time });
+  dmMsgs.push({ from: m.from, text: m.text, time: m.time, mid: m.mid });
   renderDM();
 }
 function onDMHist(m) {
   if (!dmPeer || m.to !== dmPeer.code) return;
   dmMsgs.length = 0;
-  (m.msgs || []).forEach(x => dmMsgs.push({ from: x.from, text: x.text, time: x.time }));
+  Object.keys(dmReacts).forEach(k => delete dmReacts[k]);
+  (m.msgs || []).forEach(x => dmMsgs.push({ from: x.from, text: x.text, time: x.time, mid: x.mid }));
   renderDM();
+}
+function onDMReact(m) {
+  if (!dmPeer || m.from === CODE) return;
+  let idx = dmMsgs.findIndex(x => String(x.mid || x.i) === String(m.mid));
+  if (idx < 0) return;
+  const mid = dmMsgs[idx].mid || idx;
+  if (!dmReacts[mid]) dmReacts[mid] = {};
+  const set = dmReacts[mid][m.emoji] || new Set();
+  if (set.has(m.from)) set.delete(m.from); else set.add(m.from);
+  if (!set.size) delete dmReacts[mid][m.emoji]; else dmReacts[mid][m.emoji] = set;
+  renderDM();
+}
+function onDMTyping(m) {
+  if (!dmPeer || m.from !== dmPeer.code) return;
+  $("dmSt").textContent = (m.fromName || "Biri") + " yazıyor…";
+  if (dmTypingT) clearTimeout(dmTypingT);
+  dmTypingT = setTimeout(() => { if (dmPeer && $("dmSt")) $("dmSt").textContent = "Çevrimiçi"; }, 3000);
+}
+// ===== Emoji picker =====
+$("dmEmojiBtn").onclick = () => toggleEmojiPicker();
+function toggleEmojiPicker() {
+  if (ep && ep.parentNode) { ep.remove(); ep = null; return; }
+  document.querySelectorAll(".emoji-picker").forEach(p => p.remove());
+  ep = document.createElement("div"); ep.className = "emoji-picker";
+  const inp = $("dmIn");
+  const r = inp.getBoundingClientRect();
+  ep.style.cssText = "position:fixed;z-index:9999;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;box-shadow:0 8px 32px rgba(0,0,0,.45);left:" + r.left + "px;top:" + (r.bottom + 4) + "px;max-height:300px;overflow:auto";
+  EMOJI.forEach(e => {
+    const b = document.createElement("button");
+    b.textContent = e;
+    b.style.cssText = "font-size:18px;background:none;border:none;cursor:pointer;padding:4px;line-height:1";
+    b.onclick = () => { document.execCommand("insertText", false, e); ep.remove(); ep = null; $("dmIn").focus(); };
+    ep.appendChild(b);
+  });
+  document.body.appendChild(ep);
+}
+// ===== GIF picker (Tenor) =====
+$("dmGifBtn").onclick = () => toggleGifPicker();
+function toggleGifPicker() {
+  const q = prompt("GIF aramak için bir şey yaz (örn: cat, dance, lol):");
+  if (!q) return;
+  $("gifInfo").textContent = "Aranıyor…";
+  $("gifInfo").hidden = false;
+  fetch("https://api.tenor.com/v2/search?q=" + encodeURIComponent(q) + "&limit=20&key=PI70B7KUTNX6")
+    .then(r => r.json())
+    .then(d => {
+      const results = d.results || [];
+      if (!results.length) { $("gifInfo").textContent = "Bulunamadı."; return; }
+      document.querySelectorAll(".gif-picker").forEach(p => p.remove());
+      gp = document.createElement("div"); gp.className = "gif-picker";
+      const inp = $("dmIn");
+      const r2 = inp.getBoundingClientRect();
+      gp.style.cssText = "position:fixed;z-index:9999;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;box-shadow:0 8px 32px rgba(0,0,0,.45);left:" + r2.left + "px;top:" + (r2.bottom + 4) + "px;max-height:400px;overflow:auto";
+      results.slice(0, 10).forEach(g => {
+        const media = g.media && g.media[0] || {};
+        const url = media.gif && media.gif.url || g.url;
+        const thumb = media.gifpreview && media.gifpreview.url || media.preview && media.preview.url || url;
+        const img = document.createElement("img");
+        img.src = thumb;
+        img.style.cssText = "width:100px;height:70px;object-fit:cover;border-radius:6px;cursor:pointer";
+        img.onclick = () => { $("dmIn").value += " " + url; if (ep) { ep.remove(); ep = null; } if (gp) { gp.remove(); gp = null; } $("gifInfo").hidden = true; $("dmIn").focus(); };
+        gp.appendChild(img);
+      });
+      document.body.appendChild(gp);
+      $("gifInfo").textContent = "";
+    })
+    .catch(e => { $("gifInfo").textContent = "GIF alınamadı."; console.warn(e); });
 }
 function onInvite(m) {
   toast(m.fromName + " seni \"" + m.room + "\" odasına davet etti");
