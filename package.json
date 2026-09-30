@@ -1,0 +1,48 @@
+{
+  "name": "chiz",
+  "version": "0.6.0",
+  "description": "Chiz - sesli sohbet uygulaması",
+  "main": "main.js",
+  "scripts": {
+    "start": "node server.js",
+    "desktop": "electron .",
+    "dist": "electron-builder --win --publish never",
+    "release": "electron-builder --win --publish always"
+  },
+  "dependencies": {
+    "ws": "^8.18.0",
+    "electron-updater": "^6.3.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "author": "Chiz",
+  "build": {
+    "appId": "com.chiz.app",
+    "productName": "Chiz",
+    "files": [
+      "main.js",
+      "server.js",
+      "app-config.json",
+      "public/**",
+      "scripts/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Chiz-Setup-${version}.exe"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Chiz121",
+        "repo": "chiz"
+      }
+    ]
+  }
+}
