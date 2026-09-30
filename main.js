@@ -33,16 +33,46 @@ app.whenReady().then(() => {
     dialog.showErrorBox("Chiz", "app-config.json dosyasındaki serverUrl alanına Render adresini yazmalısın.");
     return app.quit();
   }
+
+  // --- SPLASH (YÜKLEME) EKRANI ---
+  const splash = new BrowserWindow({
+    width: 400, height: 300, frame: false, alwaysOnTop: true,
+    transparent: false, backgroundColor: "#0f0c1a", resizable: false,
+    webPreferences: { nodeIntegration: false }
+  });
+  
+  const splashHtml = `
+    <html>
+      <body style="background:#0f0c1a; color:white; display:flex; flex-direction:column; justify-content:center; align-items:center; font-family:sans-serif; height:100vh; margin:0;">
+        <h1 style="color:#ff69b4; font-size:40px; margin-bottom:10px;">Chiz</h1>
+        <p style="font-size:16px; color:#aaa;">Bağlanıyor...</p>
+        <div style="border: 4px solid #333; border-top: 4px solid #ff69b4; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite;"></div>
+        <style>@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }</style>
+      </body>
+    </html>
+  `;
+  splash.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(splashHtml));
+  // --- SPLASH SONU ---
+
   session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(perm === "media" || perm === "display-capture"));
   // Ekran paylaşımı: ana ekranı paylaşır
   session.defaultSession.setDisplayMediaRequestHandler((_req, cb) => {
     desktopCapturer.getSources({ types: ["screen"] }).then(src => cb({ video: src[0] })).catch(() => cb({}));
   });
+  
   const win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 900, minHeight: 600,
-    backgroundColor: "#0f0c1a", title: "Chiz", autoHideMenuBar: true
+    backgroundColor: "#0f0c1a", title: "Chiz", autoHideMenuBar: true,
+    show: false // Ana pencereyi gizli başlat
   });
   win.setMenuBarVisibility(false);
+
+  // Ana pencere yüklendiğinde splash'i kapat ve ana pencereyi göster
+  win.webContents.on("did-finish-load", () => {
+    splash.destroy();
+    win.show();
+  });
+
   const load = () => win.loadURL(target);
   // Sunucu uyuyorsa ya da internet yoksa 3 sn sonra tekrar dene
   win.webContents.on("did-fail-load", (_e, code) => { if (code !== -3) setTimeout(load, 3000); });
