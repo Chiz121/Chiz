@@ -83,6 +83,46 @@ main{position:relative}
 .box h2{font-size:24px;font-weight:800}
 .box input{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
 .box button{padding:12px;border-radius:14px;background:var(--acc);color:#fff;font-weight:600}
+
+.ov[hidden]{display:none}
+.set{background:rgba(6,4,14,.6);backdrop-filter:blur(6px)}
+.box.wide{width:min(460px,92vw);max-height:90vh;overflow:auto}
+.sh{display:flex;justify-content:space-between;align-items:center}
+.box label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}
+.box label.row{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--tx)}
+.box select{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+.box input[type=range],.box input[type=checkbox]{accent-color:var(--acc)}
+.box input[type=checkbox]{width:18px;height:18px;padding:0}
+.meter{position:relative;height:10px;border-radius:6px;background:var(--card);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.meter u{position:absolute;top:0;bottom:0;width:2px;background:var(--tx);left:0}
+.sh button{width:36px;height:36px;padding:0;background:var(--card);color:var(--tx)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:9px;background:var(--card);color:var(--tx);font-weight:600}
+.seg button.on{background:var(--acc);color:#fff}
+.sw{display:flex;gap:10px}
+.sw button{width:32px;height:32px;padding:0;border-radius:50%;border:2px solid transparent}
+.sw button.on{border-color:var(--tx)}
+.gear{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--mut);margin-left:auto}
+.gear:hover{background:var(--line);color:var(--tx)}
+.gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.top .gear{margin-left:8px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(color-mix(in srgb,var(--tx) 8%,transparent) 1px,transparent 1px);background-size:22px 22px;-webkit-mask-image:linear-gradient(#000,transparent 70%);mask-image:linear-gradient(#000,transparent 70%)}
+.app{position:relative}
+.av{width:104px;height:104px}
+.p:hover{transform:translateY(-3px)}
+.p.talk .av i{box-shadow:0 0 0 6px var(--glow)}
+.nm{padding:4px 14px;border-radius:99px;background:rgba(0,0,0,.22);font-size:15px}
+.ch.on{box-shadow:inset 3px 0 0 var(--acc)}
+.mini.talk{color:var(--tx)}
+.dock button[aria-pressed="true"]{background:#e5484d}
+.dock button:hover{background:color-mix(in srgb,var(--card) 80%,var(--acc))}
+.m{display:flex;gap:10px;align-items:flex-start}
+.ma{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+.m.own b{color:var(--acc)}
+.toasts{position:fixed;top:16px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:20}
+.toast{padding:10px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.35);animation:tin .3s}
+@keyframes tin{from{opacity:0;transform:translateY(-10px)}}
 </style>
 </head>
 <body>
@@ -99,10 +139,10 @@ main{position:relative}
   <aside class="side">
     <div class="ban">Gece Ekibi</div>
     <div class="list" id="list"></div>
-    <div class="me"><div class="a">SN</div><div><b>Sen</b><div class="st">Çevrimiçi</div></div></div>
+    <div class="me"><div class="a">SN</div><div><b>Sen</b><div class="st">Çevrimiçi</div></div><button class="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></div>
   </aside>
   <main class="main">
-    <header class="top"><h1 id="title"></h1><span class="st" id="count"></span><span class="pill"><i></i><span id="ping">Bağlanıyor</span></span></header>
+    <header class="top"><h1 id="title"></h1><span class="st" id="count"></span><span class="pill"><i></i><span id="ping">Bağlanıyor</span></span><button class="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></header>
     <section class="stage" id="stage" aria-live="polite"></section>
     <div class="dock">
       <button id="mic" aria-pressed="false" aria-label="Mikrofonu kapat"></button>
@@ -116,6 +156,20 @@ main{position:relative}
     <input class="in" id="in" placeholder="Bir mesaj yaz ve Enter'a bas" aria-label="Mesaj yaz">
   </aside>
 </div>
+<div class="ov set" id="set" hidden><div class="box wide">
+<div class="sh"><h2>Ayarlar</h2><button id="sx" aria-label="Kapat">✕</button></div>
+<label>Mikrofon<select id="sMic"></select></label>
+<div class="meter" id="meter"><i></i><u id="thr"></u></div>
+<label>Hoparlör<select id="sSpk"></select></label>
+<label class="row"><input type="checkbox" id="sNs">Gürültü engelleme</label>
+<label class="row"><input type="checkbox" id="sEcho">Yankı engelleme</label>
+<label class="row"><input type="checkbox" id="sAgc">Otomatik ses seviyesi</label>
+<label>Gürültü kapısı: <b id="gv"></b><input type="range" id="sGate" min="0" max="20" step="0.5"></label>
+<p class="st">Eşiğin altındaki sesler (klavye, fan gibi) karşıya iletilmez. Konuşurken çubuğun beyaz çizgiyi geçmesi, susarken geçmemesi gerekir.</p>
+<label>Tema<div class="seg" id="sTheme"><button data-v="dark">Koyu</button><button data-v="light">Açık</button><button data-v="auto">Sistem</button></div></label>
+<label>Vurgu rengi<div class="sw" id="sAcc"></div></label>
+</div></div>
+<div class="toasts" id="toasts"></div>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -155,7 +209,7 @@ function stage() {
   }).join("");
 }
 function chat() {
-  $("msgs").innerHTML = msgs.map(m => `<div class="m"><b>${esc(m.name)}</b><span>${esc(m.time)}</span><p>${esc(m.text)}</p></div>`).join("");
+  $("msgs").innerHTML = msgs.map(m => `<div class="m ${m.name === me.name ? "own" : ""}"><div class="ma" style="background:${col(m.name)}">${esc(m.name[0] || "?")}</div><div><b>${esc(m.name)}</b><span>${esc(m.time)}</span><p>${esc(m.text)}</p></div></div>`).join("");
   $("msgs").scrollTop = 1e6;
 }
 const setTalk = (id, on) => document.querySelectorAll(`[data-id="${id}"]`).forEach(e => e.classList.toggle("talk", on));
@@ -172,7 +226,7 @@ function watch(id, stream) {
 }
 function pc(id) {
   if (peers[id]) return peers[id].pc;
-  const p = new RTCPeerConnection(ICE), a = new Audio(); a.autoplay = true; a.muted = deaf;
+  const p = new RTCPeerConnection(ICE), a = new Audio(); a.autoplay = true; a.muted = deaf; if (S.spk && a.setSinkId) a.setSinkId(S.spk).catch(() => {});
   peers[id] = { pc: p, a };
   local.getTracks().forEach(t => p.addTrack(t, local));
   p.onicecandidate = e => e.candidate && send({ t: "signal", to: id, data: { ice: e.candidate } });
@@ -202,7 +256,7 @@ async function join(r) {
   if (room === r) return;
   leave();
   try {
-    local = local || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    if (!local) await mic();
   } catch { alert("Sesli odaya girmek için mikrofon izni gerekli (adres https veya localhost olmalı)."); return; }
   ac.resume();
   local.getAudioTracks()[0].enabled = !muted;
@@ -221,7 +275,8 @@ async function on(m) {
   if (m.t === "welcome") { me.id = m.id; ROOMS = m.rooms; list(); stage(); }
   else if (m.t === "rooms") { RS = m.rooms; list(); stage(); }
   else if (m.t === "joined") { for (const p of m.peers) await offer(p.id); }
-  else if (m.t === "peer-leave") drop(m.id);
+  else if (m.t === "peer-join") { toast(m.name + " odaya katıldı"); if (!deaf) beep(520, 720); }
+  else if (m.t === "peer-leave") { const n = ((RS[room] || []).find(u => u.id === m.id) || {}).name; if (n) { toast(n + " ayrıldı"); if (!deaf) beep(720, 480); } drop(m.id); }
   else if (m.t === "signal") await onSignal(m.from, m.data);
   else if (m.t === "chat") { msgs.push(m); chat(); }
 }
@@ -265,6 +320,86 @@ $("go").onclick = start;
 $("nm").onkeydown = e => { if (e.key === "Enter") start(); };
 try { $("nm").value = localStorage.getItem("chiz-name") || ""; } catch {}
 icons(); list(); stage();
+
+
+// ===== Ayarlar, mikrofon hattı, sesler =====
+const DEF = { mic: "", spk: "", ns: true, echo: true, agc: true, gate: 0, theme: "dark", accent: "#ff5c93" };
+let S = { ...DEF };
+try { S = { ...DEF, ...JSON.parse(localStorage.getItem("chiz-settings") || "{}") }; } catch {}
+const saveS = () => { try { localStorage.setItem("chiz-settings", JSON.stringify(S)); } catch {} };
+function applyLook() {
+  const r = document.documentElement;
+  if (S.theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", S.theme);
+  r.style.setProperty("--acc", S.accent);
+  r.style.setProperty("--glow", "color-mix(in srgb," + S.accent + " 35%,transparent)");
+}
+let raw = null, srcNode = null, gate = null, dest = null, an = null, buf = null, hold = 0;
+async function mic() {
+  const c = { echoCancellation: S.echo, noiseSuppression: S.ns, autoGainControl: S.agc };
+  if (raw) raw.getTracks().forEach(t => t.stop());
+  try { raw = await navigator.mediaDevices.getUserMedia({ audio: S.mic ? { ...c, deviceId: { exact: S.mic } } : c }); }
+  catch (e) { if (!S.mic) throw e; S.mic = ""; saveS(); raw = await navigator.mediaDevices.getUserMedia({ audio: c }); }
+  if (srcNode) srcNode.disconnect();
+  srcNode = ac.createMediaStreamSource(raw);
+  if (!dest) {
+    an = ac.createAnalyser(); an.fftSize = 1024; buf = new Uint8Array(1024);
+    gate = ac.createGain(); dest = ac.createMediaStreamDestination(); gate.connect(dest);
+    local = dest.stream; setInterval(tickGate, 30);
+  }
+  srcNode.connect(an); srcNode.connect(gate); ac.resume();
+}
+function tickGate() {
+  an.getByteTimeDomainData(buf);
+  let s = 0; for (const v of buf) { const d = (v - 128) / 128; s += d * d; }
+  const lvl = Math.sqrt(s / buf.length) * 100, now = Date.now();
+  if (!S.gate || lvl >= S.gate) hold = now + 300;
+  gate.gain.setTargetAtTime(now < hold ? 1 : 0, ac.currentTime, 0.02);
+  const m = $("meter"); if (m) m.firstElementChild.style.width = Math.min(100, lvl * 5) + "%";
+}
+function beep(f1, f2) {
+  if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.frequency.setValueAtTime(f1, t); o.frequency.setValueAtTime(f2, t + .09);
+  g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.001, t + .22);
+  o.connect(g); g.connect(ac.destination); o.start(); o.stop(t + .24);
+}
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; $("toasts").append(d); setTimeout(() => d.remove(), 3200); }
+async function fillDevices() {
+  const d = await navigator.mediaDevices.enumerateDevices();
+  const opt = k => d.filter(x => x.kind === k).map((x, i) => `<option value="${esc(x.deviceId)}">${esc(x.label || "Cihaz " + (i + 1))}</option>`).join("");
+  $("sMic").innerHTML = '<option value="">Varsayılan</option>' + opt("audioinput");
+  $("sSpk").innerHTML = '<option value="">Varsayılan</option>' + opt("audiooutput");
+  $("sMic").value = S.mic; $("sSpk").value = S.spk;
+}
+function syncSet() {
+  $("sNs").checked = S.ns; $("sEcho").checked = S.echo; $("sAgc").checked = S.agc;
+  $("sGate").value = S.gate; $("gv").textContent = S.gate ? S.gate : "Kapalı";
+  $("thr").style.left = Math.min(100, S.gate * 5) + "%";
+  $("sTheme").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.theme));
+  $("sAcc").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.accent));
+}
+async function openSet() {
+  if (!ac) return;
+  $("set").hidden = false; syncSet();
+  try { if (!dest) await mic(); } catch { alert("Mikrofon izni verilmedi."); }
+  try { await fillDevices(); } catch {}
+}
+const closeSet = () => { $("set").hidden = true; };
+[["Pembe", "#ff5c93"], ["Mavi", "#4da3ff"], ["Mor", "#a68cff"], ["Turuncu", "#ff9f43"], ["Yeşil", "#2fd08a"]].forEach(([n, c]) => {
+  const b = document.createElement("button"); b.style.background = c; b.dataset.v = c; b.title = n; b.setAttribute("aria-label", n); $("sAcc").append(b);
+});
+document.querySelectorAll(".gear").forEach(b => b.onclick = openSet);
+$("sx").onclick = closeSet;
+$("set").onclick = e => { if (e.target.id === "set") closeSet(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSet(); });
+$("sMic").onchange = async e => { S.mic = e.target.value; saveS(); try { await mic(); } catch {} };
+$("sSpk").onchange = e => { S.spk = e.target.value; saveS(); Object.values(peers).forEach(p => p.a.setSinkId && p.a.setSinkId(S.spk).catch(() => {})); };
+[["sNs", "ns"], ["sEcho", "echo"], ["sAgc", "agc"]].forEach(([id, k]) => $(id).onchange = async e => { S[k] = e.target.checked; saveS(); try { await mic(); } catch {} });
+$("sGate").oninput = e => { S.gate = +e.target.value; saveS(); syncSet(); };
+$("sTheme").onclick = e => { const b = e.target.closest("button"); if (b) { S.theme = b.dataset.v; saveS(); applyLook(); syncSet(); } };
+$("sAcc").onclick = e => { const b = e.target.closest("button"); if (b) { S.accent = b.dataset.v; saveS(); applyLook(); syncSet(); } };
+if (navigator.mediaDevices) navigator.mediaDevices.ondevicechange = () => { if (!$("set").hidden) fillDevices(); };
+applyLook();
 
 </script>
 </body>
