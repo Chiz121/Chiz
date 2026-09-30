@@ -130,10 +130,28 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .scr video{width:100%;height:100%;object-fit:contain;background:#000}
 .scr span,.scr button{position:absolute;top:12px;padding:5px 12px;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-size:13px}
 .scr span{left:12px;border-radius:99px}.scr button{right:12px}
-#share[aria-pressed="true"]{background:var(--acc2)}
+#share[aria-pressed="true"],#cam[aria-pressed="true"]{background:var(--acc2)}
+
+.scr.cam video{object-fit:cover}
+.dot{background:#2fd08a}.dot.busy{background:#e5484d}.dot.away{background:#f5a623}
+.av .dot{position:absolute;right:6px;bottom:6px;width:20px;height:20px;border-radius:50%;border:3px solid var(--card)}
+.mini .dot{width:8px;height:8px;border-radius:50%;margin-left:auto}
+.mini.flat{padding-left:10px}
+.mini b{background-size:cover}
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(700px 400px at 50% 40%,var(--glow),transparent 70%),var(--bg);transition:opacity .5s}
+#splash.out{opacity:0;pointer-events:none}
+.sp{text-align:center}
+.lg{width:92px;height:92px;margin:0 auto 16px;border-radius:28px;background:linear-gradient(135deg,var(--acc),#8a5cf5);display:grid;place-items:center;box-shadow:0 12px 44px var(--glow);animation:spop .8s cubic-bezier(.2,.9,.3,1.3)}
+.lg path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:sdraw 1.1s .35s ease-out forwards}
+.sp h1{font-size:40px;font-weight:800;letter-spacing:3px;animation:sup .7s .5s backwards}
+.sp p{color:var(--mut);animation:sup .7s .75s backwards}
+@keyframes spop{from{transform:scale(.4);opacity:0}}
+@keyframes sdraw{to{stroke-dashoffset:0}}
+@keyframes sup{from{opacity:0;transform:translateY(10px)}}
 </style>
 </head>
 <body>
+<div id="splash"><div class="sp"><div class="lg"><svg width="52" height="52" viewBox="0 0 52 52"><path pathLength="100" d="M8 36c8-20 12 8 18-12s10 6 18-12"/></svg></div><h1>Chiz</h1><p>Sesli sohbet</p></div></div>
 <div class="ov" id="ov"><div class="box"><h2>Chiz'e hoş geldin</h2><p class="st">Sohbette görünecek adını yaz.</p><input id="nm" maxlength="20" placeholder="Adın" aria-label="Adın"><button id="go">Devam</button></div></div>
 
 <div class="app">
@@ -156,6 +174,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
     <div class="dock">
       <button id="mic" aria-pressed="false" aria-label="Mikrofonu kapat"></button>
       <button id="deaf" aria-pressed="false" aria-label="Sağırlaştır"></button>
+      <button id="cam" aria-pressed="false" aria-label="Kamera"></button>
       <button id="share" aria-pressed="false" aria-label="Ekran paylaş"></button>
       <button class="leave" id="leave" aria-label="Odadan ayrıl"></button>
     </div>
@@ -168,9 +187,14 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 </div>
 <div class="ov set" id="set" hidden><div class="box wide">
 <div class="sh"><h2>Ayarlar</h2><button id="sx" aria-label="Kapat">✕</button></div>
+<label>Kullanıcı adı<input id="pName" maxlength="20"></label>
+<label>Durum<div class="seg" id="pStatus"><button data-v="online">Çevrimiçi</button><button data-v="busy">Meşgul</button><button data-v="away">Dışarıda</button></div></label>
+<label>Profil resmi<div class="seg"><button id="pPick">Resim seç</button><button id="pClear">Kaldır</button></div><input type="file" id="pFile" accept="image/*" hidden></label>
+<label>Avatar rengi<div class="sw" id="pCol"></div></label>
 <label>Mikrofon<select id="sMic"></select></label>
 <div class="meter" id="meter"><i></i><u id="thr"></u></div>
 <label>Hoparlör<select id="sSpk"></select></label>
+<label>Kamera<select id="sCam"></select></label>
 <label class="row"><input type="checkbox" id="sNs">Gürültü engelleme</label>
 <label class="row"><input type="checkbox" id="sEcho">Yankı engelleme</label>
 <label class="row"><input type="checkbox" id="sAgc">Otomatik ses seviyesi</label>
@@ -192,7 +216,7 @@ const I = {
   leave: '<svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>'
 };
 let ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
-let ws, ac, me = { id: null, name: "" }, ROOMS = [], RS = {}, room = null, local = null, peers = {}, muted = false, deaf = false, msgs = [], localWatch = false;
+let ws, ac, me = { id: null, name: "" }, ROOMS = [], RS = {}, ONL = [], room = null, local = null, peers = {}, muted = false, deaf = false, msgs = [], localWatch = false;
 const send = o => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
 
 function icons() {
@@ -201,9 +225,10 @@ function icons() {
   $("leave").innerHTML = I.leave;
 }
 function list() {
+  const mini = (u, flat) => `<div class="mini ${flat ? "flat" : ""}" data-id="${u.id}"><b ${bg(u)}>${safeImg(u.avatar) ? "" : esc(u.name[0] || "?")}</b>${esc(u.name)}<i class="dot ${stc(u)}"></i></div>`;
   $("list").innerHTML = '<div class="grp">Ses odaları</div>' + ROOMS.map((r, i) =>
-    `<button class="ch ${r === room ? "on" : ""}" data-i="${i}">🔊 ${esc(r)}</button>` +
-    (RS[r] || []).map(u => `<div class="mini" data-id="${u.id}"><b style="background:${col(u.name)}">${esc(u.name[0] || "?")}</b>${esc(u.name)}</div>`).join("")).join("");
+    `<button class="ch ${r === room ? "on" : ""}" data-i="${i}">🔊 ${esc(r)}</button>` + (RS[r] || []).map(u => mini(u)).join("")).join("")
+    + `<div class="grp">Çevrimiçi — ${ONL.length}</div>` + ONL.map(u => mini(u, true)).join("");
 }
 function stage() {
   if (!room) {
@@ -215,11 +240,11 @@ function stage() {
   $("title").textContent = room; $("count").textContent = m.length + " kişi bağlı";
   $("stage").innerHTML = m.map(u => {
     const you = u.id === me.id;
-    return `<div class="p ${you && muted ? "muted" : ""}" data-id="${u.id}" style="--c:${col(u.name)}">${you && muted ? '<span class="badge">Sessizde</span>' : ""}<div class="av"><i>${esc(u.name.slice(0, 2).toUpperCase())}</i>${ring}</div><div class="nm">${esc(u.name)}${you ? " (sen)" : ""}</div><div class="wave"><s></s><s></s><s></s><s></s><s></s></div></div>`;
+    return `<div class="p ${you && muted ? "muted" : ""}" data-id="${u.id}" style="--c:${ucol(u)}">${you && muted ? '<span class="badge">Sessizde</span>' : ""}<div class="av"><i${uimg(u)}>${safeImg(u.avatar) ? "" : esc(u.name.slice(0, 2).toUpperCase())}</i>${ring}<b class="dot ${stc(u)}"></b></div><div class="nm">${esc(u.name)}${you ? " (sen)" : ""}</div><div class="wave"><s></s><s></s><s></s><s></s><s></s></div></div>`;
   }).join("");
 }
 function chat() {
-  $("msgs").innerHTML = msgs.map(m => `<div class="m ${m.name === me.name ? "own" : ""}"><div class="ma" style="background:${col(m.name)}">${esc(m.name[0] || "?")}</div><div><b>${esc(m.name)}</b><span>${esc(m.time)}</span><p>${esc(m.text)}</p></div></div>`).join("");
+  $("msgs").innerHTML = msgs.map(m => `<div class="m ${m.name === me.name ? "own" : ""}"><div class="ma" ${bg(cu(m))}>${safeImg(cu(m).avatar) ? "" : esc(m.name[0] || "?")}</div><div><b>${esc(m.name)}</b><span>${esc(m.time)}</span><p>${esc(m.text)}</p></div></div>`).join("");
   $("msgs").scrollTop = 1e6;
 }
 const setTalk = (id, on) => document.querySelectorAll(`[data-id="${id}"]`).forEach(e => e.classList.toggle("talk", on));
@@ -298,19 +323,19 @@ function leave() {
 }
 async function on(m) {
   if (m.t === "welcome") { me.id = m.id; ROOMS = m.rooms; if (m.ice) ICE = { iceServers: m.ice }; list(); stage(); }
-  else if (m.t === "rooms") { RS = m.rooms; list(); stage(); }
+  else if (m.t === "rooms") { RS = m.rooms; ONL = m.online || []; list(); stage(); }
   else if (m.t === "joined") { for (const p of m.peers) await offer(p.id); }
-  else if (m.t === "peer-join") { toast(m.name + " odaya katıldı"); if (!deaf) beep(520, 720); }
-  else if (m.t === "peer-leave") { const n = ((RS[room] || []).find(u => u.id === m.id) || {}).name; if (n) { toast(n + " ayrıldı"); if (!deaf) beep(720, 480); } drop(m.id); }
+  else if (m.t === "peer-join") { toast(m.name + " odaya katıldı"); if (!deaf && P.status !== "busy") beep(520, 720); }
+  else if (m.t === "peer-leave") { const n = ((RS[room] || []).find(u => u.id === m.id) || {}).name; if (n) { toast(n + " ayrıldı"); if (!deaf && P.status !== "busy") beep(720, 480); } drop(m.id); }
   else if (m.t === "signal") await onSignal(m.from, m.data);
-  else if (m.t === "share") { const st = peers[m.id]; if (m.on && st && st.vstream) shares[m.id] = st.vstream; else delete shares[m.id]; renderScreens(); }
+  else if (m.t === "share") { const st = peers[m.id]; if (m.on) kinds[m.id] = m.kind; else delete kinds[m.id]; if (m.on && st && st.vstream) shares[m.id] = st.vstream; else delete shares[m.id]; renderScreens(); }
   else if (m.t === "chat") { msgs.push(m); chat(); }
 }
 let hb;
 function connect() {
   ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host);
   ws.onopen = () => {
-    $("ping").textContent = "Bağlı"; send({ t: "hello", name: me.name });
+    $("ping").textContent = "Bağlı"; send({ t: "hello", name: me.name, ...P });
     clearInterval(hb); hb = setInterval(() => send({ t: "ping" }), 25000);
   };
   ws.onmessage = e => on(JSON.parse(e.data));
@@ -340,7 +365,7 @@ function start() {
   ac = new (window.AudioContext || window.webkitAudioContext)();
   document.querySelector(".me b").textContent = me.name;
   document.querySelector(".me .a").textContent = me.name.slice(0, 2).toUpperCase();
-  $("ov").remove(); connect();
+  $("ov").remove(); renderMe(); connect();
 }
 $("go").onclick = start;
 $("nm").onkeydown = e => { if (e.key === "Enter") start(); };
@@ -395,7 +420,7 @@ async function fillDevices() {
   const opt = k => d.filter(x => x.kind === k).map((x, i) => `<option value="${esc(x.deviceId)}">${esc(x.label || "Cihaz " + (i + 1))}</option>`).join("");
   $("sMic").innerHTML = '<option value="">Varsayılan</option>' + opt("audioinput");
   $("sSpk").innerHTML = '<option value="">Varsayılan</option>' + opt("audiooutput");
-  $("sMic").value = S.mic; $("sSpk").value = S.spk;
+  $("sCam").innerHTML = '<option value="">Varsayılan</option>' + opt("videoinput"); $("sMic").value = S.mic; $("sSpk").value = S.spk; $("sCam").value = S.cam || "";
 }
 function syncSet() {
   $("sNs").checked = S.ns; $("sEcho").checked = S.echo; $("sAgc").checked = S.agc;
@@ -406,7 +431,7 @@ function syncSet() {
 }
 async function openSet() {
   if (!ac) return;
-  $("set").hidden = false; syncSet();
+  $("set").hidden = false; syncSet(); syncProfile();
   try { if (!dest) await mic(); } catch { alert("Mikrofon izni verilmedi."); }
   try { await fillDevices(); } catch {}
 }
@@ -432,37 +457,104 @@ applyLook();
 let screen = null, shares = {};
 $("share").innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
 if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) $("share").style.display = "none";
+let vkind = null, kinds = {};
 function renderScreens() {
   const box = $("screens"); box.innerHTML = "";
   Object.entries(shares).forEach(([id, stream]) => {
-    const u = (RS[room] || []).find(x => x.id === id), you = id === me.id;
-    const d = document.createElement("div"); d.className = "scr";
+    const u = (RS[room] || []).find(x => x.id === id), you = id === me.id, k = kinds[id], nm = (u && u.name) || "Biri";
+    const d = document.createElement("div"); d.className = "scr" + (k === "cam" ? " cam" : "");
     const v = document.createElement("video"); v.autoplay = true; v.playsInline = true; v.muted = true; v.srcObject = stream;
-    const l = document.createElement("span"); l.textContent = you ? "Ekranını paylaşıyorsun" : ((u && u.name) || "Biri") + " ekranını paylaşıyor";
+    if (you && k === "cam") v.style.transform = "scaleX(-1)";
+    const l = document.createElement("span");
+    l.textContent = k === "cam" ? (you ? "Kameran açık" : nm + " kamerasını açtı") : (you ? "Ekranını paylaşıyorsun" : nm + " ekranını paylaşıyor");
     const b = document.createElement("button"); b.textContent = "Tam ekran"; b.onclick = () => v.requestFullscreen && v.requestFullscreen();
     d.append(v, l, b); box.append(d);
   });
 }
-async function toggleShare() {
-  if (screen) return stopShare();
+function setBtn() { $("share").setAttribute("aria-pressed", vkind === "screen"); $("cam").setAttribute("aria-pressed", vkind === "cam"); }
+async function startVideo(kind) {
   if (!room) return toast("Önce bir ses odasına katıl");
-  try { screen = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false }); } catch { return; }
-  const vt = screen.getVideoTracks()[0];
-  vt.onended = stopShare;
+  const same = screen && vkind === kind;
+  stopShare();
+  if (same) return;
+  try {
+    const hd = { width: { ideal: 1280 }, height: { ideal: 720 } };
+    screen = kind === "cam"
+      ? await navigator.mediaDevices.getUserMedia({ video: S.cam ? { ...hd, deviceId: { exact: S.cam } } : hd, audio: false })
+      : await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false });
+  } catch { screen = null; toast(kind === "cam" ? "Kamera açılamadı" : "Ekran paylaşımı başlatılamadı"); return; }
+  vkind = kind;
+  const vt = screen.getVideoTracks()[0]; vt.onended = stopShare;
   Object.values(peers).forEach(st => { st.vs = st.pc.addTrack(vt, screen); });
-  shares[me.id] = screen; renderScreens();
-  $("share").setAttribute("aria-pressed", "true");
-  send({ t: "share", on: true });
+  shares[me.id] = screen; kinds[me.id] = kind; renderScreens(); setBtn();
+  send({ t: "share", on: true, kind });
 }
 function stopShare() {
   if (!screen) return;
   screen.getTracks().forEach(t => t.stop());
   Object.values(peers).forEach(st => { if (st.vs) { try { st.pc.removeTrack(st.vs); } catch {} st.vs = null; } });
-  delete shares[me.id]; screen = null; renderScreens();
-  $("share").setAttribute("aria-pressed", "false");
+  delete shares[me.id]; delete kinds[me.id]; screen = null; vkind = null; renderScreens(); setBtn();
   send({ t: "share", on: false });
 }
-$("share").onclick = toggleShare;
+$("share").onclick = () => startVideo("screen");
+$("cam").onclick = () => startVideo("cam");
+$("cam").innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>';
+
+
+// ===== Profil, durum, açılış =====
+let P = { status: "online", color: "", avatar: "" };
+try { P = { ...P, ...JSON.parse(localStorage.getItem("chiz-profile") || "{}") }; } catch {}
+const STXT = { online: "Çevrimiçi", busy: "Meşgul", away: "Dışarıda" }, SCOL = { online: "#2fd08a", busy: "#e5484d", away: "#f5a623" };
+function safeImg(a) { return /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(a || "") ? a : ""; }
+function ucol(u) { return u.color || col(u.name); }
+function stc(u) { return STATUSES_OK.includes(u.status) ? u.status : "online"; }
+const STATUSES_OK = ["online", "busy", "away"];
+function bg(u) { const i = safeImg(u.avatar); return i ? `style="background:url('${i}') center/cover"` : `style="background:${ucol(u)}"`; }
+function uimg(u) { const i = safeImg(u.avatar); return i ? ` style="background:url('${i}') center/cover"` : ""; }
+function cu(m) { return (RS[room] || []).find(u => u.id === m.uid) || { name: m.name }; }
+function renderMe() {
+  const a = document.querySelector(".me .a"), i = safeImg(P.avatar);
+  a.style.background = i ? `url('${i}') center/cover` : (P.color || col(me.name));
+  a.textContent = i ? "" : me.name.slice(0, 2).toUpperCase();
+  document.querySelector(".me b").textContent = me.name;
+  document.querySelector(".me .st").innerHTML = `<span style="color:${SCOL[P.status]}">●</span> ${STXT[P.status]}`;
+}
+function syncProfile() {
+  $("pName").value = me.name;
+  $("pStatus").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === P.status));
+  $("pCol").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === P.color));
+}
+function pushProfile() {
+  try { localStorage.setItem("chiz-profile", JSON.stringify(P)); } catch {}
+  renderMe(); syncProfile(); send({ t: "profile", name: me.name, ...P });
+}
+[["Otomatik", ""], ["Pembe", "#e8336f"], ["Mavi", "#2f7fd1"], ["Mor", "#8a5cf5"], ["Turuncu", "#e08a1e"], ["Yeşil", "#1fa37a"]].forEach(([n, c]) => {
+  const b = document.createElement("button"); b.dataset.v = c; b.title = n; b.setAttribute("aria-label", n);
+  b.style.background = c || "var(--card)"; if (!c) { b.textContent = "A"; b.style.color = "var(--tx)"; b.style.fontSize = "12px"; }
+  $("pCol").append(b);
+});
+$("pStatus").onclick = e => { const b = e.target.closest("button"); if (b) { P.status = b.dataset.v; pushProfile(); } };
+$("pCol").onclick = e => { const b = e.target.closest("button"); if (b) { P.color = b.dataset.v; pushProfile(); } };
+$("pName").onchange = () => { const n = $("pName").value.trim().slice(0, 20); if (n) { me.name = n; try { localStorage.setItem("chiz-name", n); } catch {} pushProfile(); } };
+$("pPick").onclick = () => $("pFile").click();
+$("pClear").onclick = () => { P.avatar = ""; pushProfile(); };
+$("pFile").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas"); c.width = c.height = 96;
+    const s = Math.min(img.width, img.height);
+    c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 96, 96);
+    URL.revokeObjectURL(img.src); P.avatar = c.toDataURL("image/jpeg", 0.8); pushProfile();
+  };
+  img.src = URL.createObjectURL(f); e.target.value = "";
+};
+$("sCam").onchange = e => { S.cam = e.target.value; saveS(); };
+(function () {
+  const s = $("splash");
+  if (navigator.userAgent.includes("Electron")) return s.remove(); // masaüstünde yerel açılış ekranı var
+  setTimeout(() => { s.classList.add("out"); setTimeout(() => s.remove(), 600); }, 1900);
+})();
 
 </script>
 </body>
