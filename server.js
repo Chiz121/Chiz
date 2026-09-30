@@ -92,6 +92,9 @@ const notifyPresence = code => { if (code) (DB.friends[code] || []).forEach(push
 // ===== Oda sohbeti geçmişi ve konuşma istatistikleri =====
 const hist = new Map(); // oda -> son mesajlar (bellekte, en fazla 100)
 let nextMid = 1;
+// DM geçmişi: "codeA|codeB" (alfabetik) -> son 50 mesaj
+const dmHist = new Map();
+const dmKey = (a, b) => [a, b].sort().join("|");
 DB.stats = DB.stats || {}; // { oda: { anahtar: saniye } }
 const statKey = c => c.code || c.name;
 function flushTalk(c) {
@@ -231,6 +234,34 @@ wss.on("connection", ws => {
       const tc = normCode(m.code);
       dropFriend(c.code, tc); dropFriend(tc, c.code); saveDB();
       pushFriends(c.code); pushFriends(tc);
+    } else if (m.t === "dm" && c.code && typeof m.to === "string" && typeof m.text === "string" && m.text.trim()) {
+      const tc = normCode(m.to);
+      if (!isCode(tc)) return;
+      const text = m.text.trim().slice(0, 500);
+      const time = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      const mid = "dm" + (nextMid++);
+      const msg = { t: "dm", mid, from: c.code, fromName: c.name, text, time };
+      // Geçmişe ekle
+      const key = dmKey(c.code, tc);
+      const h = dmHist.get(key) || [];
+      h.push(msg); if (h.length > 50) h.shift();
+      dmHist.set(key, h);
+      // Hedefe ilet
+      const set = byCode.get(tc);
+      if (set) set.forEach(x => send(x.ws, msg));
+      // Gönderen de görsün (çok cihaz varsa)
+      const mySet = byCode.get(c.code);
+      if (mySet) mySet.forEach(x => { if (x !== c) send(x.ws, msg); });
+    } else if (m.t === "dm-hist" && c.code && typeof m.to === "string") {
+      const tc = normCode(m.to);
+      if (!isCode(tc)) return;
+      const key = dmKey(c.code, tc);
+      send(ws, { t: "dm-hist", to: tc, msgs: (dmHist.get(key) || []).slice(-50) });
+    } else if (m.t === "invite" && c.code && c.room && typeof m.to === "string") {
+      const tc = normCode(m.to);
+      if (!isCode(tc)) return;
+      const set = byCode.get(tc);
+      if (set) set.forEach(x => send(x.ws, { t: "invite", from: c.code, fromName: c.name, room: c.room }));
     }
   });
   ws.on("close", () => {
