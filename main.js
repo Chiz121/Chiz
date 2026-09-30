@@ -49,6 +49,7 @@ function setupUpdates(win) {
 }
 
 app.whenReady().then(() => {
+  Menu.setApplicationMenu(null); // beyaz menü çubuğunu tamamen kaldır
   if (!LOCAL && (!/^https?:\/\//.test(target) || /BURAYA/.test(target))) {
     dialog.showErrorBox("Chiz", "app-config.json dosyasındaki serverUrl alanına Render adresini yazmalısın.");
     return app.quit();
