@@ -10,7 +10,8 @@ const LOCAL = process.env.CHIZ_LOCAL === "1"; // geliştirme: yerel sunucuyla a�
 if (LOCAL) require("./server.js");
 const target = LOCAL ? "http://localhost:" + (process.env.PORT || 3000) : SERVER_URL;
 
-if (!app.requestSingleInstanceLock()) app.quit();
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) app.quit();
 
 // Açılış ekranı: sunucu uyanana kadar görünür
 function makeSplash() {
@@ -49,6 +50,7 @@ function setupUpdates(win) {
 }
 
 app.whenReady().then(() => {
+  if (!gotLock) return; // ikinci kopya açılmasın
   Menu.setApplicationMenu(null); // beyaz menü çubuğunu tamamen kaldır
   if (!LOCAL && (!/^https?:\/\//.test(target) || /BURAYA/.test(target))) {
     dialog.showErrorBox("Chiz", "app-config.json dosyasındaki serverUrl alanına Render adresini yazmalısın.");
@@ -87,7 +89,8 @@ app.whenReady().then(() => {
       });
       clearTimeout(timeout);
       if (!displayCb) return;
-      pickSources = sources.filter(s => !/Chiz|Paylaşılacak/.test(s.name));
+      const own = [win.getMediaSourceId()]; if (pickerWin && !pickerWin.isDestroyed()) own.push(pickerWin.getMediaSourceId());
+      pickSources = sources.filter(s => !own.includes(s.id)); // sadece kendi pencerelerimiz listelenmesin
       console.log("[Chiz] Kaynaklar: " + pickSources.length + " adet");
       if (!pickSources.length) { if (displayCb) { try { displayCb({}); } catch {} displayCb = null; } return; }
       openPicker();
@@ -110,6 +113,7 @@ app.whenReady().then(() => {
       webPreferences: { nodeIntegration: true, contextIsolation: false }
     });
     pickerWin.setMenuBarVisibility(false);
+    pickerWin.webContents.on("will-navigate", e => e.preventDefault()); // sadece yerel sayfa
     pickerWin.on("closed", () => { pickerWin = null; denyDisplay(); }); // X ile kapatma = iptal
     pickerWin.webContents.on("did-fail-load", () => {
       // picker.html yüklenemezse fallback: ilk ekranı ver
@@ -146,24 +150,26 @@ app.whenReady().then(() => {
   const win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 900, minHeight: 600, show: false,
     backgroundColor: "#0f0c1a", title: "Chiz", frame: false, autoHideMenuBar: true,
-    webPreferences: { nodeIntegration: true, contextIsolation: false }
+    webPreferences: { preload: path.join(__dirname, "public", "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.setMenuBarVisibility(false);
   let shown = false;
+  // Tepsideyken kısayola tekrar tıklanırsa mevcut pencereyi göster
+  app.on("second-instance", () => { if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
   const showMain = () => { if (shown) return; shown = true; win.show(); if (!splash.isDestroyed()) splash.close(); };
   win.webContents.on("did-finish-load", () => setTimeout(showMain, Math.max(300, 1800 - (Date.now() - t0))));
   setTimeout(showMain, 90000); // 90 sn içinde açılmazsa yine de pencereyi göster
   const load = () => win.loadURL(target);
   // Sunucu uyuyorsa ya da internet yoksa 3 sn sonra tekrar dene
   win.webContents.on("did-fail-load", (_e, code) => { if (code !== -3) setTimeout(load, 3000); });
-  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: "deny" }; });
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); return { action: "deny" }; });
   load();
   setupUpdates(win);
 
   // ===== Pencere kontrolleri (çerçevesiz) =====
   ipcMain.on("chiz-win-min", () => win.minimize());
   ipcMain.on("chiz-win-max", () => { win.isMaximized() ? win.unmaximize() : win.maximize(); });
-  ipcMain.on("chiz-win-close", () => { if (!quitting) { win.hide(); } else { app.quit(); } });
+  ipcMain.on("chiz-win-close", () => { if (!quitting && tray) win.hide(); else app.quit(); }); // tepsi yoksa gizlenip kaybolmasın
 
   // ===== Windows mikrofon düzeltici scripti =====
   ipcMain.handle("fix-mic", async () => {
@@ -215,6 +221,9 @@ app.whenReady().then(() => {
     ]);
   }
   let tray = null, quitting = false;
+  // Güncelleme kurulumu / Windows kapanışı tepsiye gizlenmeye takılmasın
+  app.on("before-quit", () => { quitting = true; });
+  win.on("session-end", () => { quitting = true; });
   try {
     const img = nativeImage.createFromBuffer(makeTrayPng());
     if (!img.isEmpty()) {
