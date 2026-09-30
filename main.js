@@ -118,7 +118,7 @@ app.whenReady().then(() => {
   });
   const win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 900, minHeight: 600, show: false,
-    backgroundColor: "#0f0c1a", title: "Chiz", autoHideMenuBar: true
+    backgroundColor: "#0f0c1a", title: "Chiz", frame: false, autoHideMenuBar: true
   });
   win.setMenuBarVisibility(false);
   let shown = false;
@@ -131,6 +131,11 @@ app.whenReady().then(() => {
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: "deny" }; });
   load();
   setupUpdates(win);
+
+  // ===== Pencere kontrolleri (çerçevesiz) =====
+  ipcMain.on("chiz-win-min", () => win.minimize());
+  ipcMain.on("chiz-win-max", () => { win.isMaximized() ? win.unmaximize() : win.maximize(); });
+  ipcMain.on("chiz-win-close", () => { if (!quitting) { win.hide(); } else { app.quit(); } });
 
   // ===== Sistem tepsisi =====
   // Pencere kapatılınca uygulama kapanmaz, tepside arka planda durur.
