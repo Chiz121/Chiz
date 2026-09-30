@@ -1098,6 +1098,13 @@ $("fr").onclick = e => {
   if (ok) return send({ t: "friend-accept", code: ok.dataset.ac });
   if (no) return send({ t: "friend-decline", code: no.dataset.de });
   if (rm) return send({ t: "friend-remove", code: rm.dataset.rm });
+  const dm = e.target.closest("[data-dm]");
+  if (dm) {
+    const code = dm.dataset.dm;
+    const name = dm.closest(".frow") && dm.closest(".frow").querySelector(".fi b");
+    if (name) { $("fr").hidden = true; openDM(code, name.textContent); }
+    return;
+  }
   const row = e.target.closest(".frow[data-jump]");
   if (row) { $("fr").hidden = true; join(row.dataset.jump); }
 };
@@ -1122,7 +1129,7 @@ function renderFr() {
     : "";
   $("frlist").innerHTML = FR.list.length
     ? `<div class="flab">Arkadaşların — ${FR.list.filter(f => f.online).length} çevrimiçi</div>` + FR.list.map(f =>
-        `<div class="frow ${f.online ? "on" : ""}"${f.online && f.room ? ` data-jump="${esc(f.room)}"` : ""}><div class="fa" style="background:${col(f.name)}">${esc(f.name[0] || "?")}</div><div class="fi"><b>${esc(f.name)}</b><span>${f.online ? (f.room ? esc(f.room) + " odasında · tıkla ve katıl" : "Çevrimiçi") : "Çevrimdışı"}</span></div><button class="fdel" data-rm="${esc(f.code)}" title="Arkadaşlıktan çıkar" aria-label="Arkadaşlıktan çıkar">✕</button></div>`).join("")
+        `<div class="frow ${f.online ? "on" : ""}"${f.online && f.room ? ` data-jump="${esc(f.room)}"` : ""}><div class="fa" style="background:${col(f.name)}">${esc(f.name[0] || "?")}</div><div class="fi"><b>${esc(f.name)}</b><span>${f.online ? (f.room ? esc(f.room) + " odasında · tıkla ve katıl" : "Çevrimiçi") : "Çevrimdışı"}</span></div><button class="fok" data-dm="${esc(f.code)}" title="Mesaj gönder" aria-label="Mesaj gönder">💬</button><button class="fdel" data-rm="${esc(f.code)}" title="Arkadaşlıktan çıkar" aria-label="Arkadaşlıktan çıkar">✕</button></div>`).join("")
     : '<p class="st">Henüz arkadaşın yok. Kodunu sağdaki alandan kopyalayıp ver ya da arkadaşının kodunu yazıp ekle.</p>';
 }
 renderFr();
