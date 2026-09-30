@@ -116,6 +116,7 @@ app.whenReady().then(() => {
       closePicker();
       if (displayCb) { const cb2 = displayCb; displayCb = null; desktopCapturer.getSources({ types: ["screen"] }).then(s => { try { cb2(s.length ? { video: s[0] } : {}); } catch {} }).catch(() => { try { cb2({}); } catch {} }); }
     });
+    pickerWin.webContents.on("did-finish-load", () => pickerWin.show());
     pickerWin.loadFile(path.join(__dirname, "public", "picker.html"));
   }
   const senderIsPicker = e => pickerWin && !pickerWin.isDestroyed() && e.sender === pickerWin.webContents;
