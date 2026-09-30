@@ -91,7 +91,7 @@ main{position:relative}
 
 .ov[hidden]{display:none}
 .set{background:rgba(6,4,14,.6);backdrop-filter:blur(6px)}
-.box.wide{width:min(460px,92vw);max-height:90vh;overflow:auto}
+.box.wide{width:min(560px,94vw);max-height:90vh;overflow:auto;padding:32px 36px}
 .sh{display:flex;justify-content:space-between;align-items:center}
 .box label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}
 .box label.row{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--tx)}
@@ -170,7 +170,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .p.talk .av i{animation:beat 1.6s ease-in-out infinite}
 @keyframes beat{0%,100%{box-shadow:0 0 0 5px var(--glow)}50%{box-shadow:0 0 0 11px var(--glow)}}
 .dock button{position:relative}
-.dock button::after{content:attr(data-key);position:absolute;right:6px;bottom:5px;font-size:9px;font-weight:800;color:var(--mut);opacity:.55}
+
 .dock button[aria-pressed="true"]::after{color:#fff}
 .dock .leave::after{content:none}
 .dock{transition:transform .3s,box-shadow .3s}
@@ -248,6 +248,18 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .strow .sbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--acc2),var(--acc))}
 .strow .sname{width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .strow .ssec{width:58px;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+/* Context menu: right-click on stage card */
+.ctx{position:fixed;z-index:30;min-width:180px;padding:8px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:4px}
+.ctx[hidden]{display:none}
+.ctx .ctxh{font-size:13px;font-weight:800;padding:4px 10px 8px;color:var(--tx);border-bottom:1px solid var(--line);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.ctx .ctxh b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:800;flex:none}
+.ctx label{display:flex;align-items:center;gap:10px;padding:8px 10px;font-size:13px;color:var(--mut)}
+.ctx label input[type=range]{flex:1;accent-color:var(--acc)}
+.ctx .ctxv{font-weight:800;color:var(--tx);min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.ctx .ctxbtn{padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--tx);font-size:13px;font-weight:600;cursor:pointer;transition:background .15s}
+.ctx .ctxbtn:hover{background:color-mix(in srgb,var(--line) 60%,var(--card))}
+.p .volbadge{position:absolute;top:8px;right:8px;padding:2px 7px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;opacity:0;transition:opacity .2s}
+.p:hover .volbadge,.p .volbadge.show{opacity:1}
 .csearch{margin:0 14px 8px;width:calc(100% - 28px)}
 .csearch[hidden]{display:none}
 .mact{display:flex;gap:4px;margin-top:4px;opacity:0;transition:opacity .15s}
@@ -295,8 +307,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
     <section class="screens" id="screens"></section>
     <section class="stage" id="stage" aria-live="polite"></section>
     <div class="dock">
-      <button id="mic" aria-pressed="false" aria-label="Mikrofonu kapat" title="Mikrofon (M)" data-key="M"></button>
-      <button id="deaf" aria-pressed="false" aria-label="Sağırlaştır" title="Sesi kapat (D)" data-key="D"></button>
+      <button id="mic" aria-pressed="false" aria-label="Mikrofonu kapat" title="Mikrofon"></button>
+      <button id="deaf" aria-pressed="false" aria-label="Sağırlaştır" title="Sesi kapat"></button>
       <button id="cam" aria-pressed="false" aria-label="Kamera" title="Kamera"></button>
       <button id="share" aria-pressed="false" aria-label="Ekran paylaş" title="Ekran paylaş"></button>
       <button class="leave" id="leave" aria-label="Odadan ayrıl" title="Odadan ayrıl"></button>
@@ -342,6 +354,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 <label>Hoparlör<select id="sSpk"></select></label>
 <label>Çıkış sesi: <b id="gvVol">100%</b><input type="range" id="sVol" min="0" max="100" step="5"></label>
 <label class="row"><input type="checkbox" id="sRemote">Uzak sesi temizle (alçak kesme)</label>
+<p class="st" style="margin-top:4px">💡 Sahnede birinin kartına <b>sağ tıkla</b> → o kişinin sesini ayarla, sustur veya sıfırla.</p>
 
 <h3 class="sec">Kamera</h3>
 <label>Kamera<select id="sCam"></select></label>
@@ -355,7 +368,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 <label>Tema<div class="seg" id="sTheme"><button data-v="dark">Koyu</button><button data-v="light">Açık</button><button data-v="auto">Sistem</button></div></label>
 <label>Hazır temalar<div class="seg" id="sPreset"><button data-v="gece">Gece</button><button data-v="neon">Neon</button><button data-v="gunbatimi">Gün batımı</button><button data-v="acik">Açık</button></div></label>
 <label>Vurgu rengi<div class="sw" id="sAcc"></div></label>
-<p class="st">Kısayollar: <span class="kbd">M</span> mikrofon · <span class="kbd">D</span> sesi kapat · <span class="kbd">Ctrl+1…9</span> odaya geç · <span class="kbd">Esc</span> kapat</p>
+<p class="st">Kısayollar: <span class="kbd">Ctrl+1…9</span> odaya geç · <span class="kbd">Esc</span> kapat · <span class="kbd">Sağ tık</span> kişi ses kontrolü</p>
 </div></div>
 
 <div class="ov set" id="fr" hidden><div class="box wide">
@@ -365,6 +378,12 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 <div id="frreqs" class="fcol"></div>
 <div id="frlist" class="fcol"></div>
 </div></div>
+<div class="ctx" id="ctx" hidden>
+  <div class="ctxh"><b id="ctxA">?</b><span id="ctxN">İsim</span></div>
+  <label>Ses seviyesi<input type="range" id="ctxVol" min="0" max="200" value="100" step="5"><span class="ctxv" id="ctxV">100%</span></label>
+  <button class="ctxbtn" id="ctxReset">Sesi sıfırla (100%)</button>
+  <button class="ctxbtn" id="ctxMute">Sustur / Aç</button>
+</div>
 <div class="toasts" id="toasts"></div>
 <script>
 const $ = id => document.getElementById(id);
@@ -393,6 +412,7 @@ const CODE = (() => {
 })();
 let FR = { code: CODE, list: [], requests: [] };
 let rejoin = null, pttHeld = false, talkSent = 0, replyTo = null;
+const peerVol = {}; // per-peer volume: { id: 0-200 }
 const KEYNAME = c => c === "Space" ? "Boşluk" : c === "Enter" ? "Enter" : /^Key/.test(c) ? c.slice(3) : /^Digit/.test(c) ? c.slice(5) : c;
 let nrOpen = false, nrVal = "", pendingJoin = null, histShown = false, unread = 0;
 const histKey = r => "chiz-chat-" + r;
@@ -448,7 +468,7 @@ function stage() {
   setTitle(room); $("count").textContent = m.length + " kişi bağlı";
   $("stage").innerHTML = m.map(u => {
     const you = u.id === me.id;
-    return `<div class="p ${you && muted ? "muted" : ""}" data-id="${u.id}" style="--c:${ucol(u)}">${you && muted ? '<span class="badge">Sessizde</span>' : ""}<div class="av"><i${uimg(u)}>${safeImg(u.avatar) ? "" : esc(u.name.slice(0, 2).toUpperCase())}</i>${ring}<b class="dot ${stc(u)}"></b></div><div class="nm">${esc(u.name)}${you ? " (sen)" : ""}</div><div class="wave"><s></s><s></s><s></s><s></s><s></s></div></div>`;
+    return `<div class="p ${you && muted ? "muted" : ""}" data-id="${u.id}" style="--c:${ucol(u)}"><span class="volbadge"></span>${you && muted ? '<span class="badge">Sessizde</span>' : ""}<div class="av"><i${uimg(u)}>${safeImg(u.avatar) ? "" : esc(u.name.slice(0, 2).toUpperCase())}</i>${ring}<b class="dot ${stc(u)}"></b></div><div class="nm">${esc(u.name)}${you ? " (sen)" : ""}</div><div class="wave"><s></s><s></s><s></s><s></s><s></s></div></div>`;
   }).join("");
 }
 function chat() {
@@ -525,7 +545,7 @@ function ensureRemote(st) {
   }
   if (st.hpR) st.hpR.frequency.value = S.remote ? 120 : 10;
 }
-function applyVol() { const v = (S.vol ?? 100) / 100; Object.values(peers).forEach(p => { p.a.volume = v; if (p.sa) p.sa.volume = v; }); }
+function applyVol() { const gv = (S.vol ?? 100) / 100; Object.entries(peers).forEach(([id, p]) => { const pv = (peerVol[id] ?? 100) / 100; const v = gv * pv; p.a.volume = Math.min(1, v); if (p.sa) p.sa.volume = Math.min(1, v); }); }
 function offer(id) { pc(id); } // teklif onnegotiationneeded ile kendiliğinden gider
 async function onSignal(from, d) {
   const p = pc(from), st = peers[from];
@@ -667,7 +687,7 @@ $("in").onkeydown = e => {
     e.target.value = ""; replyTo = null; $("repbar").hidden = true;
   }
 };
-// Klavye kısayolları: M = mikrofon, D = sesi kapat, Ctrl+1..9 = odaya geç
+// Ctrl+1..9 = odaya geç
 document.addEventListener("keydown", e => {
   const t = e.target;
   const typing = t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable);
@@ -676,10 +696,6 @@ document.addEventListener("keydown", e => {
     if (r) { e.preventDefault(); join(r); }
     return;
   }
-  if (e.ctrlKey || e.metaKey || e.altKey || typing) return;
-  const k = e.key.toLowerCase();
-  if (k === "m") $("mic").click();
-  else if (k === "d") $("deaf").click();
 });
 // ===== Sohbet: yanıtla, sil, ara, istatistik =====
 $("msgs").onclick = e => {
@@ -843,7 +859,7 @@ setInterval(() => {
     muted = true;
     $("mic").setAttribute("aria-pressed", "true");
     applyTx(); icons(); stage();
-    toast("AFK olduğun için mikrofonun kapatıldı — M ile açabilirsin");
+    toast("AFK olduğun için mikrofonun kapatıldı — mikrofon butonuyla açabilirsin");
     deskNoti("Chiz", "AFK: mikrofonun kapatıldı");
   }
 }, 15000);
@@ -871,6 +887,63 @@ $("selfTest").onclick = async () => {
   setTimeout(() => { try { rec.stop(); } catch {} }, 3000);
   toast("Konuş — 3 sn sonra kendi sesini duyacaksın");
 };
+// Sağ tık → kişi ses kontrolü (context menu)
+let ctxPeer = null;
+$("stage").addEventListener("contextmenu", e => {
+  const card = e.target.closest(".p");
+  if (!card) return;
+  e.preventDefault();
+  const id = card.dataset.id;
+  if (id === me.id) return; // kendine sağ tık yok
+  const u = (RS[room] || []).find(x => x.id === id);
+  if (!u) return;
+  ctxPeer = id;
+  const pv = peerVol[id] ?? 100;
+  $("ctxA").textContent = u.name.slice(0, 2).toUpperCase();
+  $("ctxA").style.background = ucol(u);
+  $("ctxN").textContent = u.name;
+  $("ctxVol").value = pv;
+  $("ctxV").textContent = pv + "%";
+  $("ctxMute").textContent = pv === 0 ? "Sesi aç" : "Sustur";
+  const ctx = $("ctx");
+  ctx.hidden = false;
+  const x = Math.min(e.clientX, window.innerWidth - 200);
+  const y = Math.min(e.clientY, window.innerHeight - 160);
+  ctx.style.left = x + "px";
+  ctx.style.top = y + "px";
+});
+$("ctxVol").oninput = e => {
+  if (!ctxPeer) return;
+  const v = +e.target.value;
+  peerVol[ctxPeer] = v;
+  $("ctxV").textContent = v + "%";
+  $("ctxMute").textContent = v === 0 ? "Sesi aç" : "Sustur";
+  applyVol();
+  updateVolBadge(ctxPeer);
+};
+$("ctxReset").onclick = () => {
+  if (!ctxPeer) return;
+  delete peerVol[ctxPeer];
+  $("ctxVol").value = 100; $("ctxV").textContent = "100%"; $("ctxMute").textContent = "Sustur";
+  applyVol(); updateVolBadge(ctxPeer);
+};
+$("ctxMute").onclick = () => {
+  if (!ctxPeer) return;
+  peerVol[ctxPeer] = peerVol[ctxPeer] === 0 ? 100 : 0;
+  $("ctxVol").value = peerVol[ctxPeer];
+  $("ctxV").textContent = peerVol[ctxPeer] + "%";
+  $("ctxMute").textContent = peerVol[ctxPeer] === 0 ? "Sesi aç" : "Sustur";
+  applyVol(); updateVolBadge(ctxPeer);
+};
+function updateVolBadge(id) {
+  document.querySelectorAll(`.p[data-id="${id}"] .volbadge`).forEach(b => {
+    const v = peerVol[id];
+    if (v === undefined || v === 100) { b.classList.remove("show"); b.textContent = ""; }
+    else { b.textContent = v + "%"; b.classList.add("show"); }
+  });
+}
+document.addEventListener("click", e => { if (!e.target.closest("#ctx") && !$("ctx").hidden) $("ctx").hidden = true; });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("ctx").hidden = true; });
 async function fillDevices() {
   const d = await navigator.mediaDevices.enumerateDevices();
   const opt = k => d.filter(x => x.kind === k).map((x, i) => `<option value="${esc(x.deviceId)}">${esc(x.label || "Cihaz " + (i + 1))}</option>`).join("");
