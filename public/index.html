@@ -14,6 +14,7 @@
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0c1a;--rail:#0a0812;--panel:#151027;--card:#1f1838;--line:#2b2250;--tx:#f3efff;--mut:#9a90bd;--acc:#ff5c93;--acc2:#6fb8ff;--glow:rgba(255,92,147,.35)}}
 :root[data-theme="dark"]{--bg:#0f0c1a;--rail:#0a0812;--panel:#151027;--card:#1f1838;--line:#2b2250;--tx:#f3efff;--mut:#9a90bd;--acc:#ff5c93;--acc2:#6fb8ff;--glow:rgba(255,92,147,.35)}
+:root[data-theme="black"]{--bg:#000000;--rail:#000000;--panel:#000000;--card:#000000;--line:#1a1a1a;--tx:#ffffff;--mut:#888888;--acc:#ff5c93;--acc2:#6fb8ff;--glow:rgba(255,92,147,.35)}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:linear-gradient(145deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 88%,#1a1035) 100%);color:var(--tx);font:400 15px/1.4 "Bricolage Grotesque",system-ui,sans-serif;overflow:hidden}
@@ -577,7 +578,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 <label>Durum<div class="seg" id="pStatus"><button data-v="online">Çevrimiçi</button><button data-v="busy">Meşgul</button><button data-v="away">Dışarıda</button></div></label>
 <label>Durum mesajı<input id="pStatusMsg" maxlength="60" placeholder=" emoji 🌙 · Uyuyor..."></label>
 <label>Profil rengi<div class="sw" id="pCol"></div></label>
-<label>Banner<input id="pBanner" type="file" accept="image/*" hidden><div class="seg"><button id="pBannerPick">Resim seç</button><button id="pBannerClear">Kaldır</button></div></label>
+<label>Banner<input id="pBanner" type="file" accept="image/*" hidden><div class="seg"><button id="pBannerPick">Resim seç</button><button id="pBannerClear">Kaldır</button></div><div id="pBannerPreview" style="margin:8px 0 0;max-width:280px;height:64px;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,var(--acc),var(--acc2));display:none"></div></label>
 <label>Profil resmi<div class="seg"><button id="pPick">Resim seç</button><button id="pClear">Kaldır</button></div><input type="file" id="pFile" accept="image/*" hidden></label>
 
     </section>
@@ -644,8 +645,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 
 
 <h3 class="sec">Tema ve görünüm</h3>
-<label>Tema<div class="seg" id="sTheme"><button data-v="dark">Koyu</button><button data-v="light">Açık</button><button data-v="auto">Sistem</button></div></label>
-<label>Hazır temalar<div class="seg" id="sPreset"><button data-v="gece">Gece</button><button data-v="neon">Neon</button><button data-v="gunbatimi">Gün batımı</button><button data-v="acik">Açık</button></div></label>
+<label>Tema<div class="seg" id="sTheme"><button data-v="dark">Koyu</button><button data-v="light">Açık</button><button data-v="black">Siyah</button><button data-v="auto">Sistem</button></div></label>
+<label>Hazır temalar<div class="seg" id="sPreset"><button data-v="gece">Gece</button><button data-v="neon">Neon</button><button data-v="gunbatimi">Gün batımı</button><button data-v="kara">Kara</button><button data-v="acik">Açık</button></div></label>
 <label>Vurgu rengi<div class="sw" id="sAcc"></div></label>
 <p class="st">Kısayollar: <span class="kbd">Ctrl+1…9</span> odaya geç · <span class="kbd">Esc</span> kapat · <span class="kbd">Sağ tık</span> kişi ses kontrolü</p>
     </section>
@@ -1607,7 +1608,7 @@ $("sAi").onclick = async e => { const b = e.target.closest("button"); if (!b) re
 $("sPreset").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   S.preset = b.dataset.v;
-  const P = { gece: ["dark", "#ff5c93"], neon: ["dark", "#00e5a8"], gunbatimi: ["dark", "#ff9f43"], acik: ["light", "#e8336f"] }[S.preset];
+  const P = { gece: ["dark", "#ff5c93"], neon: ["dark", "#00e5a8"], gunbatimi: ["dark", "#ff9f43"], kara: ["black", "#ffffff"], acik: ["light", "#e8336f"] }[S.preset];
   if (P) { S.theme = P[0]; S.accent = P[1]; }
   saveS(); applyLook(); syncSet();
 };
@@ -2150,6 +2151,11 @@ function syncProfile() {
   $("pStatusMsg").value = P.statusMsg || "";
   $("pStatus").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === P.status));
   $("pCol").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === P.color));
+  const prev = $("pBannerPreview");
+  if (prev) {
+    if (safeImg(P.banner)) { prev.style.background = `url('${P.banner}') center/cover`; prev.style.display = "block"; }
+    else { prev.style.background = ""; prev.style.display = "none"; }
+  }
 }
 function pushProfile() {
   try { localStorage.setItem("chiz-profile", JSON.stringify(P)); } catch {}
@@ -2170,8 +2176,19 @@ $("pBannerClear").onclick = () => { P.banner = ""; pushProfile(); };
 $("pBanner").onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const img = new Image();
-  img.onload = () => { const c = document.createElement("canvas"); c.width = 280; c.height = 64; const s = Math.min(img.width/img.height, 280/64); const sw = 64*s, sh = 280/s; c.getContext("2d").drawImage(img, (img.width-sw)/2, (img.height-sh)/2, sw, sh, 0, 0, 280, 64); URL.revokeObjectURL(img.src); P.banner = c.toDataURL("image/jpeg", 0.85); pushProfile(); };
-  img.src = URL.createObjectURL(f); e.target.value = "";
+  img.onload = () => {
+    const c = document.createElement("canvas"); c.width = 280; c.height = 64;
+    const scale = Math.max(c.width / img.width, c.height / img.height);
+    const sw = c.width / scale, sh = c.height / scale;
+    const sx = (img.width - sw) / 2, sy = (img.height - sh) / 2;
+    c.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(img.src);
+    P.banner = c.toDataURL("image/jpeg", 0.85);
+    pushProfile();
+  };
+  img.onerror = () => { URL.revokeObjectURL(img.src); toast("Geçersiz görsel dosyası"); };
+  img.src = URL.createObjectURL(f);
+  e.target.value = "";
 };
 $("pPick").onclick = () => $("pFile").click();
 $("pClear").onclick = () => { P.avatar = ""; pushProfile(); };
