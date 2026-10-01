@@ -38,7 +38,7 @@ const clients = new Map(); // ws -> {id, name, room, ws}
 let nextId = 1;
 const send = (ws, o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
 const members = r => [...clients.values()].filter(c => c.room === r);
-const pub = c => ({ id: c.id, name: c.name, status: c.status, color: c.color, avatar: c.avatar });
+const pub = c => ({ id: c.id, name: c.name, status: c.status, color: c.color, avatar: c.avatar, title: c.title || "", statusMsg: c.statusMsg || "", banner: c.banner || "" });
 const broadcastRooms = () => {
   const rooms = Object.fromEntries(ROOMS.map(r => [r, members(r).map(pub)]));
   const online = [...clients.values()].filter(c => c.ready).map(pub);
@@ -51,6 +51,9 @@ function applyProfile(c, m) {
   if (STATUSES.includes(m.status)) c.status = m.status;
   if (typeof m.color === "string" && (m.color === "" || /^#[0-9a-fA-F]{6}$/.test(m.color))) c.color = m.color;
   if (typeof m.avatar === "string" && (m.avatar === "" || (m.avatar.length <= 20000 && IMG.test(m.avatar)))) c.avatar = m.avatar;
+  if (typeof m.title === "string") c.title = m.title.trim().slice(0, 40);
+  if (typeof m.statusMsg === "string") c.statusMsg = m.statusMsg.trim().slice(0, 60);
+  if (typeof m.banner === "string" && (m.banner === "" || (m.banner.length <= 20000 && IMG.test(m.banner)))) c.banner = m.banner;
 }
 function leaveRoom(c) {
   flushTalk(c);
@@ -81,8 +84,8 @@ function friendsPayload(code) {
     code: code || "",
     list: (DB.friends[code] || []).map(fc => {
       const set = byCode.get(fc), oc = set && set.size ? [...set][0] : null;
-      const pr = (oc ? { color: oc.color, avatar: oc.avatar } : DB.prof[fc]) || {};
-      return { code: fc, name: (oc && oc.name) || DB.names[fc] || "Bilinmeyen", online: !!oc, room: (oc && oc.room) || null, status: oc ? oc.status : "", color: pr.color || "", avatar: pr.avatar || "" };
+      const pr = (oc ? { color: oc.color, avatar: oc.avatar, title: oc.title || "", statusMsg: oc.statusMsg || "", banner: oc.banner || "" } : DB.prof[fc]) || {};
+      return { code: fc, name: (oc && oc.name) || DB.names[fc] || "Bilinmeyen", online: !!oc, room: (oc && oc.room) || null, status: oc ? oc.status : "", color: pr.color || "", avatar: pr.avatar || "", title: pr.title || "", statusMsg: pr.statusMsg || "", banner: pr.banner || "" };
     }),
     requests: (DB.requests[code] || []).map(r => ({ code: r.from, name: r.name, ts: r.ts }))
   };
@@ -134,7 +137,7 @@ wss.on("connection", ws => {
           c.code = cd;
           if (!byCode.has(cd)) byCode.set(cd, new Set());
           byCode.get(cd).add(c);
-          DB.names[cd] = c.name; DB.prof[cd] = { color: c.color, avatar: c.avatar }; saveDB();
+          DB.names[cd] = c.name; DB.prof[cd] = { color: c.color, avatar: c.avatar, title: c.title || "", statusMsg: c.statusMsg || "", banner: c.banner || "" }; saveDB();
           send(ws, friendsPayload(cd));
           notifyPresence(cd);
         }
@@ -143,7 +146,7 @@ wss.on("connection", ws => {
       broadcastRooms();
     } else if (m.t === "profile") {
       applyProfile(c, m);
-      if (c.code) { DB.names[c.code] = c.name; DB.prof[c.code] = { color: c.color, avatar: c.avatar }; saveDB(); pushFriends(c.code); notifyPresence(c.code); }
+      if (c.code) { DB.names[c.code] = c.name; DB.prof[c.code] = { color: c.color, avatar: c.avatar, title: c.title || "", statusMsg: c.statusMsg || "", banner: c.banner || "" }; saveDB(); pushFriends(c.code); notifyPresence(c.code); }
       broadcastRooms();
     } else if (m.t === "join" && ROOMS.includes(m.room)) {
       leaveRoom(c);

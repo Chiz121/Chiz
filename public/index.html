@@ -196,8 +196,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .p{animation:rise .4s cubic-bezier(.2,.8,.3,1) backwards}
 .p:nth-child(2){animation-delay:.05s}.p:nth-child(3){animation-delay:.1s}.p:nth-child(4){animation-delay:.15s}.p:nth-child(5){animation-delay:.2s}.p:nth-child(6){animation-delay:.25s}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}}
-.p.talk .av i{animation:beat 1.6s ease-in-out infinite}
-@keyframes beat{0%,100%{box-shadow:0 0 0 5px var(--glow)}50%{box-shadow:0 0 0 11px var(--glow)}}
+.p.talk .av i{box-shadow:0 0 0 5px var(--glow)}
 .dock button{position:relative}
 
 .dock button[aria-pressed="true"]::after{color:#fff}
@@ -427,6 +426,59 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .me .mb[aria-pressed="true"]{color:#e5484d}
 #meMic{margin-left:auto}
 .me .gear{margin-left:0}
+
+/* ===== Arka Plan ===== */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#bg img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+#bg img.on{opacity:1}
+#bg .bg-live{width:100%;height:100%;position:relative}
+.bg-aurora{position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,#a78ff5 0%,transparent 50%),radial-gradient(ellipse at 80% 60%,#5ac8fa 0%,transparent 50%),radial-gradient(ellipse at 50% 30%,#ff6ec7 0%,transparent 50%);background-size:200% 200%;animation:bg-aurora 20s ease-in-out infinite}
+.bg-stars{position:absolute;inset:0;background:transparent}
+.bg-stars::before{content:"";position:absolute;inset:0;background:transparent}
+.bg-rain{position:absolute;inset:0}
+.bg-rain span{position:absolute;top:0;width:1px;height:30px;background:rgba(100,180,255,.7);box-shadow:0 0 3px rgba(100,180,255,.8);animation:fall linear infinite}
+.bg-rain::before{content:"";position:absolute;inset:0;background:transparent}
+
+@keyframes bg-aurora{0%,100%{background-position:0% 50%;}25%{background-position:100% 50%;}50%{background-position:100% 25%;}75%{background-position:0% 25%;}}
+@keyframes fall{to{transform:translateY(100vh);opacity:0}}
+@keyframes star-twinkle{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* Arka plan performans kilidi: blur+darken filtresi */
+.bg-dim{filter:brightness(0.55) contrast(1.1) saturate(0.9)}
+.bg-blur{filter:blur(4px)}
+
+/* ===== İsim Stilleri ===== */
+.name-gradient{background:linear-gradient(135deg,var(--acc),var(--acc2),#8a5cf5,#ff5c93);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:name-gradient 4s ease-in-out infinite}
+@keyframes name-gradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.name-glow{filter:brightness(1.2);text-shadow:0 0 8px var(--acc),0 0 16px var(--acc),0 0 24px var(--acc2),0 0 32px var(--acc);animation:name-glow 1.8s ease-in-out infinite}
+@keyframes name-glow{0%,100%{filter:brightness(1.1);text-shadow:0 0 6px var(--acc),0 0 12px var(--acc),0 0 18px var(--acc2),0 0 24px var(--acc)}50%{filter:brightness(1.4);text-shadow:0 0 12px var(--acc),0 0 24px var(--acc),0 0 36px var(--acc2),0 0 48px var(--acc)}}
+.name-blink{animation:name-blink 1.8s steps(4, start) infinite}
+@keyframes name-blink{0%,48%{opacity:1}52%,100%{opacity:0}}
+
+/* ===== Konuşma Halkası Stilleri ===== */
+.p.talk .av i.talk-ring-neon{box-shadow:0 0 0 5px var(--glow);animation:talk-neon 1.4s ease-in-out infinite}
+@keyframes talk-neon{0%,100%{box-shadow:0 0 0 5px var(--glow)}50%{box-shadow:0 0 0 14px var(--glow)}}
+.p.talk .av i.talk-ring-wave{box-shadow:0 0 0 0px color-mix(in srgb,var(--acc) 40%,transparent);animation:talk-wave 1.6s ease-out infinite}
+@keyframes talk-wave{0%{box-shadow:0 0 0 0px color-mix(in srgb,var(--acc) 70%,transparent)}50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--acc) 0%,transparent)}100%{box-shadow:0 0 0 0px color-mix(in srgb,var(--acc) 0%,transparent)}}
+.p.talk .av i.talk-ring-spark{box-shadow:0 0 0 5px transparent;animation:talk-spark 1.2s linear infinite}
+@keyframes talk-spark{0%{box-shadow:0 0 0 5px var(--glow)}20%{box-shadow:0 0 0 5px var(--glow),2px -4px 0 4px var(--acc)}40%{box-shadow:0 0 0 5px var(--glow),-3px 2px 0 3px var(--acc2)}60%{box-shadow:0 0 0 5px var(--glow),4px 3px 0 4px var(--acc)}80%{box-shadow:0 0 0 5px var(--glow),-2px -5px 0 3px var(--acc2)}100%{box-shadow:0 0 0 5px var(--glow)}}
+.p.talk .av i.talk-ring-blur{box-shadow:0 0 0 6px transparent;filter:brightness(1.3);animation:talk-blur 1.6s ease-in-out infinite}
+@keyframes talk-blur{0%,100%{filter:brightness(1.1);box-shadow:0 0 14px 6px var(--glow)}50%{filter:brightness(1.5);box-shadow:0 0 30px 12px var(--glow),0 0 40px 18px color-mix(in srgb,var(--acc2) 30%,transparent)}}
+
+/* ===== Profil Kartı Geliştirmeleri ===== */
+.pcard{width:280px;padding:0;gap:0;border-radius:20px;position:relative;overflow:hidden}
+.pcard .pcBanner{width:100%;height:64px;border-radius:20px 20px 0 0;background:linear-gradient(135deg,var(--acc),var(--acc2));position:relative;overflow:hidden}
+.pcard .pcBanner.live{border-radius:0}
+.pcard .pcBanner::after{content:"";position:absolute;inset:0;background:linear-gradient(180,rgba(0,0,0,.15) 0%,transparent 60%)}
+.pcard .pcBody{padding:16px 20px}
+.pcard .pca{width:72px;height:72px;border-radius:50%;border:3px solid var(--card);margin:-36px auto 0;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.pcard h3{font-size:18px;font-weight:800;margin:6px 0 2px}
+.pcard .pcTitle{font-size:12px;color:var(--mut);margin-bottom:8px}
+.pcard .pcStatusMsg{font-size:13px;color:var(--tx);text-align:center;margin:6px 0;word-break:break-word}
+.pcard .pcColor{width:14px;height:14px;border-radius:50%;margin-left:6px;border:2px solid var(--card);box-shadow:0 0 6px rgba(0,0,0,.25)}
+.pcard .pcst{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-bottom:10px}
+.pcard .pcbtns{margin-top:10px}
+.home .pcard{width:280px}
 </style>
 </head>
 <body>
@@ -439,7 +491,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 </div>
 <div id="splash"><div class="sp"><div class="lg"><svg width="52" height="52" viewBox="0 0 52 52"><path pathLength="100" d="M8 36c8-20 12 8 18-12s10 6 18-12"/></svg></div><h1>Chiz</h1><p>Sesli sohbet</p></div></div>
 <div class="ov" id="ov"><div class="box"><h2>Chiz'e hoş geldin</h2><p class="st">Sohbette görünecek adını yaz.</p><input id="nm" maxlength="20" placeholder="Adın" aria-label="Adın"><button id="go">Devam</button></div></div>
-
+<div id="bg"></div>
 <div class="app">
   <nav class="rail" aria-label="Sunucular">
     <div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M4 18c4-10 6 4 9-6s5 2 9-6"/></svg></div>
@@ -518,12 +570,15 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
     <button data-tab="update">⚡ Güncellemeler</button>
   </nav>
   <div class="setpanes" id="setPanes">
-    <section class="pane on" data-pane="profil">
+        <section class="pane on" data-pane="profil">
 <h3 class="sec">Profil</h3>
 <label>Kullanıcı adı<input id="pName" maxlength="20"></label>
+<label>Unvan (isteğe bağlan)<input id="pTitle" maxlength="40" placeholder="Örn: Müzikçi, Developer..."></label>
 <label>Durum<div class="seg" id="pStatus"><button data-v="online">Çevrimiçi</button><button data-v="busy">Meşgul</button><button data-v="away">Dışarıda</button></div></label>
+<label>Durum mesajı<input id="pStatusMsg" maxlength="60" placeholder=" emoji 🌙 · Uyuyor..."></label>
+<label>Profil rengi<div class="sw" id="pCol"></div></label>
+<label>Banner<input id="pBanner" type="file" accept="image/*" hidden><div class="seg"><button id="pBannerPick">Resim seç</button><button id="pBannerClear">Kaldır</button></div></label>
 <label>Profil resmi<div class="seg"><button id="pPick">Resim seç</button><button id="pClear">Kaldır</button></div><input type="file" id="pFile" accept="image/*" hidden></label>
-<label>Avatar rengi<div class="sw" id="pCol"></div></label>
 
     </section>
     <section class="pane" data-pane="mikrofon">
@@ -571,6 +626,22 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
     <section class="pane" data-pane="gorunum">
 <h3 class="sec">Sahne</h3>
 <label>Görünüm<div class="seg" id="sView"><button data-v="grid">Izgara</button><button data-v="row">Sıra</button><button data-v="speaker">Konuşan öne</button></div></label>
+<h3 class="sec">Arka plan</h3>
+<label class="row"><input type="checkbox" id="sBgPerf">Canlı arka planları devre dışı bırak (daha az CPU)</label>
+<div class="seg" id="sBgType"><button data-v="none">Yok</button><button data-v="image">Fotoğraf</button><button data-v="aurora">Aurora</button><button data-v="stars">Yıldızlar</button><button data-v="rain">Yağmur</button><button data-v="gradient">Canlı gradyan</button></div>
+<div id="bgImgRow" hidden>
+  <label>Arka plan fotoğrafı<input id="sBgImg" type="file" accept="image/*" hidden><div class="seg"><button id="bgImgPick">Resim seç</button><button id="bgImgClear">Kaldır</button></div></label>
+  <label>Bulanıklık:<input type="range" id="sBgBlur" min="0" max="20" step="1"><span id="sBgBlurVal">0</span>px</label>
+  <label>Karartma:<input type="range" id="sBgDark" min="0" max="70" step="5"><span id="sBgDarkVal">0</span>%</label>
+</div>
+
+<h3 class="sec">İsim stilleri</h3>
+<label>Stil<div class="seg" id="sNameStyle"><button data-v="none">Varsayılan</button><button data-v="gradient">Renk geçişli</button><button data-v="glow">Parlayan</button><button data-v="blink">Yanıp sönen</button></div></label>
+
+<h3 class="sec">Konuşma halkası</h3>
+<label>Stil<div class="seg" id="sTalkRing"><button data-v="neon">Neon</button><button data-v="wave">Dalga</button><button data-v="spark">Kıvılcım</button><button data-v="blur">Bulanıklık</button></div></label>
+
+
 
 <h3 class="sec">Tema ve görünüm</h3>
 <label>Tema<div class="seg" id="sTheme"><button data-v="dark">Koyu</button><button data-v="light">Açık</button><button data-v="auto">Sistem</button></div></label>
@@ -595,7 +666,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 <div style="margin:16px 0;padding:14px;background:var(--card);border-radius:12px;border:1px solid var(--line)">
   <p style="font-size:13px;font-weight:600;margin-bottom:10px">Şu an neler ekledik?</p>
   <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.5" id="upChangelog">
-    <span>✅ 6 sekmeli ayar paneli + Kaydet/Sıfırla</span>
+        <span>✅ 6 sekmeli ayar paneli + Kaydet/Sıfırla</span>
     <span>✅ AI gürültü temizleme (RNNoise / GTCRN)</span>
     <span>✅ Ekran paylaşım kalitesi (720p/1080p/1440p + FPS)</span>
     <span>✅ Windows'ta otomatik başlat (tepside sessiz)</span>
@@ -603,6 +674,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
     <span>✅ Discord tarzı arkadaş paneli</span>
     <span>✅ Bağlantı kalitesi göstergesi</span>
     <span>✅ Ekran görüntüsü al</span>
+    <span>✅ Arka plan: fotoğraf (bulanıklık/karartma) veya canlı (aurora, yıldızlar, yağmur, gradyan) + performans kilidi</span>
+    <span>✅ Profil kartı: banner, unvan, durum mesajı, profil rengi + kendi avatarına tıkla</span>
+    <span>✅ İsim stilleri: renk geçişli, parlayan, yanıp sönen</span>
+    <span>✅ Konuşma halkası stilleri: neon, dalga, kıvılcım, bulanıklık</span>
   </div>
 </div>
 <button id="upBtn" style="width:100%;padding:12px;border:none;border-radius:12px;background:var(--acc);color:#fff;font-size:14px;font-weight:700;cursor:pointer;position:relative;overflow:hidden">
@@ -636,14 +711,20 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
   </div>
 </div>
 <div class="pcard" id="pcard" hidden>
-  <div class="pca" id="pcA">?</div>
-  <h3 id="pcName">İsim</h3>
-  <div class="pcst" id="pcSt">Çevrimiçi</div>
-  <div class="pcroom" id="pcRoom">Oda</div>
-  <div class="pcbtns">
-    <button id="pcDm">💬 DM</button>
-    <button id="pcInvite">📣 Davet et</button>
-    <button id="pcClose">✕</button>
+  <div class="pcBanner" id="pcBanner"></div>
+  <div class="pcBody">
+    <div style="display:flex;justify-content:center"><div class="pca" id="pcA">?</div></div>
+    <h3 id="pcName">İsim</h3>
+    <div class="pcTitle" id="pcTitle"></div>
+    <div class="pcStatusMsg" id="pcStatusMsg"></div>
+    <div class="pcst" id="pcSt"><span style="color:var(--acc)">●</span> Çevrimiçi</div>
+    <div class="pcColorRow" id="pcColorRow" hidden><span>Profil rengi:</span><span class="pcColor" id="pcColorDot" style="background:var(--acc)"></span></div>
+    <div class="pcroom" id="pcRoom">Oda</div>
+    <div class="pcbtns">
+      <button id="pcDm">💬 DM</button>
+      <button id="pcInvite">📣 Davet et</button>
+      <button id="pcClose">✕</button>
+    </div>
   </div>
 </div>
 <div class="ctx" id="ctx" hidden>
@@ -735,7 +816,8 @@ function list() {
     `<button class="ch ${r === room ? "on" : ""}" data-i="${i}">🔊 ${esc(r)}</button>` + (RS[r] || []).map(u => mini(u)).join("")).join("")
     + nr
     + `<div class="grp">Çevrimiçi — ${ONL.length}</div>` + ONL.map(u => mini(u, true)).join("");
-  if (nrOpen) { const el = $("nrIn"); if (el) { el.value = nrVal; el.focus(); } }
+    if (nrOpen) { const el = $("nrIn"); if (el) { el.value = nrVal; el.focus(); } }
+  applyNameStyle();
 }
 function setTitle(t) {
   const h = $("title");
@@ -751,10 +833,14 @@ function stage() {
   }
   const m = RS[room] || [];
   setTitle(room); $("count").textContent = m.length + " kişi bağlı";
+  const ns = S.nameStyle || "none";
+  const nsCls = ns !== "none" ? " " + ns : "";
+  const trCls = S.talkRing || "neon";
   $("stage").innerHTML = m.map(u => {
     const you = u.id === me.id;
-    return `<div class="p ${you && muted ? "muted" : ""}" data-id="${u.id}" style="--c:${ucol(u)}"><span class="volbadge"></span>${you && muted ? '<span class="badge">Sessizde</span>' : ""}<div class="av"><i${uimg(u)}>${safeImg(u.avatar) ? "" : esc(u.name.slice(0, 2).toUpperCase())}</i>${ring}<b class="dot ${stc(u)}"></b></div><div class="nm">${esc(u.name)}${you ? " (sen)" : ""}</div><div class="wave"><s></s><s></s><s></s><s></s><s></s></div></div>`;
+    return `<div class="p ${you && muted ? "muted" : ""}" data-id="${u.id}" style="--c:${ucol(u)}" title="${u.title ? esc(u.title) : ""}${u.statusMsg ? (u.title ? " · " : "") + esc(u.statusMsg) : ""}">${you && muted ? '<span class="badge">Sessizde</span>' : ""}<div class="av"><i${uimg(u)} data-tr="${trCls}">${safeImg(u.avatar) ? "" : esc(u.name.slice(0, 2).toUpperCase())}</i>${ring}<b class="dot ${stc(u)}"></b></div><div class="nm">${esc(u.name)}${you ? " (sen)" : ""}</div><div class="wave"><s></s><s></s><s></s><s></s><s></s></div></div>`;
   }).join("");
+  applyNameStyle(); applyTalkRing();
 }
 function chat() {
   const own = m => m.sid === SID || m.uid === me.id;
@@ -764,9 +850,10 @@ function chat() {
   $("msgs").innerHTML = div + list.map(({ m, i }) =>
     `<div class="m ${own(m) ? "own" : ""}"><div class="ma" ${bg(cu(m))}>${safeImg(cu(m).avatar) ? "" : esc(m.name[0] || "?")}</div><div><b>${esc(m.name)}</b><span>${esc(m.time)}</span>${m.reply ? `<div class="rep"><b>${esc(m.reply.name)}</b><p>${esc(m.reply.text)}</p></div>` : ""}<p>${esc(m.text)}</p><div class="mact"><button data-rep="${i}" title="Yanıtla" aria-label="Yanıtla">↩</button>${m.mid && own(m) ? `<button data-del="${esc(m.mid)}" title="Mesajı sil" aria-label="Mesajı sil">✕</button>` : ""}</div></div></div>`
   ).join("");
-  $("msgs").scrollTop = 1e6;
+    $("msgs").scrollTop = 1e6;
+  applyNameStyle();
 }
-const setTalk = (id, on) => document.querySelectorAll(`[data-id="${id}"]`).forEach(e => e.classList.toggle("talk", on));
+const setTalk = (id, on) => { document.querySelectorAll(`[data-id="${id}"]`).forEach(e => { e.classList.toggle("talk", on); const i = e.querySelector(".av i"); if (i) { i.classList.remove("talk-ring-neon", "talk-ring-wave", "talk-ring-spark", "talk-ring-blur"); if (on) i.classList.add("talk-ring-" + (i.dataset.tr || "neon")); } }); };
 
 function watch(id, stream) {
   const an = ac.createAnalyser(); an.fftSize = 512;
@@ -1061,6 +1148,12 @@ icons(); list(); stage();
 
 // ===== Ayarlar, mikrofon hattı, sesler =====
 const DEF = { mic: "", spk: "", ns: true, echo: true, agc: false, gate: 0, gateMode: "auto", hp: "", remote: false, vol: 100, ptt: false, pttKey: "Space", afk: false, noti: true, deskNoti: false, view: "grid", preset: "", theme: "dark", accent: "#ff5c93",
+  // Arka plan
+  bgType: "none", bgImage: "", bgBlur: 0, bgDark: 0, bgPerf: false,
+  // İsim stilleri
+  nameStyle: "none",
+  // Konuşma halkası
+  talkRing: "neon",
   // Ekran paylaşım kalitesi + yapay zekâ gürültü temizleme
   shareRes: "1080", shareFps: 30, ai: "" };
 let S = { ...DEF };
@@ -1076,6 +1169,88 @@ function applyLook() {
   if (S.theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", S.theme);
   r.style.setProperty("--acc", S.accent);
   r.style.setProperty("--glow", "color-mix(in srgb," + S.accent + " 35%,transparent)");
+  applyBg();
+}
+// ===== Arka plan uygulama =====
+let bgImgLoaded = false;
+function applyBg() {
+  const bg = $("bg");
+  if (!bg) return;
+  const live = !S.bgPerf; // perfsizsek canlı animasyonları kapat
+  const t = S.bgType || "none";
+  // Temizle
+  bg.innerHTML = "";
+  bg.style.cssText = "";
+  bgImgLoaded = false;
+  if (t === "none" || !live && (t === "aurora" || t === "stars" || t === "gradient" || t === "rain")) {
+    // canlı ama perf kapalıysa ya da none ise arka planı kapat
+    if (t === "none") return;
+    // canlı ama perf off — yine de göster (blur/rain gibi hafif olanlar)
+  }
+  if (t === "image" && S.bgImage) {
+    const img = new Image();
+    img.onload = () => { bgImgLoaded = true; img.style.opacity = "1"; };
+    img.style.cssText = "opacity:0;transition:opacity .4s";
+    img.src = S.bgImage;
+    // Blur / karartma filtresi
+    const filt = [];
+    if (S.bgBlur && +S.bgBlur > 0) filt.push(`blur(${S.bgBlur}px)`);
+    if (S.bgDark && +S.bgDark > 0) filt.push(`brightness(${100 - S.bgDark}%)`);
+    if (filt.length) img.style.filter = filt.join(" ");
+    img.classList.add("bg-dim");
+    bg.append(img);
+  } else if (t === "aurora" && live) {
+    bg.innerHTML = '<div class="bg-aurora"></div>';
+  } else if (t === "stars" && live) {
+    const canvas = document.createElement("div");
+    canvas.className = "bg-stars";
+    const starCount = 120;
+    let html = "";
+    for (let i = 0; i < starCount; i++) {
+      const x = Math.random() * 100, y = Math.random() * 100;
+      const d = Math.random() * 2 + 1, o = Math.random() * 0.5 + 0.3;
+      const dly = Math.random() * 4;
+      html += `<i style="--x:${x}vw;--y:${y}vh;width:${d}px;height:${d}px;left:var(--x);top:var(--y);background:rgba(255,255,255,${o});animation:star-twinkle 3s ease-in-out ${dly}s infinite;position:absolute;border-radius:50%"></i>`;
+    }
+    canvas.innerHTML = html;
+    bg.append(canvas);
+  } else if (t === "rain" && live) {
+    const wrap = document.createElement("div");
+    wrap.className = "bg-rain";
+    const drops = 60;
+    let html = "";
+    for (let i = 0; i < drops; i++) {
+      const x = Math.random() * 100, d = Math.random() * 1.5 + 0.5, o = Math.random() * 0.4 + 0.3;
+      const dly = Math.random() * 2, dur = Math.random() * 1 + 0.8;
+      html += `<span style="left:${x}vw;opacity:${o};animation-duration:${dur}s;animation-delay:${dly}s;width:${d}px"></span>`;
+    }
+        wrap.innerHTML = html;
+    bg.append(wrap);
+  } else if (t === "gradient") {
+    bg.style.cssText = "background:linear-gradient(-45deg,var(--acc),var(--acc2),#8a5cf5,#ff5c93,#2f7fd1);background-size:400% 400%;" + (live ? "animation:bg-aurora 18s ease-in-out infinite;" : "");
+  }
+}
+// ===== İsim stili uygulama =====
+function applyNameStyle() {
+  const st = S.nameStyle || "none";
+  document.querySelectorAll(".nm, .nm b, .fi b, .sname, .m b, .me b, .hi b").forEach(el => {
+    el.classList.remove("name-gradient", "name-glow", "name-blink");
+    if (st === "gradient") el.classList.add("name-gradient");
+    else if (st === "glow") el.classList.add("name-glow");
+    else if (st === "blink") el.classList.add("name-blink");
+  });
+}
+// ===== Konuşma halkası stili uygulama =====
+function applyTalkRing() {
+  const st = S.talkRing || "neon";
+  document.querySelectorAll(".p .av i").forEach(i => {
+    i.classList.remove("talk-ring-neon", "talk-ring-wave", "talk-ring-spark", "talk-ring-blur");
+    if (!i.closest(".p").classList.contains("talk")) {
+      // sadece konuşanlar için sınıf ekle
+      return;
+    }
+    i.classList.add("talk-ring-" + st);
+  });
 }
 let raw = null, srcNode = null, gate = null, dest = null, an = null, buf = null, hold = 0, hp = null, nf = 1, gateOpen = true;
 // ===== Yapay zekâ gürültü temizleme (RNNoise / GTCRN) =====
@@ -1364,9 +1539,19 @@ function syncSet() {
   $("sShareRes").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === (S.shareRes ?? "1080")));
   $("sShareFps").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === String(S.shareFps ?? 30)));
   $("sAi").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === (S.ai || "")));
-  $("sPreset").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.preset));
+    $("sPreset").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.preset));
   $("sTheme").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.theme));
   $("sAcc").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.accent));
+  // Arka plan ayarları
+  $("sBgType").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === (S.bgType || "none")));
+  $("sBgPerf").checked = !!S.bgPerf;
+  $("bgImgRow").hidden = (S.bgType || "none") !== "image";
+  $("sBgBlur").value = S.bgBlur || 0; $("sBgBlurVal").textContent = S.bgBlur || 0;
+  $("sBgDark").value = S.bgDark || 0; $("sBgDarkVal").textContent = S.bgDark || 0;
+  // İsim stilleri
+  $("sNameStyle").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === (S.nameStyle || "none")));
+  // Konuşma halkası
+  $("sTalkRing").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === (S.talkRing || "neon")));
 }
 async function openSet() {
   if (!ac) return;
@@ -1429,8 +1614,20 @@ $("sPreset").onclick = e => {
 };
 $("sTheme").onclick = e => { const b = e.target.closest("button"); if (b) { S.theme = b.dataset.v; saveS(); applyLook(); syncSet(); } };
 $("sAcc").onclick = e => { const b = e.target.closest("button"); if (b) { S.accent = b.dataset.v; saveS(); applyLook(); syncSet(); } };
-if (navigator.mediaDevices) navigator.mediaDevices.ondevicechange = () => { if (!$("set").hidden) fillDevices(); };
+// Arka plan ayarları
+$("sBgType").onclick = e => { const b = e.target.closest("button"); if (b) { S.bgType = b.dataset.v; saveS(); syncSet(); applyBg(); } };
+$("sBgPerf").onchange = e => { S.bgPerf = e.target.checked; saveS(); syncSet(); applyBg(); };
+$("bgImgPick").onclick = () => $("sBgImg").click();
+$("bgImgClear").onclick = () => { S.bgImage = ""; saveS(); syncSet(); applyBg(); };
+$("sBgImg").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { S.bgImage = r.result; saveS(); syncSet(); applyBg(); }; r.readAsDataURL(f); e.target.value = ""; };
+$("sBgBlur").oninput = e => { S.bgBlur = +e.target.value; saveS(); $("sBgBlurVal").textContent = S.bgBlur; applyBg(); };
+$("sBgDark").oninput = e => { S.bgDark = +e.target.value; saveS(); $("sBgDarkVal").textContent = S.bgDark; applyBg(); };
+// İsim stilleri
+$("sNameStyle").onclick = e => { const b = e.target.closest("button"); if (b) { S.nameStyle = b.dataset.v; saveS(); syncSet(); applyNameStyle(); } };
+// Konuşma halkası
+$("sTalkRing").onclick = e => { const b = e.target.closest("button"); if (b) { S.talkRing = b.dataset.v; saveS(); syncSet(); applyTalkRing(); } };
 // ===== Ayar sekmeleri + Kaydet / Sıfırla =====
+if (navigator.mediaDevices) navigator.mediaDevices.ondevicechange = () => { if (!$("set").hidden) fillDevices(); };
 function setTab(name) {
   const nav = $("setNav"), panes = $("setPanes");
   if (!nav || !panes) return;
@@ -1454,7 +1651,7 @@ async function applyTab(tab) {
   if (tab === "mikrofon") await mic();
   else if (tab === "cikis") { applyVol(); Object.values(peers).forEach(ensureRemote); }
   else if (tab === "paylasim") applyShareQ();
-  else if (tab === "gorunum") { applyLook(); applyView(); }
+  else if (tab === "gorunum") { applyLook(); applyView(); applyBg(); applyNameStyle(); applyTalkRing(); }
   else if (tab === "profil") syncProfile();
   else if (tab === "bildirim" && S.deskNoti && "Notification" in window && Notification.permission === "default") {
     try { await Notification.requestPermission(); } catch {}
@@ -1470,7 +1667,7 @@ const TAB_KEYS = {
   mikrofon: ["mic", "ns", "echo", "agc", "gate", "gateMode", "hp", "ptt", "pttKey", "afk", "ai"],
   cikis: ["spk", "vol", "remote"],
   paylasim: ["cam", "shareRes", "shareFps"],
-  gorunum: ["view", "preset", "theme", "accent"],
+  gorunum: ["view", "preset", "theme", "accent", "bgType", "bgImage", "bgBlur", "bgDark", "bgPerf", "nameStyle", "talkRing"],
   bildirim: ["noti", "deskNoti"]
 };
 $("setReset").onclick = async () => {
@@ -1484,6 +1681,9 @@ $("setReset").onclick = async () => {
 };
 applyLook();
 applyView();
+applyBg();
+applyNameStyle();
+applyTalkRing();
 
 
 // ===== Arkadaşlar =====
@@ -1538,9 +1738,11 @@ function renderFr() {
   $("frlist").innerHTML = FR.list.length
     ? `<div class="flab">Arkadaşların — ${FR.list.filter(f => f.online).length} çevrimiçi</div>` + FR.list.map(f =>
         `<div class="frow ${f.online ? "on" : ""}"${f.online && f.room ? ` data-jump="${esc(f.room)}"` : ""}><div class="fa" style="background:${col(f.name)}">${esc(f.name[0] || "?")}<b class="sdot ${f.online?"on":""}"></b></div><div class="fi"><b>${esc(f.name)}</b><span>${f.online ? (f.room ? esc(f.room) + " odasında · tıkla ve katıl" : "Çevrimiçi") : "Çevrimdışı"}</span></div><button class="fok" data-dm="${esc(f.code)}" title="Mesaj gönder" aria-label="Mesaj gönder">💬</button><button class="fdel" data-rm="${esc(f.code)}" title="Arkadaşlıktan çıkar" aria-label="Arkadaşlıktan çıkar">✕</button></div>`).join("")
-    : '<p class="st">Henüz arkadaşın yok. Kodunu sağdaki alandan kopyalayıp ver ya da arkadaşının kodunu yazıp ekle.</p>';
+        : '<p class="st">Henüz arkadaşın yok. Kodunu sağdaki alandan kopyalayıp ver ya da arkadaşının kodunu yazıp ekle.</p>';
+  applyNameStyle();
 }
 renderFr();
+applyNameStyle();
 
 // ===== Emoji / GIF / Reaksiyon sabitleri =====
 const EMOJI = ["😀","😂","😍","🥰","😎","🙏","👍","👎","👏","🎉","🔥","🤔","😮","😢","🙃","💯","✅","❌","💬","❤️","🤗","👋","✨","⏰","🤷","🙄","😅","😇","🎯","🤝","👀","🙈","🙉"];
@@ -1759,28 +1961,63 @@ $("fr").addEventListener("click", e => {
 });
 // ===== Profil Kartı: sahnede birine SOL tık =====
 let pcId = null;
-$("stage").addEventListener("click", e => {
-  const card = e.target.closest(".p");
-  if (!card || e.target.closest(".volbadge")) return;
-  const id = card.dataset.id;
-  if (id === me.id) return;
-  const u = (RS[room] || []).find(x => x.id === id);
-  if (!u) return;
-  pcId = id;
+function renderPcard(u, e) {
+  pcId = u.id;
+  // Banner
+  const banner = $("pcBanner");
+  if (safeImg(u.banner)) {
+    banner.style.background = `url('${u.banner}') center/cover`;
+    banner.classList.add("live");
+  } else {
+    banner.style.background = "";
+    banner.classList.remove("live");
+    banner.innerHTML = "";
+  }
+  // Avatar
   $("pcA").textContent = u.name.slice(0, 2).toUpperCase();
   $("pcA").style.background = ucol(u);
   $("pcA").style.backgroundImage = safeImg(u.avatar) ? `url('${u.avatar}')` : "";
   $("pcA").style.backgroundSize = "cover";
+  // Name, title, status message
   $("pcName").textContent = u.name;
-  $("pcSt").textContent = STXT[stc(u)] || "Çevrimiçi";
-  $("pcRoom").textContent = room ? "Bu odada" : "";
-  $("pcInvite").disabled = !room;
+  $("pcTitle").textContent = u.title ? u.title : "";
+  // Status message with emoji
+  const smEl = $("pcStatusMsg");
+  if (u.statusMsg) { smEl.textContent = u.statusMsg; smEl.style.display = "block"; }
+  else { smEl.style.display = "none"; }
+  // Status
+  const st = stc(u);
+  $("pcSt").innerHTML = `<span style="color:${SCOL[st] || SCOL.online}">●</span> ${STXT[st] || "Çevrimiçi"}`;
+  // Profile color
+  const cr = $("pcColorRow"), cd = $("pcColorDot");
+  if (u.color && u.color !== "") { cd.style.background = u.color; cr.hidden = false; }
+  else { cr.hidden = true; }
+  // Room / DM / Invite buttons
+  $("pcRoom").textContent = u.id === me.id ? "Senin profilin" : (room ? "Bu odada" : "Çevrimiçi");
+  $("pcInvite").style.display = u.id === me.id ? "none" : "";
+  $("pcInvite").disabled = !room || u.id === me.id;
+  //$("pcDm").style.display = (u.id === me.id || !FR.list.some(f => f.online && f.name === u.name)) ? "none" : "";
   const pc = $("pcard");
   pc.hidden = false;
-  const x = Math.min(e.clientX, window.innerWidth - 280);
-  const y = Math.min(e.clientY, window.innerHeight - 220);
+  let x, y;
+  if (e) {
+    x = Math.min(e.clientX, window.innerWidth - 290);
+    y = Math.min(e.clientY, window.innerHeight - 320);
+  } else {
+    // ekran ortası
+    x = (window.innerWidth - 290) / 2;
+    y = (window.innerHeight - 320) / 2;
+  }
   pc.style.left = x + "px";
   pc.style.top = y + "px";
+}
+$("stage").addEventListener("click", e => {
+  const card = e.target.closest(".p");
+  if (!card || e.target.closest(".volbadge")) return;
+  const id = card.dataset.id;
+  const u = (RS[room] || []).find(x => x.id === id);
+  if (!u) return;
+  renderPcard(u, e);
 });
 $("pcClose").onclick = () => { $("pcard").hidden = true; pcId = null; };
 $("pcDm").onclick = () => {
@@ -1887,7 +2124,7 @@ $("cam").innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" heig
 
 
 // ===== Profil, durum, açılış =====
-let P = { status: "online", color: "", avatar: "" };
+let P = { status: "online", color: "", avatar: "", title: "", statusMsg: "", banner: "" };
 try { P = { ...P, ...JSON.parse(localStorage.getItem("chiz-profile") || "{}") }; } catch {}
 const STXT = { online: "Çevrimiçi", busy: "Meşgul", away: "Dışarıda" }, SCOL = { online: "#2fd08a", busy: "#e5484d", away: "#f5a623" };
 function safeImg(a) { return /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(a || "") ? a : ""; }
@@ -1902,10 +2139,14 @@ function renderMe() {
   a.style.background = i ? `url('${i}') center/cover` : (P.color || col(me.name));
   a.textContent = i ? "" : me.name.slice(0, 2).toUpperCase();
   document.querySelector(".me b").textContent = me.name;
-  document.querySelector(".me .st").innerHTML = `<span style="color:${SCOL[P.status]}">●</span> ${STXT[P.status]}`;
+    document.querySelector(".me .st").innerHTML = `<span style="color:${SCOL[P.status]}">●</span> ${STXT[P.status]}`;
 }
+// Kendi avatarına tıkla → profil kartı
+document.querySelector(".me .a").onclick = () => renderPcard({ ...me, ...P, id: me.id, name: me.name, status: P.status, color: P.color, avatar: P.avatar, title: P.title, statusMsg: P.statusMsg, banner: P.banner });
 function syncProfile() {
   $("pName").value = me.name;
+  $("pTitle").value = P.title || "";
+  $("pStatusMsg").value = P.statusMsg || "";
   $("pStatus").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === P.status));
   $("pCol").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === P.color));
 }
@@ -1921,6 +2162,16 @@ function pushProfile() {
 $("pStatus").onclick = e => { const b = e.target.closest("button"); if (b) { P.status = b.dataset.v; pushProfile(); } };
 $("pCol").onclick = e => { const b = e.target.closest("button"); if (b) { P.color = b.dataset.v; pushProfile(); } };
 $("pName").onchange = () => { const n = $("pName").value.trim().slice(0, 20); if (n) { me.name = n; try { localStorage.setItem("chiz-name", n); } catch {} pushProfile(); } };
+$("pTitle").onchange = () => { P.title = $("pTitle").value.trim().slice(0, 40); pushProfile(); };
+$("pStatusMsg").onchange = () => { P.statusMsg = $("pStatusMsg").value.trim().slice(0, 60); pushProfile(); };
+$("pBannerPick").onclick = () => $("pBanner").click();
+$("pBannerClear").onclick = () => { P.banner = ""; pushProfile(); };
+$("pBanner").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => { const c = document.createElement("canvas"); c.width = 280; c.height = 64; const s = Math.min(img.width/img.height, 280/64); const sw = 64*s, sh = 280/s; c.getContext("2d").drawImage(img, (img.width-sw)/2, (img.height-sh)/2, sw, sh, 0, 0, 280, 64); URL.revokeObjectURL(img.src); P.banner = c.toDataURL("image/jpeg", 0.85); pushProfile(); };
+  img.src = URL.createObjectURL(f); e.target.value = "";
+};
 $("pPick").onclick = () => $("pFile").click();
 $("pClear").onclick = () => { P.avatar = ""; pushProfile(); };
 $("pFile").onchange = e => {
@@ -1988,6 +2239,7 @@ function renderHome() {
     html = `<div class="hm-h">${tab === "online" ? "ÇEVRİMİÇİ" : "TÜM ARKADAŞLAR"} — ${arr.length}</div>` + (arr.length ? arr.map(f => hRow(f, true)).join("") : `<p class="hempty">${tab === "online" ? "Şu an çevrimiçi arkadaşın yok." : "Henüz arkadaşın yok. “Arkadaş ekle” sekmesinden kodla ekleyebilirsin."}</p>`);
   }
   $("hmList").innerHTML = html;
+  applyNameStyle();
 }
 function setView(v) {
   hView = v;
