@@ -2,6 +2,11 @@ const { app, BrowserWindow, session, shell, desktopCapturer, dialog, Tray, Menu,
 const path = require("path");
 const { autoUpdater } = require("electron-updater");
 
+// Pencere gizliyken/oyun önündeyken zamanlayıcılar ve ses işleme yavaşlatılmasın
+app.commandLine.appendSwitch("disable-renderer-backgrounding");
+app.commandLine.appendSwitch("disable-background-timer-throttling");
+app.commandLine.appendSwitch("disable-features", "CalculateNativeWinOcclusion");
+
 // Render adresi app-config.json dosyasından okunur (bir kez yazman yeterli)
 let cfg = {};
 try { cfg = require("./app-config.json"); } catch {}
@@ -155,7 +160,7 @@ app.whenReady().then(() => {
   const win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 900, minHeight: 600, show: false,
     backgroundColor: "#0f0c1a", title: "Chiz", frame: false, autoHideMenuBar: true,
-    webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true }
+    webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
   win.setMenuBarVisibility(false);
   let shown = false;
@@ -176,6 +181,53 @@ app.whenReady().then(() => {
   ipcMain.on("chiz-win-min", () => win.minimize());
   ipcMain.on("chiz-win-max", () => { win.isMaximized() ? win.unmaximize() : win.maximize(); });
   ipcMain.on("chiz-win-close", () => { if (!quitting && tray) win.hide(); else app.quit(); }); // tepsi yoksa gizlenip kaybolmasın
+
+  // ===== Genel (global) bas-konuş: oyun açıkken de çalışır =====
+  // uiohook-napi yüklü değilse özellik sessizce kapalı kalır (sadece pencere odaktayken tuş çalışır).
+  let uio = null, UK = null;
+  try { const m = require("uiohook-napi"); uio = m.uIOhook; UK = m.UiohookKey; }
+  catch (e) { console.log("[Chiz] uiohook-napi yok, genel bas-konuş kapalı:", e && e.message); }
+  let pttCode = null, pttDown = false, pttCapture = null;
+  const keyLabel = code => {
+    if (typeof code === "string" && code[0] === "m") return "Fare " + code.slice(1);
+    const n = UK && Object.keys(UK).find(k => UK[k] === code);
+    return n || "Tuş " + code;
+  };
+  const fromMain = e => !win.isDestroyed() && e.sender === win.webContents;
+  function pttEvent(code, down) {
+    if (pttCapture) { // tuş seçme kipi: basılan ilk tuşu yakala (Esc = iptal)
+      if (!down) return;
+      const done = pttCapture; pttCapture = null;
+      done(UK && code === UK.Escape ? null : { code, label: keyLabel(code) });
+      return;
+    }
+    if (code !== null && code === pttCode && down !== pttDown) {
+      pttDown = down;
+      if (!win.isDestroyed()) win.webContents.send("chiz-ptt", down);
+    }
+  }
+  if (uio) {
+    try {
+      uio.on("keydown", e => pttEvent(e.keycode, true));
+      uio.on("keyup", e => pttEvent(e.keycode, false));
+      uio.on("mousedown", e => { if (e.button >= 3) pttEvent("m" + e.button, true); }); // orta + yan tuşlar
+      uio.on("mouseup", e => { if (e.button >= 3) pttEvent("m" + e.button, false); });
+      uio.start();
+      app.on("before-quit", () => { try { uio.stop(); } catch {} });
+    } catch (e) { console.log("[Chiz] uiohook başlatılamadı:", e && e.message); uio = null; }
+  }
+  ipcMain.handle("chiz-ptt-available", e => fromMain(e) && !!uio);
+  ipcMain.handle("chiz-ptt-capture", e => new Promise(res => {
+    if (!fromMain(e) || !uio) return res(null);
+    if (pttCapture) pttCapture(null);
+    pttCapture = res;
+    setTimeout(() => { if (pttCapture === res) { pttCapture = null; res(null); } }, 10000);
+  }));
+  ipcMain.on("chiz-ptt-key", (e, code) => {
+    if (!fromMain(e)) return;
+    pttCode = (typeof code === "number" || (typeof code === "string" && /^m\d$/.test(code))) ? code : null;
+    pttDown = false;
+  });
 
   // ===== Windows açılışında başlat =====
   ipcMain.handle("chiz-get-autostart", () => {
