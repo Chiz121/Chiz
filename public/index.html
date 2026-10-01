@@ -1143,7 +1143,7 @@ function start() {
 $("go").onclick = start;
 $("nm").onkeydown = e => { if (e.key === "Enter") start(); };
 try { $("nm").value = localStorage.getItem("chiz-name") || ""; } catch {}
-icons(); list(); stage();
+icons();
 
 
 // ===== Ayarlar, mikrofon hattı, sesler =====
@@ -1684,6 +1684,8 @@ applyView();
 applyBg();
 applyNameStyle();
 applyTalkRing();
+list(); stage();
+
 
 
 // ===== Arkadaşlar =====
