@@ -2145,6 +2145,13 @@ function renderMe() {
 }
 // Kendi avatarına tıkla → profil kartı
 document.querySelector(".me .a").onclick = () => renderPcard({ ...me, ...P, id: me.id, name: me.name, status: P.status, color: P.color, avatar: P.avatar, title: P.title, statusMsg: P.statusMsg, banner: P.banner });
+// Sağ tık → doğrudan profil düzenle sekmesi
+document.querySelector(".me .a").oncontextmenu = e => {
+  e.preventDefault();
+  $("set").hidden = false;
+  syncSet(); syncProfile();
+  setTab("profil");
+};
 function syncProfile() {
   $("pName").value = me.name;
   $("pTitle").value = P.title || "";
