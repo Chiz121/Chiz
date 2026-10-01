@@ -7,5 +7,9 @@ contextBridge.exposeInMainWorld("chizDesktop", {
   fixMic: () => ipcRenderer.invoke("fix-mic"),
   openScripts: () => ipcRenderer.send("open-script"),
   getAutostart: () => ipcRenderer.invoke("chiz-get-autostart"),
-  setAutostart: v => ipcRenderer.invoke("chiz-set-autostart", v)
+  setAutostart: v => ipcRenderer.invoke("chiz-set-autostart", v),
+  pttAvailable: () => ipcRenderer.invoke("chiz-ptt-available"),
+  pttCapture: () => ipcRenderer.invoke("chiz-ptt-capture"),
+  pttSetKey: code => ipcRenderer.send("chiz-ptt-key", code),
+  onPtt: cb => { ipcRenderer.removeAllListeners("chiz-ptt"); ipcRenderer.on("chiz-ptt", (_e, down) => cb(!!down)); }
 });
