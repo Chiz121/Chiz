@@ -1188,8 +1188,8 @@ function applyBg() {
     // canlı ama perf off — yine de göster (blur/rain gibi hafif olanlar)
   }
   if (t === "image" && S.bgImage) {
-    const img = new Image();
-    img.onload = () => { bgImgLoaded = true; img.style.opacity = "1"; };
+              const img = new Image();
+    img.onload = () => { bgImgLoaded = true; img.classList.add("on"); };
     img.style.cssText = "opacity:0;transition:opacity .4s";
     img.src = S.bgImage;
     // Blur / karartma filtresi
@@ -1197,7 +1197,6 @@ function applyBg() {
     if (S.bgBlur && +S.bgBlur > 0) filt.push(`blur(${S.bgBlur}px)`);
     if (S.bgDark && +S.bgDark > 0) filt.push(`brightness(${100 - S.bgDark}%)`);
     if (filt.length) img.style.filter = filt.join(" ");
-    img.classList.add("bg-dim");
     bg.append(img);
   } else if (t === "aurora" && live) {
     bg.innerHTML = '<div class="bg-aurora"></div>';
