@@ -540,8 +540,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 <label class="row"><input type="checkbox" id="sNs">Gürültü engelleme (tarayıcı)</label>
 <label class="row"><input type="checkbox" id="sEcho">Yankı engelleme</label>
 <label class="row"><input type="checkbox" id="sAgc">Otomatik ses seviyesi <span style="color:#f59e0b;font-size:10px">(Windows'ta kısılıyor → kapatın)</span></label>
+<label class="row"><input type="checkbox" id="sMusic">Müzik modu (stereo, yüksek kalite; tüm filtreleri kapatır)</label>
 <label class="row"><input type="checkbox" id="sPtt">Bas-konuş (tuş basılıyken ses gider)</label>
 <div class="codeRow"><button class="pttkey" id="pttKey" title="Bas-konuş tuşunu değiştir">Tuş: —</button><button id="selfTest">Kendini duy (3 sn)</button></div>
+<p class="st" id="pttNote"></p>
 <p class="st" id="selfInfo">Test, filtre + gürültü kapısından çıkmış sesi kaydeder ve geri çalar.</p>
 <label class="row"><input type="checkbox" id="sAfk">AFK: 5 dk hiç dokunmazsam mikrofonu kapat</label>
 <label class="row"><button id="fixMic" style="background:var(--acc);color:#fff;padding:6px 14px;border-radius:8px;border:none;font-size:12px;cursor:pointer">🔊 Windows mikrofonunu düzelt</button></label>
@@ -790,13 +792,13 @@ function pc(id) {
   const p = new RTCPeerConnection(ICE), a = new Audio(); a.autoplay = true; a.muted = deaf; a.volume = (S.vol ?? 100) / 100;
   if (S.spk && a.setSinkId) a.setSinkId(S.spk).catch(() => {});
   const st = peers[id] = { pc: p, a, polite: Number(me.id) > Number(id), making: false, ignore: false, vs: null, vstream: null };
-  local.getTracks().forEach(t => p.addTrack(t, local));
+  local.getTracks().forEach(t => { st.as = p.addTrack(t, local); }); setTimeout(tuneAudio, 0);
   if (screen) {
-    screen.getVideoTracks().forEach(t => { st.vs = p.addTrack(t, screen); });
+    screen.getVideoTracks().forEach(t => { st.vs = p.addTrack(t, screen); tuneSender(st.vs, q => { q.encodings[0].maxBitrate = vkind === "cam" ? 2500000 : shareBitrate(); }); });
     screen.getAudioTracks().forEach(t => { st.sat = p.addTrack(t, screen); });
   }
   p.onnegotiationneeded = async () => {
-    try { st.making = true; await p.setLocalDescription(); send({ t: "signal", to: id, data: { sdp: p.localDescription } }); }
+    try { st.making = true; await setLocal(p); send({ t: "signal", to: id, data: { sdp: p.localDescription } }); }
     catch (e) { console.warn(e); } finally { st.making = false; }
   };
   p.onicecandidate = e => e.candidate && send({ t: "signal", to: id, data: { ice: e.candidate } });
@@ -838,7 +840,7 @@ async function onSignal(from, d) {
       st.ignore = !st.polite && collision;
       if (st.ignore) return;
       await p.setRemoteDescription(d.sdp);
-      if (d.sdp.type === "offer") { await p.setLocalDescription(); send({ t: "signal", to: from, data: { sdp: p.localDescription } }); }
+      if (d.sdp.type === "offer") { await setLocal(p); send({ t: "signal", to: from, data: { sdp: p.localDescription } }); }
     } else if (d.ice) {
       try { await p.addIceCandidate(d.ice); } catch (e) { if (!st.ignore) console.warn(e); }
     }
@@ -1095,7 +1097,7 @@ async function initAi(eng) {
   return new (e.Node(window.__wns))(ac, { wasmBinary: wasm, maxChannels: 1 });
 }
 async function mic() {
-  const c = { echoCancellation: S.echo, noiseSuppression: S.ns, autoGainControl: S.agc };
+  const c = S.music ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2 } : { echoCancellation: S.echo, noiseSuppression: S.ns, autoGainControl: S.agc };
   if (raw) raw.getTracks().forEach(t => t.stop());
   try { raw = await navigator.mediaDevices.getUserMedia({ audio: S.mic ? { ...c, deviceId: { exact: S.mic } } : c }); }
   catch (e) { if (!S.mic) throw e; S.mic = ""; saveS(); raw = await navigator.mediaDevices.getUserMedia({ audio: c }); }
@@ -1108,10 +1110,11 @@ async function mic() {
     hp.connect(gate); hp.connect(an); gate.connect(dest);
     local = dest.stream; setInterval(tickGate, 30);
   }
-  hp.frequency.value = S.hp ? +S.hp : 10; // 10 Hz ≈ kapalı
+  hp.frequency.value = S.music ? 10 : (S.hp ? +S.hp : 10); // 10 Hz ≈ kapalı
+  try { dest.channelCount = S.music ? 2 : 1; } catch {} // müzik modunda stereo
   // Yapay zekâ katmanı: srcNode -> [RNNoise/GTCRN] -> hp -> gate -> dest
   if (aiNode) { try { aiNode.disconnect(); } catch {} aiNode = null; }
-  const eng = S.ai && AI_ENGINES[S.ai] ? S.ai : "";
+  const eng = !S.music && S.ai && AI_ENGINES[S.ai] ? S.ai : "";
   if (eng) {
     try {
       if (!aiCache[eng]) aiCache[eng] = await initAi(eng);
@@ -1140,7 +1143,7 @@ function tickGate() {
   // Arka plan gürültüsünün zemin seviyesini sürekli öğren (hızlı düş, yavaş yüksel)
   nf = lvl < nf ? nf + (lvl - nf) * .06 : nf + (lvl - nf) * .0015;
   nf = Math.min(20, Math.max(.3, nf));
-  const mode = S.gateMode || "off";
+  const mode = S.music ? "off" : (S.gateMode || "off");
   const thr = mode === "manual" ? (+S.gate || 0) : mode === "auto" ? Math.max(nf * 3, nf + 2) : 0;
   if (!thr) { hold = now + 300; gateOpen = true; }
   else if (lvl >= (gateOpen ? thr * .6 : thr)) { hold = now + 300; gateOpen = true; } // histerezis
@@ -1181,15 +1184,15 @@ function deskNoti(title, body) {
 }
 // Bas-konuş tuşu
 document.addEventListener("keydown", e => {
-  if (!S.ptt || !S.pttKey || e.repeat) return;
+  if (!S.ptt || !S.pttKey || e.repeat || nativePtt()) return;
   const t = e.target;
   if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
   if (e.code === S.pttKey) { e.preventDefault(); if (!pttHeld) { pttHeld = true; applyTx(); } }
 });
 document.addEventListener("keyup", e => {
-  if (S.ptt && e.code === S.pttKey && pttHeld) { pttHeld = false; applyTx(); }
+  if (S.ptt && !nativePtt() && e.code === S.pttKey && pttHeld) { pttHeld = false; applyTx(); }
 });
-window.addEventListener("blur", () => { if (pttHeld) { pttHeld = false; applyTx(); } });
+window.addEventListener("blur", () => { if (pttHeld && !nativePtt()) { pttHeld = false; applyTx(); } });
 $("pttKey").onclick = () => {
   const b = $("pttKey");
   b.classList.add("listen"); b.textContent = "Tuş bas…";
@@ -1351,7 +1354,9 @@ function syncSet() {
   $("sHp").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.hp));
   $("sVol").value = S.vol; $("gvVol").textContent = S.vol + "%";
   $("sPtt").checked = !!S.ptt;
-  $("pttKey").textContent = "Tuş: " + KEYNAME(S.pttKey || "Space");
+  $("pttKey").textContent = "Tuş: " + (nativePtt() ? (S.pttLabel || "—") : KEYNAME(S.pttKey || "Space"));
+  $("pttNote").textContent = NAT ? (S.pttCode != null ? "Genel tuş: oyun açıkken de çalışır. Oyunda işe yarayan bir tuşu seçme; fare yan tuşu ya da CapsLock iyi seçenek." : "Oyun açıkken de çalışsın istiyorsan tuşa tıklayıp bir tuş (ya da fare yan tuşu) seç.") : "Sadece Chiz penceresi açıkken çalışır (oyun içinde çalışması için masaüstü uygulamasının güncel sürümü gerekir).";
+  $("sMusic").checked = !!S.music;
   const pl = $("sPttLock"); if (pl) pl.checked = !!S.pttLock;
   $("sAfk").checked = !!S.afk;
   $("sDesk").checked = !!S.deskNoti;
@@ -1384,7 +1389,7 @@ $("sSpk").onchange = e => { S.spk = e.target.value; saveS(); Object.values(peers
 $("sGate").oninput = e => { S.gate = +e.target.value; saveS(); syncSet(); };
 $("sNoti").onchange = e => { S.noti = e.target.checked; saveS(); };
 $("sGateMode").onclick = e => { const b = e.target.closest("button"); if (b) { S.gateMode = b.dataset.v; saveS(); syncSet(); } };
-$("sHp").onclick = e => { const b = e.target.closest("button"); if (b) { S.hp = b.dataset.v; saveS(); syncSet(); if (hp) hp.frequency.value = S.hp ? +S.hp : 10; } };
+$("sHp").onclick = e => { const b = e.target.closest("button"); if (b) { S.hp = b.dataset.v; saveS(); syncSet(); if (hp) hp.frequency.value = S.music ? 10 : (S.hp ? +S.hp : 10); } };
 $("sRemote").onchange = e => { S.remote = e.target.checked; saveS(); Object.values(peers).forEach(ensureRemote); };
 $("sVol").oninput = e => { S.vol = +e.target.value; saveS(); syncSet(); applyVol(); };
 $("sPtt").onchange = e => { S.ptt = e.target.checked; saveS(); syncSet(); applyTx(); };
@@ -1837,7 +1842,7 @@ function applyShareQ() {
   const vt = screen.getVideoTracks()[0]; if (!vt) return;
   vt.applyConstraints(videoQ()).catch(() => {});
   const bps = shareBitrate();
-  Object.values(peers).forEach(st => { if (st.vs) { try { st.vs.setParameters({ encodings: [{ maxBitrate: bps }] }); } catch {} } });
+  tuneVideo(bps);
   toast("Paylaşım kalitesi: " + (S.shareRes ? S.shareRes + "p" : "kaynak") + " · " + (S.shareFps || 30) + " FPS");
 }
 async function startVideo(kind) {
@@ -1859,7 +1864,7 @@ async function startVideo(kind) {
   const bps = kind === "cam" ? 2500000 : shareBitrate();
   Object.values(peers).forEach(st => {
     st.vs = st.pc.addTrack(vt, screen);
-    try { st.vs.setParameters({ encodings: [{ maxBitrate: bps }] }); } catch {}
+    tuneSender(st.vs, p => { p.encodings[0].maxBitrate = bps; });
     const at2 = kind === "screen" ? screen.getAudioTracks()[0] : null;
     if (at2) st.sat = st.pc.addTrack(at2, screen); // ekranın/kliplin sesi
   });
@@ -2136,6 +2141,67 @@ $("snap").onclick = () => {
   }, true);
 })();
 syncMe(); renderHome();
+
+
+// ===== Ses kalitesi: müzik modu, bitrate ayarı, genel (global) bas-konuş =====
+// setParameters için önce getParameters gerekir; yeni eklenen kanal henüz müzakere edilmediyse birkaç kez yeniden dener
+async function tuneSender(s, fn, tries) {
+  for (let i = 0; i < (tries || 8); i++) {
+    try {
+      const p = s.getParameters();
+      if (p.encodings && p.encodings.length) { fn(p); await s.setParameters(p); return true; }
+    } catch {}
+    await new Promise(r => setTimeout(r, 600));
+  }
+  return false;
+}
+function tuneAudio() {
+  const bps = S.music ? 192000 : 64000;
+  Object.values(peers).forEach(st => { if (st.as) tuneSender(st.as, p => { p.encodings[0].maxBitrate = bps; }); });
+}
+function tuneVideo(bps) {
+  Object.values(peers).forEach(st => { if (st.vs) tuneSender(st.vs, p => { p.encodings[0].maxBitrate = bps; }); });
+}
+// Opus'u stereo + yüksek bitrate alabilecek şekilde ilan et (gönderen müzik modundaysa stereo gelir)
+function opusTune(sdp) {
+  const m = sdp.match(/a=rtpmap:(\d+) opus\/48000\/2/);
+  if (!m) return sdp;
+  return sdp.replace(new RegExp("(a=fmtp:" + m[1] + " )([^\\r\\n]*)"), (_, a, f) => {
+    const rest = f.replace(/(^|;)\s*(stereo|sprop-stereo|maxaveragebitrate|useinbandfec)=\d+/g, "").replace(/^;+/, "");
+    return a + "stereo=1;sprop-stereo=1;maxaveragebitrate=192000;useinbandfec=1" + (rest ? ";" + rest : "");
+  });
+}
+async function setLocal(p) {
+  const d = (p.signalingState === "have-remote-offer" || p.signalingState === "have-local-pranswer") ? await p.createAnswer() : await p.createOffer();
+  await p.setLocalDescription({ type: d.type, sdp: opusTune(d.sdp) });
+}
+$("sMusic").onchange = async e => {
+  S.music = e.target.checked; saveS();
+  try { await mic(); } catch {}
+  tuneAudio(); syncSet();
+  toast(S.music ? "Müzik modu açık: stereo, filtreler kapalı" : "Müzik modu kapalı");
+};
+// Genel bas-konuş (masaüstü uygulaması): oyun açıkken de çalışır
+var NAT = false;
+function nativePtt() { return NAT && S.pttCode != null; }
+if (window.chizDesktop && window.chizDesktop.pttAvailable) {
+  window.chizDesktop.pttAvailable().then(ok => {
+    NAT = !!ok; if (!NAT) return;
+    window.chizDesktop.onPtt(down => { if (!S.ptt || S.pttCode == null) return; pttHeld = down; applyTx(); });
+    window.chizDesktop.pttSetKey(S.pttCode == null ? null : S.pttCode);
+    syncSet();
+  }).catch(() => {});
+}
+const pttWeb = $("pttKey").onclick;
+$("pttKey").onclick = function (e) {
+  if (!NAT) return pttWeb && pttWeb.call(this, e);
+  const b = $("pttKey"); b.classList.add("listen"); b.textContent = "Tuşa bas… (Esc: iptal)";
+  window.chizDesktop.pttCapture().then(r => {
+    b.classList.remove("listen");
+    if (r) { S.pttCode = r.code; S.pttLabel = r.label; saveS(); window.chizDesktop.pttSetKey(r.code); }
+    syncSet();
+  }).catch(() => { b.classList.remove("listen"); syncSet(); });
+};
 
 </script>
 </body>
