@@ -25,18 +25,18 @@ if (!gotLock) app.quit();
 // Açılış ekranı: sunucu uyanana kadar görünür
 function makeSplash() {
   const html = `<!doctype html><meta charset="utf-8"><style>
-html,body{margin:0;height:100%;background:#0f0c1a;color:#f3efff;font:600 15px system-ui,sans-serif;display:grid;place-items:center;overflow:hidden;-webkit-app-region:drag}
+html,body{margin:0;height:100%;background:#0b0b0b;color:#fff;font:600 15px system-ui,sans-serif;display:grid;place-items:center;overflow:hidden;-webkit-app-region:drag}
 .w{text-align:center}
-.l{width:84px;height:84px;margin:0 auto 14px;border-radius:26px;background:#000;display:grid;place-items:center;box-shadow:0 10px 40px rgba(0,0,0,.4);animation:pop .7s cubic-bezier(.2,.9,.3,1.3)}
-path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:d 1.1s .3s ease-out forwards}
+.l{width:84px;height:84px;margin:0 auto 14px;border-radius:18px;background:#000;display:grid;place-items:center;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+path{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round}
 h1{margin:0;font-size:34px;letter-spacing:2px}
-p{margin:6px 0 0;color:#9a90bd;font-weight:400;font-size:13px}
-.b{width:160px;height:4px;border-radius:4px;background:#2b2250;margin:18px auto 0;overflow:hidden}
+p{margin:6px 0 0;color:#aaa;font-weight:400;font-size:13px}
+.b{width:160px;height:4px;border-radius:4px;background:#292929;margin:18px auto 0;overflow:hidden}
 .b i{display:block;height:100%;width:40%;border-radius:4px;background:#fff;animation:m 1.2s ease-in-out infinite alternate}
-@keyframes pop{from{transform:scale(.4);opacity:0}}@keyframes d{to{stroke-dashoffset:0}}@keyframes m{to{margin-left:60%}}
-</style><div class=w><div class=l><svg width=52 height=52 viewBox="0 0 52 52"><path d="M36 10a16 16 0 1 0 0 32" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div><h1>Chiz</h1><p id=t>Bağlanıyor…</p><div class=b><i></i></div></div>
+@keyframes m{to{margin-left:60%}}
+</style><div class=w><div class=l><svg width=52 height=52 viewBox="0 0 52 52" aria-hidden="true"><path d="M38 13a17 17 0 1 0 0 26"/></svg></div><h1>Chiz</h1><p id=t>Bağlanıyor…</p><div class=b><i></i></div></div>
 <script>setTimeout(()=>{document.getElementById("t").textContent="Sunucu uyanıyor, biraz sürebilir…"},8000);setTimeout(()=>{document.getElementById("t").textContent="Bağlantı sorunlu olabilir, denemeye devam ediyoruz…"},25000);setTimeout(()=>{document.getElementById("t").textContent="Pencere birazdan açılacak…"},50000)</script>`;
-  const w = new BrowserWindow({ width: 420, height: 300, frame: false, resizable: false, alwaysOnTop: true, skipTaskbar: true, backgroundColor: "#0f0c1a" });
+  const w = new BrowserWindow({ width: 420, height: 300, frame: false, resizable: false, alwaysOnTop: true, skipTaskbar: true, backgroundColor: "#0b0b0b" });
   w.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(html));
   return w;
 }

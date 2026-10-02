@@ -1,5 +1,5 @@
 /* Chiz Service Worker — basit cache stratejisi */
-const CACHE = "chiz-v2";
+const CACHE = "chiz-v3";
 const ASSETS = ["/", "/manifest.json", "/icon.png", "/icon-192.png", "/picker.html", "/rnnoise/index.js", "/rnnoise/workletProcessor.js", "/rnnoise/rnnoise.wasm", "/rnnoise/rnnoise_simd.wasm", "/rnnoise/gtcrn.wasm", "/rnnoise/gtcrn/workletProcessor.js"];
 
 self.addEventListener("install", e => {
