@@ -35,7 +35,7 @@ p{margin:6px 0 0;color:#9a90bd;font-weight:400;font-size:13px}
 .b i{display:block;height:100%;width:40%;border-radius:4px;background:#ff5c93;animation:m 1.2s ease-in-out infinite alternate}
 @keyframes pop{from{transform:scale(.4);opacity:0}}@keyframes d{to{stroke-dashoffset:0}}@keyframes m{to{margin-left:60%}}
 </style><div class=w><div class=l><svg width=52 height=52 viewBox="0 0 52 52"><path pathLength=100 d="M8 36c8-20 12 8 18-12s10 6 18-12"/></svg></div><h1>Chiz</h1><p id=t>Bağlanıyor…</p><div class=b><i></i></div></div>
-<script>setTimeout(()=>{document.getElementById("t").textContent="Sunucu uyanıyor, biraz sürebilir…"},8000)</script>`;
+<script>setTimeout(()=>{document.getElementById("t").textContent="Sunucu uyanıyor, biraz sürebilir…"},8000);setTimeout(()=>{document.getElementById("t").textContent="Bağlantı sorunlu olabilir, denemeye devam ediyoruz…"},25000);setTimeout(()=>{document.getElementById("t").textContent="Pencere birazdan açılacak…"},50000)</script>`;
   const w = new BrowserWindow({ width: 420, height: 300, frame: false, resizable: false, alwaysOnTop: true, skipTaskbar: true, backgroundColor: "#0f0c1a" });
   w.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(html));
   return w;
@@ -169,7 +169,7 @@ app.whenReady().then(() => {
   app.on("second-instance", () => { if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
   const showMain = force => { if (shown) return; if (START_HIDDEN && !force) return; shown = true; win.show(); if (splash && !splash.isDestroyed()) splash.close(); };
   win.webContents.on("did-finish-load", () => setTimeout(showMain, Math.max(300, 1800 - (Date.now() - t0))));
-  setTimeout(showMain, 90000); // 90 sn içinde açılmazsa yine de pencereyi göster
+  setTimeout(showMain, 60000); // 60 sn içinde açılmazsa yine de pencereyi göster (splash'te takılmasın)
   const load = () => win.loadURL(target);
   // Sunucu uyuyorsa ya da internet yoksa 3 sn sonra tekrar dene
   win.webContents.on("did-fail-load", (_e, code) => { if (code !== -3) setTimeout(load, 3000); });
