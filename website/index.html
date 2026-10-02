@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a0d">
+  <meta name="description" content="Chiz; arkadaşlarınla sesli sohbet, mesajlaşma ve ekran paylaşımı için bağımsız olarak geliştirilen bir buluşma alanı.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Chiz — arkadaşlarınla aynı frekansta">
+  <meta property="og:description" content="Sesli odalar, sohbet ve ekran paylaşımı. Chiz'i keşfet.">
+  <title>Chiz — Arkadaşlarınla aynı frekansta</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080a0d;
+      --surface: #0d1116;
+      --surface-2: #121820;
+      --line: rgba(193, 212, 232, .12);
+      --text: #f4f7fb;
+      --muted: #a1acb9;
+      --dim: #687480;
+      --blue: #66c9f4;
+      --blue-2: #318ccc;
+      --green: #8ae2c0;
+      --display: "Arial Narrow", "Segoe UI", sans-serif;
+      --body: "Segoe UI", Arial, sans-serif;
+      --content: 1160px;
+      --ease: cubic-bezier(.2, .7, .2, 1);
+      font-family: var(--body);
+      background: var(--bg);
+      color: var(--text);
+      scroll-behavior: smooth;
+      scroll-padding-top: 92px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 75% 10%, rgba(24, 92, 131, .13), transparent 35rem),
+        var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    a { color: inherit; }
+    a:focus-visible { outline: 2px solid var(--blue); outline-offset: 5px; border-radius: 4px; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    ::selection { color: #061018; background: var(--blue); }
+    .skip-link {
+      position: fixed;
+      z-index: 100;
+      top: 10px;
+      left: 10px;
+      padding: 10px 14px;
+      color: #071018;
+      background: var(--blue);
+      border-radius: 8px;
+      transform: translateY(-160%);
+    }
+    .skip-link:focus { transform: none; }
+    .wrap { width: min(var(--content), calc(100% - 48px)); margin-inline: auto; }
+
+    .site-header {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      border-bottom: 1px solid rgba(193, 212, 232, .08);
+      background: rgba(8, 10, 13, .82);
+      backdrop-filter: blur(18px);
+    }
+    .nav {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+    .brand {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 11px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 19px;
+      font-weight: 750;
+      letter-spacing: .04em;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 11px;
+      background: #050607;
+      box-shadow: 0 0 24px rgba(87, 186, 232, .12);
+    }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(18px, 3vw, 36px);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      transition: color .2s ease;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 19px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: var(--blue);
+      color: #071018;
+      font-size: 14px;
+      font-weight: 750;
+      text-decoration: none;
+      transition: transform .2s var(--ease), background .2s ease, border-color .2s ease;
+    }
+    .button:hover { transform: translateY(-2px); background: #8bdcff; }
+    .button svg { width: 17px; height: 17px; }
+    .button-quiet {
+      border-color: rgba(193, 212, 232, .2);
+      background: rgba(255, 255, 255, .025);
+      color: var(--text);
+    }
+    .button-quiet:hover { border-color: rgba(102, 201, 244, .55); background: rgba(102, 201, 244, .08); }
+    .nav-cta { min-height: 40px; padding-inline: 15px; font-size: 12px; }
+
+    .hero {
+      position: relative;
+      min-height: 680px;
+      display: grid;
+      align-items: center;
+      padding: 78px 0 100px;
+      isolation: isolate;
+    }
+    .hero::before {
+      position: absolute;
+      z-index: -1;
+      top: -160px;
+      right: -15vw;
+      width: min(800px, 72vw);
+      aspect-ratio: 1;
+      border: 1px solid rgba(102, 201, 244, .08);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(33, 109, 153, .15), rgba(8, 10, 13, 0) 68%);
+      content: "";
+      pointer-events: none;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: .94fr 1.06fr;
+      align-items: center;
+      gap: 36px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { width: 22px; height: 1px; background: currentColor; content: ""; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { font-family: var(--display); font-weight: 650; letter-spacing: -.045em; }
+    h1 {
+      max-width: 610px;
+      margin: 21px 0 21px;
+      font-size: clamp(54px, 7.2vw, 92px);
+      line-height: .99;
+    }
+    .gradient-word {
+      color: var(--blue);
+      background: linear-gradient(100deg, #d6f5ff 0%, #66c9f4 43%, #58a3e4 100%);
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-copy {
+      max-width: 490px;
+      margin-bottom: 29px;
+      color: #b2bdc8;
+      font-size: clamp(16px, 1.5vw, 18px);
+      line-height: 1.75;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero-note {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 22px;
+      color: var(--dim);
+      font-size: 12px;
+    }
+    .hero-note svg { width: 15px; height: 15px; color: var(--green); }
+
+    .scene {
+      position: relative;
+      min-height: 470px;
+      display: grid;
+      align-items: center;
+      isolation: isolate;
+    }
+    .scene-glow {
+      position: absolute;
+      z-index: -1;
+      inset: 10% 0;
+      border-radius: 50%;
+      background: rgba(22, 95, 133, .22);
+      filter: blur(70px);
+    }
+    .app-window {
+      position: relative;
+      width: min(100%, 560px);
+      margin: 12px 0 0 auto;
+      border: 1px solid rgba(197, 217, 235, .18);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(21, 28, 36, .98), rgba(11, 15, 20, .98));
+      box-shadow: 0 34px 100px rgba(0, 0, 0, .55), 0 0 0 8px rgba(255, 255, 255, .018);
+      transform: perspective(1400px) rotateY(-5deg) rotateX(2deg);
+    }
+    .window-top {
+      height: 43px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 15px;
+      border-bottom: 1px solid var(--line);
+    }
+    .window-dot { width: 7px; height: 7px; border-radius: 50%; background: #43515e; }
+    .window-label { margin-left: auto; color: #75818d; font-size: 10px; letter-spacing: .12em; }
+    .window-body { display: grid; grid-template-columns: 142px 1fr; min-height: 320px; }
+    .room-list { padding: 16px 10px; border-right: 1px solid var(--line); }
+    .room-caption { padding: 0 8px 10px; color: #708090; font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+    .room-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      padding: 8px;
+      border-radius: 7px;
+      color: #8996a3;
+      font-size: 10px;
+    }
+    .room-item.active { background: rgba(102, 201, 244, .1); color: #d9f4ff; }
+    .room-item svg { width: 13px; height: 13px; flex: none; color: var(--blue); }
+    .room-user { display: flex; align-items: center; gap: 7px; padding: 7px 8px 4px 26px; color: #7e8b98; font-size: 9px; }
+    .avatar {
+      width: 18px;
+      height: 18px;
+      display: grid;
+      flex: none;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #58bde7, #3463a4);
+      color: white;
+      font-size: 8px;
+      font-weight: 800;
+    }
+    .avatar.violet { background: linear-gradient(145deg, #aa91f1, #55489d); }
+    .avatar.green { background: linear-gradient(145deg, #78d8b7, #286c67); }
+    .room-online { width: 5px; height: 5px; margin-left: auto; border-radius: 50%; background: #7cdbb7; }
+    .chat-preview { min-width: 0; display: flex; flex-direction: column; }
+    .chat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--line);
+      color: #dce6ee;
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .live-tag { display: inline-flex; align-items: center; gap: 5px; color: #8bd9bb; font-size: 8px; font-weight: 700; letter-spacing: .08em; }
+    .live-tag::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; content: ""; }
+    .message-list { display: grid; gap: 17px; padding: 20px 16px; }
+    .message { display: grid; grid-template-columns: 25px 1fr; gap: 8px; align-items: start; }
+    .message .avatar { width: 25px; height: 25px; font-size: 9px; }
+    .message b { color: #dbe5ef; font-size: 9px; }
+    .message time { margin-left: 7px; color: #697683; font-size: 8px; }
+    .message p { margin: 3px 0 0; color: #9aa6b2; font-size: 9px; line-height: 1.6; }
+    .audio-bars { height: 53px; display: flex; align-items: center; justify-content: center; gap: 4px; margin: auto 16px 14px; border: 1px solid rgba(102, 201, 244, .11); border-radius: 9px; background: rgba(102, 201, 244, .035); }
+    .audio-bars i { width: 3px; height: var(--h); border-radius: 9px; background: linear-gradient(0deg, #388fc1, #8cdef8); opacity: .8; }
+    .window-controls { display: flex; justify-content: center; gap: 7px; padding: 10px; }
+    .control { width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .1); border-radius: 7px; background: #171e26; }
+    .control svg { width: 11px; height: 11px; stroke: #c1cbd5; }
+    .control.is-live { border-color: transparent; background: #c44b56; }
+    .control.is-live svg { stroke: white; }
+    .float-chip {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid rgba(204, 223, 239, .15);
+      border-radius: 11px;
+      background: rgba(17, 24, 31, .88);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .3);
+      color: #dce8f1;
+      font-size: 10px;
+      backdrop-filter: blur(14px);
+    }
+    .float-chip svg { width: 17px; height: 17px; color: var(--blue); }
+    .float-chip small { display: block; color: #84929e; font-size: 8px; }
+    .chip-a { top: 40px; left: 1px; }
+    .chip-b { right: -4px; bottom: 28px; }
+
+    .trust-line {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 21px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      color: #8c99a5;
+      font-size: 12px;
+    }
+    .trust-line strong { color: #dbe3eb; font-weight: 650; }
+    .trust-line .divider { width: 3px; height: 3px; border-radius: 50%; background: var(--blue); }
+
+    .section { padding: 122px 0; }
+    .section-heading { max-width: 690px; margin-bottom: 47px; }
+    .section-heading h2 {
+      margin: 14px 0 15px;
+      font-size: clamp(38px, 5vw, 60px);
+      line-height: 1.05;
+    }
+    .section-heading p { max-width: 560px; margin-bottom: 0; color: var(--muted); font-size: 16px; }
+    .features-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
+    .feature-card {
+      position: relative;
+      min-height: 260px;
+      grid-column: span 4;
+      overflow: hidden;
+      padding: 25px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background:
+        radial-gradient(ellipse at 100% 0%, rgba(43, 116, 151, .12), transparent 60%),
+        linear-gradient(145deg, rgba(19, 25, 32, .9), rgba(12, 16, 21, .9));
+      transition: transform .25s var(--ease), border-color .25s ease;
+    }
+    .feature-card:hover { transform: translateY(-4px); border-color: rgba(102, 201, 244, .36); }
+    .feature-card.wide { grid-column: span 8; }
+    .feature-icon {
+      width: 37px;
+      height: 37px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 22px;
+      border: 1px solid rgba(102, 201, 244, .2);
+      border-radius: 10px;
+      background: rgba(102, 201, 244, .08);
+      color: var(--blue);
+    }
+    .feature-icon svg { width: 19px; height: 19px; }
+    .feature-card h3 { margin-bottom: 9px; font-size: 24px; }
+    .feature-card p { max-width: 450px; margin-bottom: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
+    .card-visual {
+      position: absolute;
+      right: 22px;
+      bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      opacity: .82;
+    }
+    .signal { display: flex; height: 42px; align-items: center; gap: 3px; padding: 0 11px; border: 1px solid rgba(102, 201, 244, .14); border-radius: 9px; background: rgba(4, 9, 13, .58); }
+    .signal i { width: 3px; height: var(--h); border-radius: 9px; background: var(--blue); }
+    .room-pill { padding: 8px 11px; border: 1px solid rgba(102, 201, 244, .14); border-radius: 8px; background: #10171d; color: #a6b6c2; font-size: 9px; }
+    .screen-tile {
+      width: 105px;
+      height: 59px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(102, 201, 244, .2);
+      border-radius: 8px;
+      background: linear-gradient(145deg, #182c36, #111821 60%, #213341);
+      color: var(--blue);
+    }
+    .screen-tile svg { width: 22px; }
+    .avatar-stack { display: flex; align-items: center; }
+    .avatar-stack .avatar { width: 28px; height: 28px; margin-left: -7px; border: 2px solid #11171d; font-size: 8px; }
+    .avatar-stack .avatar:first-child { margin-left: 0; }
+    .card-visual.profile { gap: 9px; color: #9caab6; font-size: 9px; }
+    .profile-ring { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid rgba(102, 201, 244, .65); border-radius: 50%; box-shadow: 0 0 18px rgba(102, 201, 244, .19), inset 0 0 12px rgba(102, 201, 244, .12); }
+    .noise-tag { padding: 7px 9px; border: 1px solid rgba(138, 226, 192, .15); border-radius: 8px; background: rgba(138, 226, 192, .06); color: #a4dfc6; font-size: 9px; }
+
+    .rooms-section {
+      position: relative;
+      padding: 110px 0;
+      border-block: 1px solid var(--line);
+      background: linear-gradient(110deg, rgba(15, 24, 32, .76), rgba(10, 14, 19, .75));
+      overflow: hidden;
+    }
+    .rooms-section::after {
+      position: absolute;
+      top: -35%;
+      right: -20%;
+      width: 60%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: rgba(36, 117, 158, .12);
+      filter: blur(90px);
+      content: "";
+      pointer-events: none;
+    }
+    .rooms-layout { position: relative; z-index: 1; display: grid; grid-template-columns: .82fr 1.18fr; align-items: center; gap: 70px; }
+    .rooms-copy h2 { margin: 14px 0; font-size: clamp(39px, 4.7vw, 57px); line-height: 1.05; }
+    .rooms-copy p { max-width: 420px; color: var(--muted); }
+    .room-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .room-card {
+      min-height: 145px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(8, 12, 17, .76);
+      transition: border-color .2s ease, transform .2s ease;
+    }
+    .room-card:hover { transform: translateY(-3px); border-color: rgba(102, 201, 244, .38); }
+    .room-card svg { width: 19px; height: 19px; color: var(--blue); }
+    .room-card strong { display: block; color: #e3ebf2; font-size: 13px; }
+    .room-card span { color: #8794a0; font-size: 10px; }
+    .rooms-footnote { margin: 18px 0 0; color: var(--dim); font-size: 11px; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; counter-reset: step; }
+    .step { position: relative; padding-top: 22px; border-top: 1px solid var(--line); counter-increment: step; }
+    .step::before { color: var(--blue); content: "0" counter(step); font-size: 11px; font-weight: 750; letter-spacing: .12em; }
+    .step h3 { margin: 14px 0 8px; font-size: 22px; }
+    .step p { max-width: 310px; margin-bottom: 0; color: var(--muted); font-size: 13px; }
+
+    .about-panel {
+      position: relative;
+      display: grid;
+      grid-template-columns: .8fr 1.2fr;
+      gap: 65px;
+      padding: clamp(28px, 6vw, 65px);
+      border: 1px solid rgba(102, 201, 244, .18);
+      border-radius: 18px;
+      background:
+        radial-gradient(ellipse at 5% 0%, rgba(39, 120, 158, .15), transparent 55%),
+        #0d1217;
+      overflow: hidden;
+    }
+    .about-mark {
+      min-height: 190px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(193, 212, 232, .1);
+      border-radius: 13px;
+      background: radial-gradient(circle, rgba(102, 201, 244, .11), transparent 65%);
+    }
+    .about-mark svg { width: 89px; height: 89px; filter: drop-shadow(0 0 22px rgba(102, 201, 244, .18)); }
+    .about-copy h2 { margin: 13px 0 15px; font-size: clamp(36px, 4vw, 48px); line-height: 1.06; }
+    .about-copy p { margin-bottom: 13px; color: var(--muted); font-size: 14px; }
+    .about-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+    .final-cta { padding: 8px 0 110px; }
+    .cta-panel {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+      padding: 40px 43px;
+      border: 1px solid rgba(102, 201, 244, .23);
+      border-radius: 15px;
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(61, 146, 188, .16), transparent 55%),
+        #0c1116;
+      overflow: hidden;
+    }
+    .cta-panel h2 { margin: 0 0 5px; font-size: clamp(27px, 3vw, 37px); }
+    .cta-panel p { margin: 0; color: var(--muted); font-size: 13px; }
+    .site-footer { border-top: 1px solid var(--line); }
+    .footer-inner { min-height: 91px; display: flex; align-items: center; justify-content: space-between; gap: 20px; color: #7e8a95; font-size: 11px; }
+    .footer-inner .brand { color: var(--text); font-size: 15px; }
+    .footer-inner .brand-mark { width: 27px; height: 27px; border-radius: 8px; }
+    .footer-inner .brand-mark svg { width: 18px; height: 18px; }
+    .footer-links { display: flex; gap: 21px; }
+    .footer-links a { color: #9ba7b1; text-decoration: none; }
+    .footer-links a:hover { color: var(--blue); }
+
+    .reveal { opacity: 1; transform: none; }
+    .js-ready .reveal { opacity: 0; transform: translateY(18px); transition: opacity .65s var(--ease), transform .65s var(--ease); }
+    .js-ready .reveal.is-visible { opacity: 1; transform: none; }
+    [data-parallax] { transform: translate3d(0, var(--parallax-y, 0px), 0); }
+
+    @media (max-width: 900px) {
+      .hero { min-height: 0; padding-top: 75px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 27px; }
+      .hero-copy { max-width: 610px; }
+      .scene { min-height: 420px; }
+      .app-window { margin-inline: auto; }
+      .chip-a { left: 5%; }
+      .chip-b { right: 4%; }
+      .feature-card { grid-column: span 6; }
+      .feature-card.wide { grid-column: span 6; }
+      .rooms-layout { grid-template-columns: 1fr; gap: 32px; }
+      .room-cards { max-width: 700px; }
+      .about-panel { grid-template-columns: .6fr 1.4fr; gap: 35px; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(var(--content), calc(100% - 34px)); }
+      .nav { min-height: 66px; gap: 12px; }
+      .brand { font-size: 17px; }
+      .brand-mark { width: 31px; height: 31px; }
+      .nav-links { gap: 15px; }
+      .nav-links a { font-size: 11px; }
+      .nav-links li:nth-child(2) { display: none; }
+      .nav-cta { min-height: 36px; padding-inline: 11px; font-size: 10px; }
+      .hero { padding: 65px 0 66px; }
+      h1 { font-size: clamp(49px, 15vw, 76px); }
+      .hero-copy { font-size: 15px; }
+      .hero-actions { gap: 9px; }
+      .hero-actions .button { min-height: 45px; padding-inline: 13px; font-size: 12px; }
+      .scene { min-height: 340px; margin-inline: -5px; }
+      .app-window { transform: none; }
+      .window-body { grid-template-columns: 106px 1fr; min-height: 278px; }
+      .room-list { padding-inline: 6px; }
+      .room-item { gap: 5px; padding-inline: 5px; font-size: 8px; }
+      .room-user { padding-left: 17px; font-size: 8px; }
+      .room-caption { font-size: 8px; }
+      .message-list { gap: 12px; padding: 15px 10px; }
+      .message { grid-template-columns: 22px 1fr; gap: 6px; }
+      .message .avatar { width: 22px; height: 22px; }
+      .message p { font-size: 8px; }
+      .chip-a { top: 0; left: 0; }
+      .chip-b { right: 0; bottom: 0; }
+      .float-chip { padding: 8px 10px; font-size: 9px; }
+      .trust-line { flex-wrap: wrap; gap: 8px 12px; font-size: 10px; }
+      .section { padding: 83px 0; }
+      .section-heading { margin-bottom: 30px; }
+      .section-heading h2, .rooms-copy h2 { font-size: 40px; }
+      .section-heading p { font-size: 14px; }
+      .features-grid { gap: 10px; }
+      .feature-card, .feature-card.wide { min-height: 252px; grid-column: span 12; padding: 21px; }
+      .feature-card h3 { font-size: 22px; }
+      .feature-card p { font-size: 12px; }
+      .rooms-section { padding: 80px 0; }
+      .room-cards { gap: 9px; }
+      .room-card { min-height: 129px; padding: 13px; }
+      .room-card strong { font-size: 11px; }
+      .room-card span { font-size: 9px; }
+      .steps { grid-template-columns: 1fr; gap: 23px; }
+      .step { padding-top: 16px; }
+      .about-panel { grid-template-columns: 1fr; gap: 24px; padding: 25px; }
+      .about-mark { min-height: 135px; }
+      .about-mark svg { width: 65px; height: 65px; }
+      .about-copy h2 { font-size: 38px; }
+      .about-copy p { font-size: 13px; }
+      .about-links .button { min-height: 42px; padding-inline: 13px; font-size: 11px; }
+      .final-cta { padding-bottom: 76px; }
+      .cta-panel { align-items: flex-start; flex-direction: column; padding: 27px 22px; }
+      .cta-panel .button { width: 100%; }
+      .footer-inner { min-height: 120px; align-items: flex-start; flex-direction: column; justify-content: center; gap: 10px; padding-block: 16px; }
+      .footer-links { gap: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+      [data-parallax] { transform: none !important; }
+      .js-ready .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">İçeriğe geç</a>
+  <header class="site-header">
+    <nav class="nav wrap" aria-label="Ana gezinme">
+      <a class="brand" href="#top" aria-label="Chiz ana sayfa">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M22.8 8.6a10.5 10.5 0 1 0 0 14.8" stroke="#f5f8fb" stroke-width="5" stroke-linecap="round"/><path d="M21.7 16h5.1" stroke="#66c9f4" stroke-width="3" stroke-linecap="round"/></svg>
+        </span>
+        <span>CHIZ</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#ozellikler">Özellikler</a></li>
+        <li><a href="#nasil-calisir">Nasıl çalışır?</a></li>
+        <li><a href="#hakkinda">Hakkında</a></li>
+      </ul>
+      <a class="button nav-cta" href="https://github.com/Chiz121/Chiz/releases/latest" target="_blank" rel="noopener noreferrer">
+        İndir
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" id="top" aria-labelledby="hero-title">
+      <div class="hero-grid">
+        <div class="hero-content reveal">
+          <span class="eyebrow">Sesin, arkadaşların, Chiz</span>
+          <h1 id="hero-title">Aynı odada,<br><span class="gradient-word">aynı frekansta.</span></h1>
+          <p class="hero-copy">Arkadaşlarınla sesli sohbete katıl, mesajlaş, kameranı ya da ekranını paylaş. Chiz, birlikte vakit geçirmek için tasarlanmış sade bir buluşma alanı.</p>
+          <div class="hero-actions">
+            <a class="button" href="https://github.com/Chiz121/Chiz/releases/latest" target="_blank" rel="noopener noreferrer">
+              Windows için indir
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="button button-quiet" href="#ozellikler">Chiz'i keşfet <span aria-hidden="true">↓</span></a>
+          </div>
+          <p class="hero-note">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            En güncel sürüm ve kurulum dosyası GitHub Releases'ta
+          </p>
+        </div>
+
+        <div class="scene reveal" aria-label="Chiz arayüzünden ilham alan görsel sohbet önizlemesi">
+          <div class="scene-glow" data-parallax="-0.025" aria-hidden="true"></div>
+          <div class="float-chip chip-a" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3ZM6 10v1a6 6 0 0 0 12 0v-1m-6 7v4m-4 0h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span>Sesli odalar<small>Birlikte, gerçek zamanlı</small></span>
+          </div>
+          <div class="app-window" role="img" aria-label="Ses odaları, katılımcılar ve sohbet mesajları gösteren Chiz arayüzü illüstrasyonu">
+            <div class="window-top"><i class="window-dot"></i><i class="window-dot"></i><i class="window-dot"></i><span class="window-label">CHIZ · SESLİ SOHBET</span></div>
+            <div class="window-body">
+              <div class="room-list">
+                <div class="room-caption">SES ODALARI</div>
+                <div class="room-item active"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3ZM6 10v1a6 6 0 0 0 12 0v-1m-6 7v4m-4 0h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Genel sohbet</div>
+                <div class="room-item"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18m7-14-14 10m0-10 14 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Oyun sesi</div>
+                <div class="room-item"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h16M7 8h10M9 16h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Sessiz çalışma</div>
+                <div class="room-item"><svg viewBox="0 0 24 24" fill="none"><path d="m8 5 12 7-12 7V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Film gecesi</div>
+                <div class="room-caption" style="margin-top:20px">ODADAKİLER</div>
+                <div class="room-user"><i class="avatar">D</i>Deniz<i class="room-online"></i></div>
+                <div class="room-user"><i class="avatar violet">E</i>Ece</div>
+                <div class="room-user"><i class="avatar green">M</i>Mert</div>
+              </div>
+              <div class="chat-preview">
+                <div class="chat-head"><span>⌗ &nbsp; Genel sohbet</span><span class="live-tag">BAĞLI</span></div>
+                <div class="message-list">
+                  <div class="message"><i class="avatar violet">E</i><div><b>Ece</b><time>21:08</time><p>Herkes burada mı? Birazdan oyuna geçelim ✨</p></div></div>
+                  <div class="message"><i class="avatar">D</i><div><b>Deniz</b><time>21:09</time><p>Buradayım, ekranı da açıyorum.</p></div></div>
+                  <div class="message"><i class="avatar green">M</i><div><b>Mert</b><time>21:09</time><p>Tamamdır, ses geliyor 🎧</p></div></div>
+                </div>
+                <div class="audio-bars" aria-hidden="true">
+                  <i style="--h:10px"></i><i style="--h:16px"></i><i style="--h:24px"></i><i style="--h:13px"></i><i style="--h:31px"></i><i style="--h:19px"></i><i style="--h:11px"></i><i style="--h:25px"></i><i style="--h:15px"></i><i style="--h:29px"></i><i style="--h:12px"></i><i style="--h:20px"></i><i style="--h:9px"></i><i style="--h:17px"></i><i style="--h:27px"></i><i style="--h:13px"></i><i style="--h:21px"></i><i style="--h:10px"></i>
+                </div>
+                <div class="window-controls" aria-hidden="true">
+                  <span class="control"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6 11a6 6 0 0 0 12 0m-6 6v4" stroke-width="2" stroke-linecap="round"/></svg></span>
+                  <span class="control"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8h16v11H4zM9 8l1-3h4l1 3m-3 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+                  <span class="control is-live"><svg viewBox="0 0 24 24" fill="none"><path d="m8 5 12 7-12 7V5Z" stroke-width="2" stroke-linejoin="round"/></svg></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="float-chip chip-b" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="m10 9 5 3-5 3V9Z" fill="currentColor"/></svg>
+            <span>Ekranını paylaş<small>Birlikte bakın, birlikte oynayın</small></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="trust-line reveal" aria-label="Chiz hakkında kısa bilgiler">
+        <strong>Bağımsız bir proje</strong><span class="divider" aria-hidden="true"></span>
+        <span>Windows masaüstü uygulaması</span><span class="divider" aria-hidden="true"></span>
+        <span>Node.js · WebSocket · WebRTC</span>
+      </div>
+    </div>
+
+    <section class="section wrap" id="ozellikler" aria-labelledby="features-title">
+      <div class="section-heading reveal">
+        <span class="eyebrow">Bir arada olmanın yolları</span>
+        <h2 id="features-title">Sohbetin akışına<br>ayak uydurur.</h2>
+        <p>Bir odaya katıl, sesini aç, sohbete devam et. İhtiyaç duyduğun araçlar aynı yerde, karmaşadan uzak.</p>
+      </div>
+      <div class="features-grid">
+        <article class="feature-card wide reveal">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3ZM6 10v1a6 6 0 0 0 12 0v-1m-6 7v4m-4 0h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+          <h3>Sesli odalarda buluşun</h3>
+          <p>Genel sohbetten sessiz çalışmaya, farklı odalara geç. Konuşan kişiler görünür; mikrofonu ve dinlediğin sesi kolayca yönetebilirsin.</p>
+          <div class="card-visual" aria-hidden="true"><span class="room-pill">◉ &nbsp; Genel sohbet</span><span class="signal"><i style="--h:10px"></i><i style="--h:21px"></i><i style="--h:16px"></i><i style="--h:30px"></i><i style="--h:12px"></i><i style="--h:24px"></i><i style="--h:15px"></i><i style="--h:28px"></i><i style="--h:11px"></i></span></div>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>Sohbet hep yanında</h3>
+          <p>Oda mesajları gönder, mesajlara yanıt ver ve geçmişte ara. Arkadaşlarına kodla istek gönderip doğrudan mesajlaş.</p>
+          <div class="card-visual" aria-hidden="true"><span class="room-pill">Mesaj gönder&nbsp; ↗</span></div>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 22h8m-4-4v4m-2-12 5 3-5 3V10Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>Ekranını veya kameranı aç</h3>
+          <p>Odadakilerle ekranını ya da kamera görüntünü paylaş. Ekran paylaşımının çözünürlüğünü ve kare hızını ayarlardan seç.</p>
+          <div class="card-visual" aria-hidden="true"><span class="screen-tile"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 14 8l5-2-2 5 5 2-5 2 2 5-5-2-2 5-2-5-5 2 2-5-5-2 5-2-2-5 5 2 2-5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+          <h3>Kendine göre kişiselleştir</h3>
+          <p>Profil fotoğrafı, renk, durum ve banner seç. Temayı, arka planı ve konuşma halkasının görünümünü kendine göre düzenle.</p>
+          <div class="card-visual profile" aria-hidden="true"><span class="profile-ring"><i class="avatar">Ç</i></span><span>Senin tarzın</span></div>
+        </article>
+        <article class="feature-card wide reveal">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10v4m4-8v12m4-16v20m4-15v10m4-7v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <h3>Sesi kendi ortamına göre ayarla</h3>
+          <p>Mikrofon ve hoparlörünü seç; bas-konuşu, yankı engellemeyi ve otomatik kazancı kullan. Gürültü kapısı, alçak kesme ve isteğe bağlı RNNoise / GTCRN temizleme seçenekleriyle mikrofon sesini düzenle.</p>
+          <div class="card-visual" aria-hidden="true"><span class="noise-tag">RNNoise</span><span class="noise-tag">GTCRN</span><span class="signal"><i style="--h:13px"></i><i style="--h:24px"></i><i style="--h:16px"></i><i style="--h:29px"></i><i style="--h:18px"></i><i style="--h:10px"></i><i style="--h:25px"></i></span></div>
+        </article>
+        <article class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm12 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+          <h3>Arkadaşlarını bul</h3>
+          <p>Chiz kodunu paylaş, arkadaşlık isteği gönder. Çevrimiçi arkadaşlarının hangi odada olduğunu görüp katılabilirsin.</p>
+          <div class="card-visual" aria-hidden="true"><span class="avatar-stack"><i class="avatar">D</i><i class="avatar violet">E</i><i class="avatar green">M</i></span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="rooms-section" aria-labelledby="rooms-title">
+      <div class="rooms-layout wrap">
+        <div class="rooms-copy reveal">
+          <span class="eyebrow">Bir oda seç, sohbete katıl</span>
+          <h2 id="rooms-title">Her buluşmaya<br>bir ses odası.</h2>
+          <p>Oyundayken, birlikte çalışırken ya da sadece laflarken bir odaya gir. Chiz'de örnek odalar hazır gelir; sunucu ayarlarından oda listesi değiştirilebilir.</p>
+          <p class="rooms-footnote">Ses, WebRTC ile eşler arasında iletilir. README'deki mevcut kurulum notu, oda başına yaklaşık 6 kişiye kadar rahat kullanım belirtir.</p>
+        </div>
+        <div class="room-cards reveal" aria-label="Chiz'deki örnek ses odaları">
+          <div class="room-card"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3ZM6 10v1a6 6 0 0 0 12 0v-1m-6 7v4m-4 0h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><div><strong>Genel sohbet</strong><span>Herkes için açık buluşma</span></div></div>
+          <div class="room-card"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18m7-14-14 10m0-10 14 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><div><strong>Oyun sesi</strong><span>Oyundayken bağlantıda kal</span></div></div>
+          <div class="room-card"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h16M7 8h10M9 16h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><div><strong>Sessiz çalışma</strong><span>Odaklanırken aynı odada ol</span></div></div>
+          <div class="room-card"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 5 12 7-12 7V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><div><strong>Film gecesi</strong><span>Ekranı paylaş, birlikte izle</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="nasil-calisir" aria-labelledby="steps-title">
+      <div class="section-heading reveal">
+        <span class="eyebrow">Başlamak kolay</span>
+        <h2 id="steps-title">Üç adımda sohbete.</h2>
+        <p>Kurulum dosyasından ilk sesli odaya kadar, başlangıç için gerekenler.</p>
+      </div>
+      <div class="steps">
+        <article class="step reveal"><h3>Uygulamayı indir</h3><p>GitHub Releases sayfasından güncel Windows kurulum dosyasını indirip çalıştır.</p></article>
+        <article class="step reveal"><h3>Adını belirle</h3><p>Chiz'i aç, sohbette görünecek adını yaz ve mikrofon ayarlarını kontrol et.</p></article>
+        <article class="step reveal"><h3>Odaya katıl</h3><p>Bir ses odası seç, arkadaşlarına Chiz kodunu gönder ve sohbete başlayın.</p></article>
+      </div>
+    </section>
+
+    <section class="section wrap" id="hakkinda" aria-labelledby="about-title">
+      <div class="about-panel reveal">
+        <div class="about-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none"><path d="M70 24a33 33 0 1 0 0 52" stroke="#f4f7fb" stroke-width="10" stroke-linecap="round"/><path d="M68 50h17" stroke="#66c9f4" stroke-width="6" stroke-linecap="round"/></svg>
+        </div>
+        <div class="about-copy">
+          <span class="eyebrow">Hakkında</span>
+          <h2 id="about-title">Arkadaşlarla sohbet için, özenle.</h2>
+          <p>Chiz, bağımsız bir geliştirici tarafından tek başına geliştiriliyor. Amaç; arkadaşlarınla kolayca sesli sohbet edebileceğin sıcak ve pratik bir yer sunmak.</p>
+          <p>Geri bildirimlerle adım adım gelişen bu projeyi inceleyebilir, sorun bildirebilir veya GitHub üzerinden katkıda bulunabilirsin.</p>
+          <div class="about-links">
+            <a class="button button-quiet" href="https://github.com/Chiz121/Chiz" target="_blank" rel="noopener noreferrer">GitHub projesi <span aria-hidden="true">↗</span></a>
+            <a class="button button-quiet" href="https://github.com/Chiz121/Chiz/issues" target="_blank" rel="noopener noreferrer">Geri bildirim gönder <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta wrap" aria-label="Chiz'i indir">
+      <div class="cta-panel reveal">
+        <div><h2>Sohbetiniz kaldığı yerden.</h2><p>Chiz'i keşfet, arkadaşlarınla aynı odada buluş.</p></div>
+        <a class="button" href="https://github.com/Chiz121/Chiz/releases/latest" target="_blank" rel="noopener noreferrer">
+          Güncel sürümü indir
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner wrap">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M22.8 8.6a10.5 10.5 0 1 0 0 14.8" stroke="#f5f8fb" stroke-width="5" stroke-linecap="round"/><path d="M21.7 16h5.1" stroke="#66c9f4" stroke-width="3" stroke-linecap="round"/></svg></span>
+        <span>CHIZ</span>
+      </a>
+      <span>Bağımsız geliştirilen bir sesli sohbet uygulaması.</span>
+      <div class="footer-links">
+        <a href="https://github.com/Chiz121/Chiz" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/Chiz121/Chiz/releases/latest" target="_blank" rel="noopener noreferrer">Sürümler</a>
+        <a href="https://github.com/Chiz121/Chiz/issues" target="_blank" rel="noopener noreferrer">Geri bildirim</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const revealItems = document.querySelectorAll(".reveal");
+      if (!reduceMotion && "IntersectionObserver" in window) {
+        document.documentElement.classList.add("js-ready");
+        const observer = new IntersectionObserver((entries, currentObserver) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              currentObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
+        revealItems.forEach(item => observer.observe(item));
+      }
+
+      const parallaxItems = document.querySelectorAll("[data-parallax]");
+      if (!reduceMotion && parallaxItems.length) {
+        let frame = 0;
+        const updateParallax = () => {
+          frame = 0;
+          parallaxItems.forEach(item => {
+            const factor = Number(item.getAttribute("data-parallax")) || 0;
+            const offset = Math.max(-24, Math.min(24, window.scrollY * factor));
+            item.style.setProperty("--parallax-y", `${offset.toFixed(1)}px`);
+          });
+        };
+        window.addEventListener("scroll", () => {
+          if (!frame) frame = window.requestAnimationFrame(updateParallax);
+        }, { passive: true });
+        updateParallax();
+      }
+    })();
+  </script>
+</body>
+</html>
