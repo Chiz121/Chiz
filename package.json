@@ -10,8 +10,9 @@
     "release": "electron-builder --win --publish always"
   },
   "dependencies": {
-    "ws": "^8.18.0",
-    "electron-updater": "^6.3.0"
+    "electron-updater": "^6.3.0",
+    "uiohook-napi": "^1.5.5",
+    "ws": "^8.18.0"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -28,10 +29,11 @@
       "public/**",
       "scripts/**"
     ],
-    "win": {
+        "win": {
       "target": "nsis",
       "icon": "build/icon.png"
     },
+    "asarUnpack": ["node_modules/uiohook-napi/**"],
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,

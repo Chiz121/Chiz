@@ -480,6 +480,194 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .pcard .pcst{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-bottom:10px}
 .pcard .pcbtns{margin-top:10px}
 .home .pcard{width:280px}
+/* ===================== Chiz: DISCORD GORUNUMU ===================== */
+:root{--bg:#ffffff;--rail:#e3e5e8;--panel:#f2f3f5;--card:#e6e8eb;--line:#dcdee1;--tx:#060607;--mut:#5c5e66;--acc:#e8336f;--acc2:#5865f2;--glow:rgba(232,51,111,.25)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#313338;--rail:#1e1f22;--panel:#2b2d31;--card:#383a40;--line:#232428;--tx:#f2f3f5;--mut:#949ba4;--acc:#ff5c93;--acc2:#5865f2;--glow:rgba(255,92,147,.35)}}
+:root[data-theme="dark"]{--bg:#313338;--rail:#1e1f22;--panel:#2b2d31;--card:#383a40;--line:#232428;--tx:#f2f3f5;--mut:#949ba4;--acc:#ff5c93;--acc2:#5865f2;--glow:rgba(255,92,147,.35)}
+:root[data-theme="black"]{--bg:#101013;--rail:#0a0a0c;--panel:#141518;--card:#1d1f24;--line:#232529;--tx:#f2f3f5;--mut:#8b9099;--acc:#ff5c93;--acc2:#5865f2;--glow:rgba(255,92,147,.3)}
+body{background:var(--bg)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+.app{grid-template-columns:72px 240px 1fr 300px;grid-template-rows:100%;gap:0;position:relative;z-index:1;background:transparent}
+.rail{grid-row:1;background:var(--rail);gap:6px;padding:10px 0;border-right:0}
+.rail hr{width:32px;border-top:1px solid var(--line)}
+.logo{border-radius:16px;flex:none}
+.srv{width:48px;height:48px;flex:none;background:var(--panel);color:var(--tx);font-weight:700;font-size:15px;border-radius:50%;transition:border-radius .15s,background .15s,color .15s}
+.srv:hover,.srv.on{border-radius:16px;background:var(--acc);color:#fff}
+.srv.on::before{content:"";position:absolute;left:-10px;top:50%;transform:translateY(-50%);width:4px;height:34px;border-radius:0 4px 4px 0;background:#fff}
+.srv.frbtn::before{content:"";position:absolute;left:-10px;top:50%;transform:translateY(-50%);width:4px;height:0;border-radius:0 4px 4px 0;background:#fff;transition:height .15s}
+.srv.frbtn:hover::before{height:20px}
+.srv.frbtn.on::before{height:34px}
+.srv.frbtn{color:var(--tx)}
+.fbadge{z-index:2}
+.side{grid-row:1;background:var(--panel);min-height:0}
+.srvhead{flex:none;height:48px;display:flex;align-items:center;gap:4px;padding:0 16px;font-weight:700;font-size:15px;border-bottom:1px solid var(--line);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.srvhead:hover{background:color-mix(in srgb,var(--line) 40%,transparent)}
+.srvhead .chev{width:16px;height:16px;fill:none;stroke:var(--mut);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.list{padding:8px 8px 12px}
+.grp{display:flex;align-items:center;gap:2px;padding:16px 4px 4px;color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;cursor:pointer;user-select:none}
+.grp>span{flex:1;display:flex;align-items:center;gap:2px}
+.grp>span::before{content:"\25BE";font-size:10px}
+.grp:hover{color:var(--tx)}
+.gtool{width:20px;height:20px;border-radius:4px;color:var(--mut);font-size:16px;line-height:1;display:grid;place-items:center}
+.gtool:hover{background:color-mix(in srgb,var(--line) 70%,transparent);color:var(--tx)}
+.ch{position:relative;display:flex;align-items:center;gap:6px;width:100%;padding:6px 8px;margin-bottom:2px;border-radius:6px;color:var(--mut);font-weight:500;font-size:15px;text-align:left}
+.ch:hover{background:color-mix(in srgb,var(--line) 60%,transparent);color:var(--tx);transform:none}
+.ch.on{background:color-mix(in srgb,var(--line) 85%,transparent);color:var(--tx);font-weight:600;box-shadow:none}
+.ch.on::before{content:"";position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:4px;height:20px;border-radius:0 4px 4px 0;background:var(--tx)}
+.ch>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mini{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 34px;border-radius:6px;font-size:14px;color:var(--mut)}
+.mini:hover{background:color-mix(in srgb,var(--line) 45%,transparent);color:var(--tx)}
+.mini b{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:10px;color:#fff;overflow:hidden;background-size:cover}
+.mini span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini.flat{padding-left:8px}
+.mini.flat b{width:32px;height:32px;font-size:12px}
+.mini.talk b{box-shadow:0 0 0 2px #23a55a}
+.dot{width:10px;height:10px;flex:none;border-radius:50%;background:#80848e;box-sizing:border-box}
+.dot.online{background:#23a55a}
+.dot.busy{background:#f23f43}
+.dot.away{background:#f0b232}
+.mini .dot{width:8px;height:8px;margin-left:0}
+.nr{display:flex;align-items:center;gap:6px;width:100%;padding:6px 8px;border-radius:6px;color:var(--mut);font-size:14px;font-weight:500;text-align:left}
+.nr:hover{background:color-mix(in srgb,var(--line) 50%,transparent);color:var(--tx)}
+.nr::before{content:"+";font-size:16px;line-height:1;color:#23a55a}
+.nrrow{display:flex;gap:4px;padding:4px 6px}
+.nrrow input{flex:1;min-width:0;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--rail);color:var(--tx);font-size:13px}
+.nrrow button{padding:0 10px;border-radius:6px;background:var(--acc);color:#fff;font-size:12px;font-weight:700}
+.nrrow button.x{background:var(--card);color:var(--mut)}
+#conn{display:none;position:static;align-items:center;gap:6px;margin:0 8px 6px;padding:6px 10px;border-radius:6px;background:color-mix(in srgb,var(--rail) 85%,transparent);font-size:12px;color:var(--mut)}
+#conn i{width:8px;height:8px;border-radius:50%;background:#23a55a}
+#conn i.warn{background:#f0b232}
+#conn i.bad{background:#f23f43}
+.vpanel{flex:none;margin:0 8px 8px;padding:8px;border-radius:8px;background:color-mix(in srgb,var(--rail) 92%,transparent)}
+.vpanel .vcstat{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+.vpanel .vcstat>svg{width:20px;height:20px;flex:none;margin-top:2px;fill:none;stroke:#23a55a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vpanel .vcstat b{display:block;font-size:13px;font-weight:700;color:#23a55a;line-height:1.3}
+.vpanel .vcstat span{display:block;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vpanel .vcstat>div{min-width:0}
+.vpanel.off .vcstat>svg{stroke:var(--mut)}
+.vpanel.off .vcstat b{color:var(--mut)}
+.vpanel .vctl{display:flex;gap:4px}
+.vpanel .vctl button{flex:1;height:32px;border-radius:8px;background:var(--card);color:var(--tx);display:grid;place-items:center;transition:background .15s}
+.vpanel .vctl button:hover{background:color-mix(in srgb,var(--line) 90%,transparent)}
+.vpanel .vctl button[aria-pressed="true"]{background:var(--acc2);color:#fff}
+.vpanel .vctl .leave{background:var(--acc);color:#fff}
+.vpanel .vctl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.me{flex:none;margin:0;padding:8px;border-radius:0;background:var(--rail);border-top:0}
+.me .a{width:32px;height:32px;flex:none;font-size:11px;border-radius:50%}
+.me .mn{flex:1;min-width:0}
+.me .mn b{display:block;font-size:14px;font-weight:700;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me .st{font-size:12px;line-height:1.3}
+.me .mb{width:32px;height:32px;flex:none;border-radius:6px;color:var(--mut);display:grid;place-items:center}
+.me .mb:hover{background:color-mix(in srgb,var(--line) 80%,transparent);color:var(--tx)}
+.me .mb[aria-pressed="true"]{color:#f23f43}
+.me .mb svg{width:18px;height:18px}
+.me .gear{width:32px;height:32px;flex:none;border-radius:6px;color:var(--mut);display:grid;place-items:center;margin:0}
+.me .gear:hover{background:color-mix(in srgb,var(--line) 80%,transparent);color:var(--tx)}
+.me .gear svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.me .hid{display:none!important}
+.vbar{margin:6px 8px 0;padding:8px 10px;border-radius:8px;background:transparent;border:0;font-size:12px;font-weight:600;gap:6px}
+.vbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#23a55a}
+.vbar button{flex:none;padding:5px 10px;border-radius:6px;background:var(--acc);color:#fff;font-size:11px;font-weight:700}
+/* --- sohbet: orta kolon --- */
+.chat{grid-column:3;grid-row:1;background:var(--bg);border-left:0;border-right:1px solid var(--line);min-height:0}
+.chd{flex:none;display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;border-bottom:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.12);z-index:2}
+.chd h3{display:flex;align-items:center;gap:6px;padding:0;font-size:15px;font-weight:700;color:var(--tx)}
+.chd .hash{width:22px;height:22px;flex:none;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round}
+.chd .cnt2{font-size:12px;color:var(--mut);font-weight:500}
+.chd .sp{flex:1}
+.chd .pill{margin-left:0;padding:3px 10px;font-size:12px;background:var(--card)}
+.chd .pill.q{font-size:10px;gap:4px}
+.chd button{width:32px;height:32px;flex:none;border-radius:6px;color:var(--mut);font-size:15px;display:grid;place-items:center}
+.chd button:hover{background:var(--card);color:var(--tx)}
+#title{transition:opacity .15s}
+#title.swap{opacity:0}
+.msgs{flex:1;overflow:auto;padding:16px 0 8px;display:flex;flex-direction:column;gap:1px}
+.m{display:flex;gap:16px;padding:3px 16px;position:relative}
+.m:hover{background:color-mix(in srgb,var(--line) 45%,transparent)}
+.m .ma{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;margin-top:2px;background-size:cover}
+.m>div:last-child{flex:1;min-width:0}
+.m b{font-size:15px;font-weight:600}
+.m span{font-size:12px;color:var(--mut);margin-left:8px}
+.m p{margin-top:1px;font-size:15px;line-height:1.375;overflow-wrap:anywhere;white-space:pre-wrap}
+.m.own b{color:var(--acc)}
+.mact{position:absolute;top:-14px;right:16px;display:flex;gap:2px;margin:0;padding:2px;border-radius:8px;background:var(--card);border:1px solid var(--line);opacity:0;pointer-events:none;transition:opacity .12s}
+.m:hover .mact{opacity:1;pointer-events:auto}
+.mact button{width:28px;height:28px;border-radius:6px;border:0;background:none;color:var(--mut);font-size:14px}
+.mact button:hover{background:color-mix(in srgb,var(--line) 90%,transparent);color:var(--tx)}
+.hdiv{display:flex;align-items:center;gap:8px;margin:12px 16px 6px;color:var(--mut);font-size:12px;font-weight:600}
+.hdiv::before,.hdiv::after{content:"";flex:1;height:1px;background:var(--line)}
+.rep{border-left:3px solid var(--mut);background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:0 6px 6px 0;padding:2px 8px;margin:4px 0 2px;font-size:13px}
+.rep b{display:block;color:var(--mut);font-weight:600;font-size:13px}
+.rep p{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+.repbar{margin:0 16px 6px;padding:8px 12px;border-radius:8px;background:var(--card);border:0;font-size:13px;color:var(--mut)}
+.repbar b{color:var(--acc)}
+.typing{flex:none;min-height:20px;padding:0 16px 6px;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:7px}
+.typing .tdot i{width:5px;height:5px;border-radius:50%;background:var(--acc);animation:tb .9s ease-in-out infinite}
+.in{width:auto;margin:0 16px 20px;padding:11px 16px;border-radius:8px;border:0;background:var(--card);color:var(--tx);font-size:15px}
+.in::placeholder{color:var(--mut);font-size:12px;font-weight:500}
+.in:focus{outline:none;border-color:transparent;box-shadow:none}
+.csearch{margin:8px 16px 4px;width:calc(100% - 32px);font-size:13px;padding:8px 12px}
+.statsbox{margin:0 16px 8px;padding:10px 12px;border-radius:8px;background:var(--card);border:0;font-size:13px;max-height:210px;overflow:auto}
+.strow .sbar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.strow .sbar i{display:block;height:100%;border-radius:3px;background:var(--acc)}
+.strow .sname{width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.strow .ssec{width:56px;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+/* --- uye listesi: sag kolon --- */
+.main{grid-column:4;grid-row:1;background:color-mix(in srgb,var(--panel) 94%,transparent);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
+.memhead{flex:none;height:48px;display:flex;align-items:center;gap:6px;padding:0 16px;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.screens{flex:none;padding:8px 8px 0;display:flex;flex-direction:column;gap:8px;max-height:46%;overflow:auto}
+.screens:empty{display:none;padding:0}
+.scr{position:relative;border-radius:8px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.scr video{width:100%;display:block}
+.scr span{position:absolute;left:8px;bottom:8px;padding:2px 8px;border-radius:4px;background:rgba(0,0,0,.7);color:#fff;font-size:11px}
+.scr button{position:absolute;right:8px;bottom:8px;padding:4px 8px;border-radius:4px;background:rgba(0,0,0,.7);color:#fff;font-size:11px}
+.stage{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px;padding:8px;align-content:stretch;grid-template-columns:none;grid-auto-flow:row}
+.stage.row,.stage.speaker,.stage.grid{grid-template-columns:none;grid-auto-flow:row;overflow-x:hidden}
+.p{aspect-ratio:auto;border-radius:8px;border:0;background:none;box-shadow:none;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:6px 8px;position:relative}
+.p:hover{background:color-mix(in srgb,var(--line) 55%,transparent);border:0;box-shadow:none;transform:none}
+.p.talk{background:color-mix(in srgb,var(--glow) 45%,transparent);border:0;box-shadow:none;transform:none}
+.p .av{width:32px;height:32px;flex:none}
+.p .av i{inset:0;font-size:12px;background-size:cover}
+.p .av svg{display:none}
+.p .av .dot{position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;border:3px solid var(--panel);border-radius:50%}
+.p .nm{flex:1;min-width:0;font-size:15px;font-weight:500;padding:0;background:none;border-radius:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p .wave{display:none}
+.p .badge{position:static;order:3;flex:none;font-size:10px;padding:2px 6px;border-radius:4px;background:var(--line);color:var(--mut)}
+.p.talk .av i.talk-ring-neon,.p.talk .av i.talk-ring-wave,.p.talk .av i.talk-ring-spark,.p.talk .av i.talk-ring-blur{box-shadow:0 0 0 3px #23a55a;animation:none;filter:none}
+.stage.speaker .p{opacity:.55;transform:none}
+.stage.speaker .p.talk{opacity:1;transform:none}
+.p .volbadge{position:absolute;top:50%;right:8px;transform:translateY(-50%);padding:2px 7px;border-radius:6px;background:var(--card);color:var(--tx);font-size:11px;font-weight:700}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 16px;text-align:center;color:var(--mut)}
+.empty .ei{width:64px;height:64px;margin:0 auto;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.empty .ei svg{width:30px;height:30px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.empty h2{font-size:16px;font-weight:700;color:var(--tx);margin:0}
+.empty p{font-size:13px}
+/* --- ana sayfa (arkadaslar) modu */
+.app.home{grid-template-columns:72px 240px 1fr}
+.app.home .main{grid-column:3}
+.app.home .srvhead{display:none}
+@media (max-width:1100px){
+.app{grid-template-columns:72px 240px 1fr}
+.main{grid-column:3}
+.chat{position:fixed;top:0;right:0;bottom:0;width:min(360px,92vw);z-index:16;transform:translateX(105%);transition:transform .3s ease;box-shadow:-12px 0 44px rgba(0,0,0,.45);display:flex;border-left:1px solid var(--line);grid-column:auto}
+.chat.open{transform:none}
+.chatToggle{display:grid}
+}
+@media (max-width:760px){
+.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+.rail,.me,.srvhead,.grp,.mini,.vpanel{display:none}
+.side{grid-row:1}
+.main{grid-column:1;grid-row:2}
+.list{display:flex;gap:6px;padding:8px;overflow-x:auto}
+.ch{width:auto;white-space:nowrap;margin:0}
+.chd{padding:0 12px}
+.m{padding:3px 12px;gap:12px}
+.in{margin:0 12px 14px}
+.msgs{padding:12px 0 6px}
+}
 </style>
 </head>
 <body>
@@ -503,59 +691,58 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
     <button class="srv" title="Ders Çalışma">DÇ</button>
   </nav>
   <aside class="side">
-    <div class="ban">Gece Ekibi</div>
+<div class="srvhead"><span>Chiz</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
     <div class="list" id="list"></div>
     <div class="home-side" id="homeSide">
-      <input class="hs-search" id="hsSearch" placeholder="Arkadaşlarda ara…" aria-label="Arkadaşlarda ara">
-      <button class="hn on" id="hnFr"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Arkadaşlar</button>
-      <button class="hn" id="hnReq"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Arkadaş istekleri<span class="cnt" id="hnReqCnt" hidden>0</span></button>
-      <button class="hn" id="hnRooms"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Ses odaları</button>
-      <div class="hgrp"><span>ARKADAŞLAR — <b id="hsCnt">0</b></span><button id="hsAdd" title="Arkadaş ekle" aria-label="Arkadaş ekle">+</button></div>
+      <input class="hs-search" id="hsSearch" placeholder="Arkada&#351;larda ara..." aria-label="Arkada&#351;larda ara">
+      <button class="hn on" id="hnFr"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Arkada&#351;lar</button>
+      <button class="hn" id="hnReq"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Arkada&#351; istekleri<span class="cnt" id="hnReqCnt" hidden>0</span></button>
+      <button class="hn" id="hnRooms"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Ses odalar&#305;</button>
+      <div class="hgrp"><span>ARKADA&#350;LAR &mdash; <b id="hsCnt">0</b></span><button id="hsAdd" title="Arkada&#351; ekle" aria-label="Arkada&#351; ekle">+</button></div>
       <div class="hs-list" id="hsList"></div>
-      <div class="vbar" id="hsVoice" hidden><span id="hsVoiceTxt"></span><button id="hsBack">Odaya dön</button></div>
+      <div class="vbar" id="hsVoice" hidden><span id="hsVoiceTxt"></span><button id="hsBack">Odaya d&ouml;n</button></div>
     </div>
-    <div class="me"><div class="a">SN</div><div><b>Sen</b><div class="st">Çevrimiçi</div></div><button class="mb" id="meMic" aria-label="Mikrofon"></button><button class="mb" id="meDeaf" aria-label="Sesi kapat"></button><button class="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></div>
+    <div class="conn" id="conn"><i></i><span id="connStatus">Ba&#287;lan&#305;yor...</span></div>
+    <div class="vpanel" id="vpanel">
+      <div class="vcstat"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><div><b id="vcTitle">Ses kanal&#305;na kat&#305;l</b><span id="vcRoom">Ba&#287;l&#305; de&#287;ilsin</span></div></div>
+      <div class="vctl">
+        <button id="snap" title="Ekran g&ouml;r&uuml;nt&uuml;s&uuml;" aria-label="Ekran g&ouml;r&uuml;nt&uuml;s&uuml;">&#128247;</button>
+        <button id="cam" aria-pressed="false" aria-label="Kamera" title="Kamera"></button>
+        <button id="share" aria-pressed="false" aria-label="Ekran payla&#351;" title="Ekran payla&#351;"></button>
+        <button class="leave" id="leave" aria-label="Odadan ayr&#305;l" title="Ba&#287;lant&#305;y&#305; kes"></button>
+      </div>
+    </div>
+<div class="me"><div class="a">SN</div><div class="mn"><b>Sen</b><div class="st">&#199;evrimi&#231;i</div></div><button class="mb" id="mic" aria-pressed="false" aria-label="Mikrofonu kapat" title="Mikrofon"></button><button class="mb" id="deaf" aria-pressed="false" aria-label="Sa&#287;&#305;rla&#351;t&#305;r" title="Sesi kapat"></button><button class="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><button class="mb hid" id="meMic" aria-label="Mikrofon"></button><button class="mb hid" id="meDeaf" aria-label="Sesi kapat"></button></div>
   </aside>
   <main class="main">
+    <div class="memhead"><span>&Uuml;yeler</span><span id="memCount"></span></div>
+    <section class="screens" id="screens"></section>
+    <section class="stage" id="stage" aria-live="polite"></section>
+    <button class="chatToggle" id="chatToggle" aria-label="Sohbeti a&#231;"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
     <section class="home-main" id="homeMain">
-      <div class="hm-top"><h1>Arkadaşlar</h1>
-        <button class="ht on" data-t="online">Çevrimiçi</button><button class="ht" data-t="all">Tümü</button>
+      <div class="hm-top"><h1>Arkada&#351;lar</h1>
+        <button class="ht on" data-t="online">&#199;evrimi&#231;i</button><button class="ht" data-t="all">T&uuml;m&uuml;</button>
         <button class="ht" data-t="pending">Bekleyen<span class="cnt" id="htCnt" hidden>0</span></button>
-        <button class="ht add" data-t="add">Arkadaş ekle</button></div>
+        <button class="ht add" data-t="add">Arkada&#351; ekle</button></div>
       <div class="hm-body">
         <div id="hmList"></div>
         <div class="hadd" id="hmAdd" hidden>
-          <h2>Arkadaş ekle</h2><p class="st">Arkadaşının Chiz kodunu yaz, ona istek gitsin.</p>
-          <div class="codeRow"><input id="hmInput" maxlength="9" placeholder="K7QW-2M4X" aria-label="Arkadaş kodu"><button id="hmBtn">İstek gönder</button></div>
-          <h2 style="margin-top:26px">Senin kodun</h2><p class="st">Bu kodu arkadaşına ver.</p>
-          <div class="codeRow"><b id="hmCode">—</b><button id="hmCopy">Kopyala</button></div>
+          <h2>Arkada&#351; ekle</h2><p class="st">Arkada&#351;&#305;n&#305;n Chiz kodunu yaz, ona istek gitsin.</p>
+          <div class="codeRow"><input id="hmInput" maxlength="9" placeholder="K7QW-2M4X" aria-label="Arkada&#351; kodu"><button id="hmBtn">&#304;stek g&ouml;nder</button></div>
+          <h2 style="margin-top:26px">Senin kodun</h2><p class="st">Bu kodu arkada&#351;&#305;na ver.</p>
+          <div class="codeRow"><b id="hmCode">&mdash;</b><button id="hmCopy">Kopyala</button></div>
         </div>
       </div>
     </section>
-    <header class="top"><h1 id="title"></h1><span class="st" id="count"></span><span class="pill"><i></i><span id="ping">Bağlanıyor</span></span><span class="pill" id="qPill" style="font-size:10px;gap:4px"><span id="qLat">—</span><span id="qBw">—</span></span><button class="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></header>
-    <section class="screens" id="screens"></section>
-    <section class="stage" id="stage" aria-live="polite"></section>
-    <div class="dock">
-      <button id="mic" aria-pressed="false" aria-label="Mikrofonu kapat" title="Mikrofon"></button>
-      <button id="deaf" aria-pressed="false" aria-label="Sağırlaştır" title="Sesi kapat"></button>
-      <button id="cam" aria-pressed="false" aria-label="Kamera" title="Kamera"></button>
-      <button id="share" aria-pressed="false" aria-label="Ekran paylaş" title="Ekran paylaş"></button>
-      <button id="snap" aria-label="Ekran görüntüsü" title="Ekran görüntüsü al">📸</button>
-      <button class="leave" id="leave" aria-label="Odadan ayrıl" title="Odadan ayrıl"></button>
-      </div>
-    <div class="conn" id="conn">
-      <i></i><span id="connStatus">Bağlanıyor…</span>
-    </div>
-    <button class="chatToggle" id="chatToggle" aria-label="Sohbeti aç"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
   </main>
   <aside class="chat" id="chatP">
-    <div class="chd"><h3>Oda sohbeti</h3><button id="stBtn" title="Oda istatistikleri" aria-label="İstatistikler">📊</button><button id="csBtn" title="Mesajlarda ara" aria-label="Ara">🔍</button></div>
+    <div class="chd"><h3><svg class="hash" viewBox="0 0 24 24"><path d="M10 3L8 21M16 3l-2 18M3.5 8.5h17M3 15.5h17"/></svg><span id="title"></span></h3><span class="cnt2" id="count"></span><span class="sp"></span><span class="pill"><i></i><span id="ping">Ba&#287;lan&#305;yor</span></span><span class="pill q" id="qPill"><span id="qLat">&mdash;</span><span id="qBw">&mdash;</span></span><button id="stBtn" title="Oda istatistikleri" aria-label="&#304;statistikler">&#128202;</button><button id="csBtn" title="Mesajlarda ara" aria-label="Ara">&#128269;</button></div>
     <div class="statsbox" id="statsBox" hidden></div>
-    <input class="in csearch" id="cSearch" placeholder="Mesajlarda ara…" aria-label="Mesajlarda ara" hidden>
+    <input class="in csearch" id="cSearch" placeholder="Mesajlarda ara..." aria-label="Mesajlarda ara" hidden>
     <div class="msgs" id="msgs"></div>
     <div class="typing" id="typing" aria-live="polite"></div>
-    <div class="repbar" id="repbar" hidden><span id="repTxt"></span><button id="repX" aria-label="Yanıtı kaldır">✕</button></div>
-    <input class="in" id="in" placeholder="Bir mesaj yaz ve Enter'a bas" aria-label="Mesaj yaz">
+    <div class="repbar" id="repbar" hidden><span id="repTxt"></span><button id="repX" aria-label="Yan&#305;t&#305; kald&#305;r">&#10005;</button></div>
+    <input class="in" id="in" placeholder="SOHBET KANALINA MESAJ G&Ouml;NDER" aria-label="Mesaj yaz">
   </aside>
 </div>
 <div class="ov set" id="set" hidden><div class="box wide setbox">
@@ -809,14 +996,16 @@ function icons() {
   $("leave").innerHTML = I.leave;
 }
 function list() {
-  const mini = (u, flat) => `<div class="mini ${flat ? "flat" : ""}" data-id="${u.id}"><b ${bg(u)}>${safeImg(u.avatar) ? "" : esc(u.name[0] || "?")}</b>${esc(u.name)}<i class="dot ${stc(u)}"></i></div>`;
+const spk = '<svg class="ci" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+  const mini = (u, flat) => '<div class="mini' + (flat ? ' flat' : '') + '" data-id="' + u.id + '"><b ' + bg(u) + '>' + (safeImg(u.avatar) ? '' : esc(u.name[0] || '?')) + '</b><span>' + esc(u.name) + '</span><i class="dot ' + stc(u) + '"></i></div>';
+  const grp = (t, extra) => '<div class="grp"><span>' + t + '</span>' + (extra || '') + '</div>';
   const nr = nrOpen
-    ? `<div class="nrrow"><input id="nrIn" maxlength="24" placeholder="Oda adı (Enter)" aria-label="Oda adı"><button data-nrok="1">Ekle</button><button class="x" data-nrx="1" aria-label="Vazgeç">✕</button></div>`
-    : `<button class="nr" data-nr="1">＋ Yeni oda oluştur</button>`;
-  $("list").innerHTML = '<div class="grp">Ses odaları</div>' + ROOMS.map((r, i) =>
-    `<button class="ch ${r === room ? "on" : ""}" data-i="${i}">🔊 ${esc(r)}</button>` + (RS[r] || []).map(u => mini(u)).join("")).join("")
+    ? '<div class="nrrow"><input id="nrIn" maxlength="24" placeholder="Oda ad&#305; (Enter)" aria-label="Oda ad&#305;"><button data-nrok="1">Ekle</button><button class="x" data-nrx="1" aria-label="Vazge&#231;">&#10005;</button></div>'
+    : '<button class="nr" data-nr="1">Yeni oda olu&#351;tur</button>';
+  $("list").innerHTML = grp('SES KANALLARI', '<button class="gtool" data-nr="1" title="Oda olu&#351;tur" aria-label="Oda olu&#351;tur">+</button>') + ROOMS.map((r, i) =>
+    '<button class="ch ' + (r === room ? 'on' : '') + '" data-i="' + i + '" title="' + esc(r) + '">' + spk + '<span>' + esc(r) + '</span></button>' + (RS[r] || []).map(u => mini(u)).join('')).join('')
     + nr
-    + `<div class="grp">Çevrimiçi — ${ONL.length}</div>` + ONL.map(u => mini(u, true)).join("");
+    + grp('&#199;EVR&#304;M&#304;&#199;&#304; \u2014 ' + ONL.length) + ONL.map(u => mini(u, true)).join('');
     if (nrOpen) { const el = $("nrIn"); if (el) { el.value = nrVal; el.focus(); } }
   applyNameStyle();
 }
@@ -827,6 +1016,14 @@ function setTitle(t) {
   setTimeout(() => { h.textContent = t; h.classList.remove("swap"); }, 150);
 }
 function stage() {
+const vp = $("vpanel"), mc = $("memCount");
+  if (vp) {
+    vp.classList.toggle("off", !room);
+    const vt = $("vcTitle"), vr = $("vcRoom");
+    if (vt) vt.textContent = room ? "Ses Ba\u011flant\u0131s\u0131 Kuruldu" : "Ses kanal\u0131na kat\u0131l";
+    if (vr) vr.textContent = room || "Ba\u011fl\u0131 de\u011filsin";
+  }
+  if (mc) mc.textContent = room ? " \u2014 " + ((RS[room] || []).length) : "";
   if (!room) {
     setTitle("Bir oda seç"); $("count").textContent = "";
     $("stage").innerHTML = '<div class="empty"><div class="ei"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h2>Bir oda seç</h2><p>Soldaki listeden bir ses odasına katıl.</p></div>';
@@ -1148,7 +1345,7 @@ icons();
 
 
 // ===== Ayarlar, mikrofon hattı, sesler =====
-const DEF = { mic: "", spk: "", ns: true, echo: true, agc: false, gate: 0, gateMode: "auto", hp: "", remote: false, vol: 100, ptt: false, pttKey: "Space", afk: false, noti: true, deskNoti: false, view: "grid", preset: "", theme: "dark", accent: "#ff5c93",
+const DEF = { mic: "", spk: "", ns: true, echo: true, agc: false, gate: 0, gateMode: "auto", hp: "", remote: false, vol: 100, ptt: false, pttKey: "Space", pttLock: false, cam: "", music: false, pttCode: null, pttLabel: "", afk: false, noti: true, deskNoti: false, view: "grid", preset: "", theme: "dark", accent: "#ff5c93",
   // Arka plan
   bgType: "none", bgImage: "", bgBlur: 0, bgDark: 0, bgPerf: false,
   // İsim stilleri
@@ -2016,6 +2213,7 @@ function renderPcard(u, e) {
 $("stage").addEventListener("click", e => {
   const card = e.target.closest(".p");
   if (!card || e.target.closest(".volbadge")) return;
+  e.stopPropagation(); // belge tiklama dinleyicisi karti hemen kapatmasin
   const id = card.dataset.id;
   const u = (RS[room] || []).find(x => x.id === id);
   if (!u) return;
@@ -2404,8 +2602,7 @@ $("snap").onclick = () => {
   lockLabel.style.cssText = "margin-top:4px;font-size:11px;color:var(--mut)";
   lockLabel.innerHTML = '<input type="checkbox" id="sPttLock"> Kilit modu (tuşa basınca PTT aç/kapat — basip tutmak gerekmez)';
   pttLabel.after(lockLabel);
-  S.pttLock = false;
-  $("sPttLock").onchange = e => { S.pttLock = e.target.checked; saveS(); };
+    $("sPttLock").onchange = e => { S.pttLock = e.target.checked; saveS(); };
   document.addEventListener("keydown", e => {
     if (!S.ptt || !S.pttKey || !S.pttLock || e.repeat) return;
     const t = e.target;
