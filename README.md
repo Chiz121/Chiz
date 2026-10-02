@@ -15,3 +15,4 @@ https veya localhost olmalı. İnternete açmak için sunucuyu HTTPS arkasına k
 - Ses eşten eşe (mesh) çalışır, oda başına ~6 kişiye kadar rahat gider.
 - Bazı ağlarda (katı NAT) TURN sunucusu gerekir (coturn). `public/index.html` içindeki ICE listesine eklenir.
 - Odalar `server.js` başındaki ROOMS listesinden değişir.
+- Ayarlar'daki sürüm numarası `package.json` dosyasından, güncel sürüm notları `public/releases.json` dosyasından gelir. Yeni özellik eklerken kullanıcıya gösterilecek kısa notu `highlights` listesine ekleyin; metin uygulamada otomatik güncellenir. Yeni sürüm yayımlarken ayrıca `package.json` sürümünü artırın.

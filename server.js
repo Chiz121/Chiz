@@ -2,6 +2,8 @@ const http = require("http"), fs = require("fs"), path = require("path");
 const { WebSocketServer } = require("ws");
 const PORT = process.env.PORT || 3000;
 const PUB = path.join(__dirname, "public");
+const APP_VERSION = require("./package.json").version;
+const RELEASE_INFO = require("./public/releases.json");
 const ROOMS = ["Genel sohbet", "Oyun sesi", "Sessiz çalışma", "Film gecesi"];
 let ICE_SERVERS = null; // Render'da ICE_SERVERS ortam değişkeni (JSON) ile TURN eklenir
 try { if (process.env.ICE_SERVERS) ICE_SERVERS = JSON.parse(process.env.ICE_SERVERS); } catch { console.log("ICE_SERVERS geçerli bir JSON değil"); }
@@ -11,6 +13,11 @@ const server = http.createServer((req, res) => {
   let url;
   try { url = decodeURIComponent(req.url.split("?")[0]); } catch { res.writeHead(400); return res.end(); }
   if (url === "/health") { res.writeHead(200, { "Content-Type": "text/plain" }); return res.end("ok"); }
+  if (url === "/api/app-info") {
+    if (req.method !== "GET") { res.writeHead(405, { Allow: "GET" }); return res.end(); }
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+    return res.end(JSON.stringify({ version: APP_VERSION, title: RELEASE_INFO.title, highlights: RELEASE_INFO.highlights }));
+  }
   if (url === "/") url = "/index.html";
   const file = path.join(PUB, url);
   if (!file.startsWith(PUB + path.sep)) { res.writeHead(403); return res.end(); }
