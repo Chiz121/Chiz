@@ -27,14 +27,14 @@ function makeSplash() {
   const html = `<!doctype html><meta charset="utf-8"><style>
 html,body{margin:0;height:100%;background:#0f0c1a;color:#f3efff;font:600 15px system-ui,sans-serif;display:grid;place-items:center;overflow:hidden;-webkit-app-region:drag}
 .w{text-align:center}
-.l{width:84px;height:84px;margin:0 auto 14px;border-radius:26px;background:linear-gradient(135deg,#ff5c93,#8a5cf5);display:grid;place-items:center;box-shadow:0 10px 40px rgba(255,92,147,.45);animation:pop .7s cubic-bezier(.2,.9,.3,1.3)}
+.l{width:84px;height:84px;margin:0 auto 14px;border-radius:26px;background:#000;display:grid;place-items:center;box-shadow:0 10px 40px rgba(0,0,0,.4);animation:pop .7s cubic-bezier(.2,.9,.3,1.3)}
 path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:d 1.1s .3s ease-out forwards}
 h1{margin:0;font-size:34px;letter-spacing:2px}
 p{margin:6px 0 0;color:#9a90bd;font-weight:400;font-size:13px}
 .b{width:160px;height:4px;border-radius:4px;background:#2b2250;margin:18px auto 0;overflow:hidden}
-.b i{display:block;height:100%;width:40%;border-radius:4px;background:#ff5c93;animation:m 1.2s ease-in-out infinite alternate}
+.b i{display:block;height:100%;width:40%;border-radius:4px;background:#fff;animation:m 1.2s ease-in-out infinite alternate}
 @keyframes pop{from{transform:scale(.4);opacity:0}}@keyframes d{to{stroke-dashoffset:0}}@keyframes m{to{margin-left:60%}}
-</style><div class=w><div class=l><svg width=52 height=52 viewBox="0 0 52 52"><path pathLength=100 d="M8 36c8-20 12 8 18-12s10 6 18-12"/></svg></div><h1>Chiz</h1><p id=t>Bağlanıyor…</p><div class=b><i></i></div></div>
+</style><div class=w><div class=l><svg width=52 height=52 viewBox="0 0 52 52"><path d="M36 10a16 16 0 1 0 0 32" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div><h1>Chiz</h1><p id=t>Bağlanıyor…</p><div class=b><i></i></div></div>
 <script>setTimeout(()=>{document.getElementById("t").textContent="Sunucu uyanıyor, biraz sürebilir…"},8000);setTimeout(()=>{document.getElementById("t").textContent="Bağlantı sorunlu olabilir, denemeye devam ediyoruz…"},25000);setTimeout(()=>{document.getElementById("t").textContent="Pencere birazdan açılacak…"},50000)</script>`;
   const w = new BrowserWindow({ width: 420, height: 300, frame: false, resizable: false, alwaysOnTop: true, skipTaskbar: true, backgroundColor: "#0f0c1a" });
   w.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(html));
@@ -172,7 +172,7 @@ app.whenReady().then(() => {
   });
   const win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 900, minHeight: 600, show: false,
-    backgroundColor: "#0f0c1a", title: "Chiz", frame: false, autoHideMenuBar: true,
+    backgroundColor: "#0f0c1a", title: "Chiz", icon: path.join(__dirname, "build", "icon.png"), frame: false, autoHideMenuBar: true,
     webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
   win.setMenuBarVisibility(false);
@@ -194,6 +194,11 @@ app.whenReady().then(() => {
   ipcMain.on("chiz-win-min", () => win.minimize());
   ipcMain.on("chiz-win-max", () => { win.isMaximized() ? win.unmaximize() : win.maximize(); });
   ipcMain.on("chiz-win-close", () => { if (!quitting && tray) win.hide(); else app.quit(); }); // tepsi yoksa gizlenip kaybolmasın
+  ipcMain.handle("chiz-fullscreen", (e, enabled) => {
+    if (e.sender !== win.webContents || e.senderFrame !== win.webContents.mainFrame || typeof enabled !== "boolean") return false;
+    win.setFullScreen(enabled);
+    return true;
+  });
 
   // ===== Genel (global) bas-konuş: oyun açıkken de çalışır =====
   // uiohook-napi yüklü değilse özellik sessizce kapalı kalır (sadece pencere odaktayken tuş çalışır).
@@ -274,41 +279,12 @@ app.whenReady().then(() => {
 
   // ===== Sistem tepsisi =====
   // Pencere kapatılınca uygulama kapanmaz, tepside arka planda durur.
-  function makeTrayPng() {
-    const zlib = require("zlib");
-    const w = 32, h = 32;
-    const raw = Buffer.alloc((w * 4 + 1) * h);
-    for (let y = 0; y < h; y++) {
-      const row = y * (w * 4 + 1);
-      raw[row] = 0;
-      for (let x = 0; x < w; x++) {
-        const dx = x - 15.5, dy = y - 15.5, i = row + 1 + x * 4;
-        const inside = Math.sqrt(dx * dx + dy * dy) <= 14;
-        raw[i] = 255; raw[i + 1] = 92; raw[i + 2] = 147; raw[i + 3] = inside ? 255 : 0; // RGBA pembe
-      }
-    }
-    const tbl = [];
-    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; tbl[n] = c >>> 0; }
-    const crc32 = b => { let c = 0xffffffff; for (const x of b) c = tbl[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
-    const chunk = (type, data) => {
-      const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-      const td = Buffer.concat([Buffer.from(type), data]);
-      const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td));
-      return Buffer.concat([len, td, crc]);
-    };
-    const ihdr = Buffer.alloc(13);
-    ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
-    return Buffer.concat([
-      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-      chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(raw)), chunk("IEND", Buffer.alloc(0))
-    ]);
-  }
   let tray = null, quitting = false;
   // Güncelleme kurulumu / Windows kapanışı tepsiye gizlenmeye takılmasın
   app.on("before-quit", () => { quitting = true; });
   win.on("session-end", () => { quitting = true; });
   try {
-    const img = nativeImage.createFromBuffer(makeTrayPng());
+    const img = nativeImage.createFromPath(path.join(__dirname, "build", "icon.png")).resize({ width: 32, height: 32 });
     if (!img.isEmpty()) {
       tray = new Tray(img);
       tray.setToolTip("Chiz — sesli sohbet");

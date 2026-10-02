@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld("chizDesktop", {
   min: () => ipcRenderer.send("chiz-win-min"),
   max: () => ipcRenderer.send("chiz-win-max"),
   close: () => ipcRenderer.send("chiz-win-close"),
+  setFullscreen: enabled => ipcRenderer.invoke("chiz-fullscreen", enabled === true),
   fixMic: () => ipcRenderer.invoke("fix-mic"),
   openScripts: () => ipcRenderer.send("open-script"),
   getAutostart: () => ipcRenderer.invoke("chiz-get-autostart"),

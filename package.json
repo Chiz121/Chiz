@@ -27,6 +27,7 @@
       "main.js",
       "server.js",
       "app-config.json",
+      "build/icon.png",
       "public/**",
       "scripts/**"
     ],

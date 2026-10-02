@@ -1,6 +1,6 @@
 /* Chiz Service Worker — basit cache stratejisi */
-const CACHE = "chiz-v1";
-const ASSETS = ["/", "/manifest.json", "/picker.html", "/rnnoise/index.js", "/rnnoise/workletProcessor.js", "/rnnoise/rnnoise.wasm", "/rnnoise/rnnoise_simd.wasm", "/rnnoise/gtcrn.wasm", "/rnnoise/gtcrn/workletProcessor.js"];
+const CACHE = "chiz-v2";
+const ASSETS = ["/", "/manifest.json", "/icon.png", "/icon-192.png", "/picker.html", "/rnnoise/index.js", "/rnnoise/workletProcessor.js", "/rnnoise/rnnoise.wasm", "/rnnoise/rnnoise_simd.wasm", "/rnnoise/gtcrn.wasm", "/rnnoise/gtcrn/workletProcessor.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
