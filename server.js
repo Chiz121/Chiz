@@ -159,7 +159,7 @@ wss.on("connection", ws => {
       leaveRoom(c);
       const others = members(m.room);
       c.room = m.room;
-      send(ws, { t: "joined", room: m.room, peers: others.map(o => ({ id: o.id, name: o.name })) });
+      send(ws, { t: "joined", room: m.room, peers: others.map(o => ({ id: o.id, name: o.name, talking: !!o.talkOn })) });
       send(ws, { t: "chat-hist", room: m.room, msgs: (hist.get(m.room) || []).slice(-50) });
       others.forEach(o => send(o.ws, { t: "peer-join", id: c.id, name: c.name }));
       broadcastRooms(); notifyPresence(c.code);
@@ -191,9 +191,13 @@ wss.on("connection", ws => {
       const i = h.findIndex(x => x.mid === m.mid && x.uid === c.id);
       if (i >= 0) { h.splice(i, 1); members(c.room).forEach(o => send(o.ws, { t: "chat-del", mid: m.mid })); }
     } else if (m.t === "talking" && c.room) {
-      flushTalk(c);
-      c.talkOn = !!m.on;
-      c.talkTs = Date.now();
+      const on = !!m.on;
+      if (c.talkOn !== on) {
+        flushTalk(c);
+        c.talkOn = on;
+        c.talkTs = Date.now();
+        members(c.room).filter(o => o !== c).forEach(o => send(o.ws, { t: "talking", id: c.id, on }));
+      }
     } else if (m.t === "room-stats" && c.room) {
       const st = DB.stats[c.room] || {};
       const rows = Object.entries(st).map(([k, sec]) => ({ name: DB.names[k] || k, sec }))
