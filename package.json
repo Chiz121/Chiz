@@ -22,6 +22,7 @@
   "build": {
     "appId": "com.chiz.app",
     "productName": "Chiz",
+    "npmRebuild": false,
     "files": [
       "main.js",
       "server.js",
