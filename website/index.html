@@ -403,102 +403,169 @@
     .profile-ring { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid rgba(102, 201, 244, .65); border-radius: 50%; box-shadow: 0 0 18px rgba(102, 201, 244, .19), inset 0 0 12px rgba(102, 201, 244, .12); }
     .noise-tag { padding: 7px 9px; border: 1px solid rgba(138, 226, 192, .15); border-radius: 8px; background: rgba(138, 226, 192, .06); color: #a4dfc6; font-size: 9px; }
 
-    .moments-section { padding: 116px 0 122px; }
-    .moments-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .moment-card {
+    .story-section {
       position: relative;
-      min-height: 310px;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 26px;
-      border: 1px solid var(--line);
-      border-radius: 15px;
-      background:
-        radial-gradient(ellipse at 80% 12%, var(--moment-glow, rgba(45, 122, 160, .19)), transparent 55%),
-        linear-gradient(145deg, #131a21, #0c1015 75%);
-      overflow: hidden;
-    }
-    .moment-card::before, .moment-card::after { position: absolute; content: ""; pointer-events: none; }
-    .moment-card::before {
-      top: 30px;
-      right: 28px;
-      width: 100px;
-      height: 100px;
-      border: 1px solid rgba(137, 207, 237, .15);
-      border-radius: 50%;
-      box-shadow: 0 0 0 14px rgba(137, 207, 237, .025), 0 0 0 30px rgba(137, 207, 237, .02);
-    }
-    .moment-card::after {
-      top: 63px;
-      right: 62px;
-      width: 31px;
-      height: 31px;
-      border: 1px solid rgba(137, 207, 237, .3);
-      border-radius: 10px;
-      background: rgba(102, 201, 244, .13);
-      box-shadow: 0 0 28px rgba(102, 201, 244, .15);
-      transform: rotate(12deg);
-    }
-    .moment-card:nth-child(2) { --moment-glow: rgba(82, 100, 157, .2); }
-    .moment-card:nth-child(3) { --moment-glow: rgba(54, 143, 117, .16); }
-    .moment-mark {
-      position: absolute;
-      top: 56px;
-      right: 57px;
-      z-index: 1;
-      display: grid;
-      width: 42px;
-      height: 42px;
-      place-items: center;
-      border-radius: 50%;
-      background: #131c24;
-      color: var(--blue);
-      font-size: 17px;
-    }
-    .moment-kicker { margin-bottom: 9px; color: var(--blue); font-size: 10px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
-    .moment-card h3 { margin-bottom: 9px; font-size: 25px; }
-    .moment-card p { max-width: 300px; margin-bottom: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
-
-    .rooms-section {
-      position: relative;
-      padding: 110px 0;
+      padding: 112px 0 118px;
       border-block: 1px solid var(--line);
-      background: linear-gradient(110deg, rgba(15, 24, 32, .76), rgba(10, 14, 19, .75));
+      background:
+        radial-gradient(ellipse at 82% 48%, rgba(105, 72, 157, .15), transparent 38rem),
+        linear-gradient(110deg, rgba(15, 19, 28, .9), rgba(10, 13, 18, .92));
       overflow: hidden;
     }
-    .rooms-section::after {
+    .story-section::before {
       position: absolute;
-      top: -35%;
-      right: -20%;
-      width: 60%;
+      top: -38%;
+      right: -18%;
+      width: 62%;
       aspect-ratio: 1;
+      border: 1px solid rgba(218, 161, 208, .08);
       border-radius: 50%;
-      background: rgba(36, 117, 158, .12);
-      filter: blur(90px);
+      box-shadow: 0 0 0 38px rgba(218, 161, 208, .018), 0 0 0 86px rgba(218, 161, 208, .012);
       content: "";
       pointer-events: none;
     }
-    .rooms-layout { position: relative; z-index: 1; display: grid; grid-template-columns: .82fr 1.18fr; align-items: center; gap: 70px; }
-    .rooms-copy h2 { margin: 14px 0; font-size: clamp(39px, 4.7vw, 57px); line-height: 1.05; }
-    .rooms-copy p { max-width: 420px; color: var(--muted); }
-    .room-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .room-card {
-      min-height: 145px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 17px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: rgba(8, 12, 17, .76);
-      transition: border-color .2s ease, transform .2s ease;
+    .story-section > .wrap { position: relative; z-index: 1; }
+    .story-heading { max-width: 760px; margin-bottom: 45px; }
+    .story-heading h2 { margin: 14px 0; font-size: clamp(40px, 5.2vw, 64px); line-height: 1.02; }
+    .story-heading p { max-width: 590px; margin-bottom: 0; color: var(--muted); }
+    .story-layout { display: grid; grid-template-columns: minmax(230px, .7fr) minmax(0, 1.3fr); align-items: center; gap: clamp(32px, 6vw, 76px); }
+    .story-copy { min-width: 0; }
+    .story-intro { margin-bottom: 22px; color: #aeb9c5; font-size: 13px; line-height: 1.75; }
+    .story-tabs { display: grid; gap: 8px; }
+    .story-tab {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 37px 1fr 18px;
+      align-items: center;
+      gap: 11px;
+      padding: 11px;
+      border: 1px solid rgba(193, 212, 232, .11);
+      border-radius: 11px;
+      background: rgba(6, 10, 15, .38);
+      color: var(--muted);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .2s ease, background .2s ease, transform .2s var(--ease), color .2s ease;
     }
-    .room-card:hover { transform: translateY(-3px); border-color: rgba(102, 201, 244, .38); }
-    .room-card svg { width: 19px; height: 19px; color: var(--blue); }
-    .room-card strong { display: block; color: #e3ebf2; font-size: 13px; }
-    .room-card span { color: #8794a0; font-size: 10px; }
-    .rooms-footnote { margin: 18px 0 0; color: var(--dim); font-size: 11px; }
+    .story-tab:hover { transform: translateX(3px); border-color: rgba(218, 161, 208, .35); color: var(--text); }
+    .story-tab:focus-visible { outline: 2px solid #d9a3d1; outline-offset: 3px; }
+    .story-tab[aria-selected="true"] { border-color: rgba(218, 161, 208, .48); background: linear-gradient(100deg, rgba(118, 75, 137, .25), rgba(68, 89, 132, .12)); color: var(--text); }
+    .story-tab-icon { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid rgba(218, 161, 208, .19); border-radius: 9px; background: rgba(218, 161, 208, .08); color: #e4b7dc; }
+    .story-tab-icon svg { width: 17px; height: 17px; }
+    .story-tab-copy strong, .story-tab-copy small { display: block; }
+    .story-tab-copy strong { color: #e8edf2; font-size: 12px; font-weight: 700; }
+    .story-tab-copy small { margin-top: 2px; color: #85919e; font-size: 10px; }
+    .story-tab-arrow { color: #d9a3d1; font-size: 17px; opacity: 0; transform: translateX(-3px); transition: opacity .2s ease, transform .2s ease; }
+    .story-tab[aria-selected="true"] .story-tab-arrow { opacity: 1; transform: none; }
+    .story-panels { min-height: 146px; margin-top: 21px; }
+    .story-panel[hidden] { display: none; }
+    .story-panel h3 { margin: 0 0 8px; font-size: 23px; line-height: 1.12; letter-spacing: -.035em; }
+    .story-panel p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.75; }
+    .story-panel .story-detail { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: #c6a9cc; font-size: 10px; font-weight: 650; }
+    .story-panel .story-detail::before { width: 17px; height: 1px; background: currentColor; content: ""; }
+    .story-demo-wrap { position: relative; min-width: 0; width: 100%; }
+    .story-demo-wrap::before {
+      position: absolute;
+      inset: 9% -5% -9% 7%;
+      border-radius: 50%;
+      background: rgba(160, 91, 155, .18);
+      filter: blur(50px);
+      content: "";
+      pointer-events: none;
+    }
+    .story-demo-caption { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 2px 10px; color: #aeb9c5; font-size: 10px; }
+    .story-demo-caption span:first-child { display: inline-flex; align-items: center; gap: 8px; }
+    .story-demo-caption span:first-child::before { width: 7px; height: 7px; border-radius: 50%; background: #d995cb; box-shadow: 0 0 12px rgba(217, 149, 203, .6); content: ""; }
+    .story-demo-caption small { color: #77828e; font-size: 9px; }
+    .demo-window {
+      --app-bg: #f2eefb;
+      --app-rail: #e4ddf5;
+      --app-panel: #eae5f7;
+      --app-card: #fff;
+      --app-line: #d3c9ec;
+      --app-text: #1f1836;
+      --app-muted: #6d6488;
+      --app-pink: #e8336f;
+      --app-blue: #2f7fd1;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(228, 214, 245, .34);
+      border-radius: 16px;
+      background: var(--app-bg);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, .42), 0 0 0 7px rgba(255, 255, 255, .025);
+      color: var(--app-text);
+      font-family: var(--body);
+    }
+    .demo-window.scene-change { animation: demo-arrive .28s var(--ease); }
+    @keyframes demo-arrive { from { opacity: .82; transform: translateY(5px) scale(.995); } }
+    .demo-topbar { height: 42px; display: flex; align-items: center; gap: 6px; padding: 0 13px; border-bottom: 1px solid var(--app-line); background: rgba(255, 255, 255, .5); }
+    .demo-dot { width: 7px; height: 7px; border-radius: 50%; background: #cfbfdc; }
+    .demo-brand { display: inline-flex; align-items: center; gap: 7px; margin-left: 8px; color: #55496c; font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+    .demo-brand-mark { width: 19px; height: 19px; display: grid; place-items: center; border-radius: 6px; background: #08090d; color: white; font-size: 10px; }
+    .demo-window-label { margin-left: auto; color: #7d7293; font-size: 8px; font-weight: 700; letter-spacing: .08em; }
+    .demo-layout { min-height: 370px; display: grid; grid-template-columns: 47px minmax(112px, .62fr) minmax(170px, 1.1fr) minmax(150px, .82fr); }
+    .demo-rail { display: flex; flex-direction: column; align-items: center; gap: 11px; padding: 13px 0; background: var(--app-rail); }
+    .demo-rail-mark,.demo-rail-item { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 10px; background: #fff; color: #786a92; font-size: 10px; font-weight: 800; }
+    .demo-rail-mark { border-radius: 9px; background: #08090d; color: white; font-size: 13px; }
+    .demo-rail-rule { width: 19px; height: 1px; background: #cec3e1; }
+    .demo-rail-item.is-active { background: var(--app-pink); color: white; }
+    .demo-sidebar { min-width: 0; padding: 13px 9px; border-right: 1px solid var(--app-line); background: var(--app-panel); }
+    .demo-side-title { margin: 0 0 7px; color: #897e9c; font-size: 8px; font-weight: 800; letter-spacing: .1em; }
+    .demo-room { display: flex; align-items: center; gap: 6px; padding: 7px 6px; border-radius: 7px; color: var(--app-muted); font-size: 8px; white-space: nowrap; }
+    .demo-room::before { width: 6px; height: 6px; border-radius: 50%; background: #afa3c4; content: ""; }
+    .demo-room.is-active { background: white; color: var(--app-text); font-weight: 700; }
+    .demo-room.is-active::before { background: var(--app-pink); box-shadow: 0 0 0 3px rgba(232, 51, 111, .12); }
+    .demo-side-spacer { height: 17px; }
+    .demo-friend { display: flex; align-items: center; gap: 6px; padding: 5px 4px; color: var(--app-muted); font-size: 8px; }
+    .demo-avatar { width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(140deg, #8d67d8, #5d55ab); color: white; font-size: 8px; font-weight: 800; }
+    .demo-avatar.pink { background: linear-gradient(140deg, #f078a1, #bf3568); }
+    .demo-avatar.blue { background: linear-gradient(140deg, #62b7e5, #3979bd); }
+    .demo-avatar.green { background: linear-gradient(140deg, #72c9a7, #3e8b77); }
+    .demo-main { min-width: 0; display: flex; flex-direction: column; padding: 14px 13px; background: var(--app-bg); }
+    .demo-main-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--app-line); }
+    .demo-main-head strong { overflow: hidden; color: var(--app-text); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .demo-connected { display: inline-flex; flex: none; align-items: center; gap: 4px; color: #308a68; font-size: 7px; font-weight: 800; }
+    .demo-connected::before { width: 5px; height: 5px; border-radius: 50%; background: #2fc28c; content: ""; }
+    .demo-people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 18px 0; }
+    .demo-person { min-width: 0; min-height: 118px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--app-line); border-radius: 13px; background: linear-gradient(160deg, #fff, #f6f3fc); }
+    .demo-person.is-speaking { border-color: rgba(232, 51, 111, .54); box-shadow: 0 5px 17px rgba(232, 51, 111, .12); }
+    .demo-person .demo-avatar { width: 42px; height: 42px; font-size: 13px; }
+    .demo-person.is-speaking .demo-avatar { box-shadow: 0 0 0 4px rgba(232, 51, 111, .14), 0 0 0 6px rgba(232, 51, 111, .25); }
+    .demo-person strong { max-width: 90%; overflow: hidden; color: #443956; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+    .demo-person small { color: #897e9c; font-size: 7px; }
+    .demo-audio { height: 35px; display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: auto; border: 1px solid rgba(47, 127, 209, .13); border-radius: 8px; background: rgba(47, 127, 209, .05); }
+    .demo-audio i { width: 3px; height: var(--bar-height); border-radius: 4px; background: linear-gradient(#e8336f, #7b6ce0); opacity: .76; }
+    .demo-dock { display: flex; justify-content: center; gap: 6px; padding-top: 10px; }
+    .demo-control { width: 25px; height: 25px; display: grid; place-items: center; border: 1px solid var(--app-line); border-radius: 8px; background: white; color: #615472; font-size: 10px; }
+    .demo-control.leave { border-color: transparent; background: var(--app-pink); color: white; }
+    .demo-share { min-height: 190px; display: none; place-items: center; margin: 17px 0; overflow: hidden; border: 1px solid #d8c8e9; border-radius: 11px; background: linear-gradient(140deg, #252044, #3f326b 48%, #cf6799); }
+    .demo-window[data-scene="share"] .demo-people { display: none; }
+    .demo-window[data-scene="share"] .demo-share { display: grid; }
+    .demo-share-card { width: 65%; padding: 12px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 8px; background: rgba(13, 12, 29, .74); box-shadow: 0 12px 35px rgba(0, 0, 0, .3); color: white; }
+    .demo-share-lines { display: grid; gap: 5px; margin-top: 10px; }
+    .demo-share-lines i { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .24); }
+    .demo-share-lines i:nth-child(2) { width: 72%; }
+    .demo-share-lines i:nth-child(3) { width: 48%; }
+    .demo-share-card small { color: #d9cce8; font-size: 7px; }
+    .demo-chat { min-width: 0; display: flex; flex-direction: column; border-left: 1px solid var(--app-line); background: var(--app-panel); }
+    .demo-chat-head { padding: 14px 11px 11px; border-bottom: 1px solid var(--app-line); color: #54496a; font-size: 9px; font-weight: 800; }
+    .demo-messages { display: grid; align-content: start; gap: 13px; padding: 13px 10px; }
+    .demo-message { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; gap: 6px; }
+    .demo-message .demo-avatar { width: 20px; height: 20px; font-size: 7px; }
+    .demo-message strong { color: #443956; font-size: 7px; }
+    .demo-message p { margin: 2px 0 0; color: #726785; font-size: 7px; line-height: 1.55; }
+    .demo-message time { margin-left: 4px; color: #9a90aa; font-size: 6px; }
+    .demo-input { min-height: 28px; margin: auto 9px 10px; padding: 7px; border: 1px solid var(--app-line); border-radius: 7px; background: white; color: #9a90aa; font-size: 7px; }
+    .demo-direct { min-height: 280px; display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; padding: 16px 10px; text-align: center; }
+    .demo-window[data-scene="message"] .demo-people,.demo-window[data-scene="message"] .demo-share,.demo-window[data-scene="message"] .demo-audio,.demo-window[data-scene="message"] .demo-dock,.demo-window[data-scene="message"] .demo-chat { display: none; }
+    .demo-window[data-scene="message"] .demo-direct { display: flex; }
+    .demo-direct .demo-avatar { width: 49px; height: 49px; font-size: 15px; box-shadow: 0 0 0 6px rgba(232, 51, 111, .09); }
+    .demo-direct strong { margin-top: 12px; font-size: 10px; }
+    .demo-direct p { max-width: 210px; margin: 7px 0 13px; color: var(--app-muted); font-size: 8px; line-height: 1.6; }
+    .demo-direct-thread { width: 100%; display: grid; gap: 7px; padding: 10px; border: 1px solid var(--app-line); border-radius: 9px; background: white; text-align: left; }
+    .demo-direct-thread i { width: 82%; height: 5px; border-radius: 5px; background: #e8e1f2; }
+    .demo-direct-thread i:nth-child(2) { width: 55%; margin-left: auto; background: #f6cddd; }
+    .demo-direct-thread i:nth-child(3) { width: 68%; }
 
     .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; counter-reset: step; }
     .step { position: relative; padding-top: 22px; border-top: 1px solid var(--line); counter-increment: step; }
@@ -619,10 +686,12 @@
       .chip-b { right: 4%; }
       .feature-card { grid-column: span 6; }
       .feature-card.wide { grid-column: span 6; }
-      .moments-grid { grid-template-columns: 1fr 1fr; }
-      .moment-card:last-child { grid-column: span 2; min-height: 250px; }
-      .rooms-layout { grid-template-columns: 1fr; gap: 32px; }
-      .room-cards { max-width: 700px; }
+      .story-layout { grid-template-columns: 1fr; gap: 26px; }
+      .story-copy { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 0 26px; }
+      .story-intro { grid-column: 1 / -1; max-width: 620px; }
+      .story-tabs { grid-column: 1; }
+      .story-panels { grid-column: 2; grid-row: 2; min-height: 0; margin-top: 0; }
+      .story-demo-wrap { max-width: 720px; margin-inline: auto; }
       .about-panel { grid-template-columns: .6fr 1.4fr; gap: 35px; }
       .control-panel { grid-template-columns: 1fr; gap: 29px; }
     }
@@ -633,7 +702,7 @@
       .brand-mark { width: 31px; height: 31px; }
       .nav-links { gap: 15px; }
       .nav-links a { font-size: 11px; }
-      .nav-links li:nth-child(2) { display: none; }
+      .nav-links li:nth-child(2), .nav-links li:nth-child(3), .nav-links li:nth-child(4) { display: none; }
       .nav-cta { min-height: 36px; padding-inline: 11px; font-size: 10px; }
       .hero { padding: 65px 0 66px; }
       h1 { font-size: clamp(49px, 15vw, 76px); }
@@ -657,21 +726,37 @@
       .trust-line { flex-wrap: wrap; gap: 8px 12px; font-size: 10px; }
       .section { padding: 83px 0; }
       .section-heading { margin-bottom: 30px; }
-      .section-heading h2, .rooms-copy h2 { font-size: 40px; }
+      .section-heading h2 { font-size: 40px; }
       .section-heading p { font-size: 14px; }
       .features-grid { gap: 10px; }
       .feature-card, .feature-card.wide { min-height: 252px; grid-column: span 12; padding: 21px; }
       .feature-card h3 { font-size: 22px; }
       .feature-card p { font-size: 12px; }
-      .moments-section { padding: 82px 0; }
-      .moments-grid { grid-template-columns: 1fr; }
-      .moment-card, .moment-card:last-child { min-height: 255px; grid-column: auto; padding: 22px; }
-      .moment-card h3 { font-size: 23px; }
-      .rooms-section { padding: 80px 0; }
-      .room-cards { gap: 9px; }
-      .room-card { min-height: 129px; padding: 13px; }
-      .room-card strong { font-size: 11px; }
-      .room-card span { font-size: 9px; }
+      .story-section { padding: 82px 0; }
+      .story-heading { margin-bottom: 30px; }
+      .story-heading h2 { font-size: 40px; }
+      .story-copy { display: block; }
+      .story-intro { margin-bottom: 17px; font-size: 12px; }
+      .story-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .story-tab { grid-template-columns: 1fr; justify-items: center; gap: 6px; min-height: 73px; padding: 8px 4px; text-align: center; }
+      .story-tab:hover { transform: translateY(-2px); }
+      .story-tab-icon { width: 29px; height: 29px; }
+      .story-tab-copy strong { font-size: 9px; }
+      .story-tab-copy small,.story-tab-arrow { display: none; }
+      .story-panels { min-height: 132px; margin-top: 18px; }
+      .story-panel h3 { font-size: 21px; }
+      .story-demo-caption { align-items: flex-start; flex-direction: column; gap: 3px; margin-bottom: 8px; font-size: 9px; }
+      .story-demo-caption small { font-size: 8px; }
+      .demo-layout { min-height: 330px; grid-template-columns: minmax(0, 1fr) minmax(120px, .78fr); }
+      .demo-rail,.demo-sidebar { display: none; }
+      .demo-main { padding: 12px 9px; }
+      .demo-people { gap: 6px; padding: 13px 0; }
+      .demo-person { min-height: 100px; }
+      .demo-chat-head { padding: 12px 8px 9px; font-size: 8px; }
+      .demo-messages { gap: 10px; padding: 11px 7px; }
+      .demo-input { margin-inline: 7px; }
+      .demo-share { min-height: 160px; }
+      .demo-direct { min-height: 254px; }
       .steps { grid-template-columns: 1fr; gap: 23px; }
       .step { padding-top: 16px; }
       .control-panel { gap: 23px; padding: 24px; }
@@ -716,6 +801,7 @@
       </a>
       <ul class="nav-links">
         <li><a href="#ozellikler">Özellikler</a></li>
+        <li><a href="#deneyim">Deneyim</a></li>
         <li><a href="#nasil-calisir">Nasıl çalışır?</a></li>
         <li><a href="#sss">SSS</a></li>
         <li><a href="#hakkinda">Hakkında</a></li>
@@ -739,7 +825,7 @@
               Windows için indir
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
-            <a class="button button-quiet" href="#ozellikler">Chiz'i keşfet <span aria-hidden="true">↓</span></a>
+            <a class="button button-quiet" href="#deneyim">Chiz'i keşfet <span aria-hidden="true">↓</span></a>
           </div>
           <p class="hero-note">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -847,47 +933,111 @@
       </div>
     </section>
 
-    <section class="moments-section wrap" aria-labelledby="moments-title">
-      <div class="section-heading reveal">
-        <span class="eyebrow">Planın ne olursa olsun</span>
-        <h2 id="moments-title">Birlikte geçirilen<br>zaman, daha yakın.</h2>
-        <p>Chiz tek bir sohbet biçimine bağlı kalmaz. O an ne yapıyorsanız, aynı odada buluşup devam edin.</p>
-      </div>
-      <div class="moments-grid">
-        <article class="moment-card reveal">
-          <span class="moment-mark" aria-hidden="true">⌘</span>
-          <span class="moment-kicker">Oyun zamanı</span>
-          <h3>Oyuna dal, sohbette kal.</h3>
-          <p>Ses odasında buluşun; mikrofonu, bas-konuşu ve ses seviyeni oyun tarzına göre ayarla.</p>
-        </article>
-        <article class="moment-card reveal">
-          <span class="moment-mark" aria-hidden="true">✳</span>
-          <span class="moment-kicker">Birlikte üret</span>
-          <h3>Fikirleri aynı ekranda aç.</h3>
-          <p>Ekranını paylaş, bir şeye birlikte bakın ve konuşurken mesajları da aynı yerde tut.</p>
-        </article>
-        <article class="moment-card reveal">
-          <span class="moment-mark" aria-hidden="true">◌</span>
-          <span class="moment-kicker">Günün sonunda</span>
-          <h3>Bir odaya uğra, merhaba de.</h3>
-          <p>Uzun bir plan yapmaya gerek yok. Arkadaşlarının odasına katıl ve sohbetin kendi akışını bulmasına izin ver.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="rooms-section" aria-labelledby="rooms-title">
-      <div class="rooms-layout wrap">
-        <div class="rooms-copy reveal">
-          <span class="eyebrow">Bir oda seç, sohbete katıl</span>
-          <h2 id="rooms-title">Her buluşmaya<br>bir ses odası.</h2>
-          <p>Oyundayken, birlikte çalışırken ya da sadece laflarken bir odaya gir. Chiz'de örnek odalar hazır gelir; sunucu ayarlarından oda listesi değiştirilebilir.</p>
-          <p class="rooms-footnote">Ses, WebRTC ile eşler arasında iletilir. README'deki mevcut kurulum notu, oda başına yaklaşık 6 kişiye kadar rahat kullanım belirtir.</p>
+    <section class="story-section" id="deneyim" aria-labelledby="story-title">
+      <div class="wrap">
+        <div class="story-heading reveal">
+          <span class="eyebrow">Buluşma, sizin akışınızda</span>
+          <h2 id="story-title">Sohbetin şekli değişir.<br><span class="gradient-word">Buluşma aynı yerde.</span></h2>
+          <p>Ses odası, ekran paylaşımı ve mesajlar; arkadaşlarınla geçirdiğin zamana uyum sağlar.</p>
         </div>
-        <div class="room-cards reveal" aria-label="Chiz'deki örnek ses odaları">
-          <div class="room-card"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3ZM6 10v1a6 6 0 0 0 12 0v-1m-6 7v4m-4 0h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><div><strong>Genel sohbet</strong><span>Herkes için açık buluşma</span></div></div>
-          <div class="room-card"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18m7-14-14 10m0-10 14 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><div><strong>Oyun sesi</strong><span>Oyundayken bağlantıda kal</span></div></div>
-          <div class="room-card"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h16M7 8h10M9 16h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><div><strong>Sessiz çalışma</strong><span>Odaklanırken aynı odada ol</span></div></div>
-          <div class="room-card"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 5 12 7-12 7V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><div><strong>Film gecesi</strong><span>Ekranı paylaş, birlikte izle</span></div></div>
+        <div class="story-layout">
+          <div class="story-copy reveal">
+            <p class="story-intro">Bir kullanım seç; Chiz'in farklı parçalarının bir araya gelişini keşfet. Görsel, seçimlerine göre değişir.</p>
+            <div class="story-tabs" role="tablist" aria-label="Chiz ile buluşma biçimleri">
+              <button class="story-tab" id="story-tab-voice" type="button" role="tab" aria-selected="true" aria-controls="story-panel-voice" tabindex="0" data-scene="voice">
+                <span class="story-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm-6 8v1a6 6 0 0 0 12 0v-1m-6 7v3m-4 0h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                <span class="story-tab-copy"><strong>Ses odası</strong><small>Konuşun, mesajlaşın</small></span>
+                <span class="story-tab-arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="story-tab" id="story-tab-share" type="button" role="tab" aria-selected="false" aria-controls="story-panel-share" tabindex="-1" data-scene="share">
+                <span class="story-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 22h8m-4-4v4m-2-11 5 3-5 3v-6Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="story-tab-copy"><strong>Ekranı paylaş</strong><small>Birlikte bakın</small></span>
+                <span class="story-tab-arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="story-tab" id="story-tab-message" type="button" role="tab" aria-selected="false" aria-controls="story-panel-message" tabindex="-1" data-scene="message">
+                <span class="story-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8 8 0 0 1-3.5-.8L4 20l1.3-4.5A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 12h8m-8 3h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+                <span class="story-tab-copy"><strong>Mesajlaş</strong><small>Yazıyla devam et</small></span>
+                <span class="story-tab-arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+            <div class="story-panels">
+              <div class="story-panel" id="story-panel-voice" role="tabpanel" aria-labelledby="story-tab-voice" tabindex="0">
+                <h3>Önce ses. Sohbet de yanında.</h3>
+                <p>Odaya katılan kişileri bir bakışta gör; konuşurken oda mesajlarını yan tarafta sürdür.</p>
+                <span class="story-detail">Ses odası + oda sohbeti</span>
+              </div>
+              <div class="story-panel" id="story-panel-share" role="tabpanel" aria-labelledby="story-tab-share" tabindex="0" hidden>
+                <h3>Ekranını aç, birlikte bakın.</h3>
+                <p>Paylaşacağın ekranı veya pencereyi seç; görüntü, odada canlı bir önizleme olarak görünür.</p>
+                <span class="story-detail">Ekran ya da kamera paylaşımı</span>
+              </div>
+              <div class="story-panel" id="story-panel-message" role="tabpanel" aria-labelledby="story-tab-message" tabindex="0" hidden>
+                <h3>Mesajla başla, yanıtla.</h3>
+                <p>Arkadaşlarınla doğrudan mesajlaş; oda sohbetinde de mesajlara yanıt verip konuşmanın bağlamını koru.</p>
+                <span class="story-detail">Doğrudan mesaj + oda mesajı</span>
+              </div>
+            </div>
+          </div>
+          <div class="story-demo-wrap reveal">
+            <div class="story-demo-caption">
+              <span>Chiz arayüzünden esinlenen çizim</span>
+              <small>Gerçek ekran görüntüsü değildir</small>
+            </div>
+            <div class="demo-window" id="story-demo" data-scene="voice" role="img" aria-label="Chiz'in ses odası, katılımcı kartları ve oda mesajlarını gösteren arayüz çizimi">
+              <div class="demo-topbar" aria-hidden="true">
+                <i class="demo-dot"></i><i class="demo-dot"></i><i class="demo-dot"></i>
+                <span class="demo-brand"><i class="demo-brand-mark">C</i> CHIZ</span>
+                <span class="demo-window-label">BİRLİKTE, AYNI YERDE</span>
+              </div>
+              <div class="demo-layout" aria-hidden="true">
+                <div class="demo-rail">
+                  <span class="demo-rail-mark">C</span><span class="demo-rail-rule"></span>
+                  <span class="demo-rail-item is-active">◉</span><span class="demo-rail-item">✳</span><span class="demo-rail-item">+</span>
+                </div>
+                <aside class="demo-sidebar">
+                  <p class="demo-side-title">SESLİ ODALAR</p>
+                  <div class="demo-room is-active">Genel sohbet</div>
+                  <div class="demo-room">Oyun sesi</div>
+                  <div class="demo-room">Sessiz çalışma</div>
+                  <div class="demo-room">Film gecesi</div>
+                  <div class="demo-side-spacer"></div>
+                  <p class="demo-side-title">ARKADAŞLAR</p>
+                  <div class="demo-friend"><i class="demo-avatar pink">E</i>Ece</div>
+                  <div class="demo-friend"><i class="demo-avatar blue">D</i>Deniz</div>
+                </aside>
+                <div class="demo-main">
+                  <div class="demo-main-head"><strong id="demo-title">Genel sohbet</strong><span class="demo-connected">ODADA</span></div>
+                  <div class="demo-people">
+                    <div class="demo-person is-speaking"><i class="demo-avatar pink">E</i><strong>Ece</strong><small>Konuşuyor</small></div>
+                    <div class="demo-person"><i class="demo-avatar blue">D</i><strong>Deniz</strong><small>Mikrofon açık</small></div>
+                    <div class="demo-person"><i class="demo-avatar green">M</i><strong>Mert</strong><small>Dinliyor</small></div>
+                    <div class="demo-person"><i class="demo-avatar">S</i><strong>Sen</strong><small>Odaya katıldın</small></div>
+                  </div>
+                  <div class="demo-share">
+                    <div class="demo-share-card"><small>PAYLAŞILAN PENCERE</small><div class="demo-share-lines"><i></i><i></i><i></i></div></div>
+                  </div>
+                  <div class="demo-audio" aria-hidden="true">
+                    <i style="--bar-height:8px"></i><i style="--bar-height:14px"></i><i style="--bar-height:23px"></i><i style="--bar-height:12px"></i><i style="--bar-height:28px"></i><i style="--bar-height:18px"></i><i style="--bar-height:11px"></i><i style="--bar-height:25px"></i><i style="--bar-height:15px"></i><i style="--bar-height:21px"></i><i style="--bar-height:9px"></i>
+                  </div>
+                  <div class="demo-dock"><span class="demo-control">◖</span><span class="demo-control">▣</span><span class="demo-control leave">↗</span></div>
+                  <div class="demo-direct">
+                    <i class="demo-avatar pink">E</i><strong>Ece ile mesajlaşma</strong>
+                    <p>Arkadaşınla bire bir sohbetini burada sürdür.</p>
+                    <div class="demo-direct-thread"><i></i><i></i><i></i></div>
+                  </div>
+                </div>
+                <aside class="demo-chat">
+                  <div class="demo-chat-head">ODA SOHBETİ</div>
+                  <div class="demo-messages">
+                    <div class="demo-message"><i class="demo-avatar pink">E</i><div><strong>Ece<time>21:08</time></strong><p>Herkes burada mı?</p></div></div>
+                    <div class="demo-message"><i class="demo-avatar blue">D</i><div><strong>Deniz<time>21:09</time></strong><p>Buradayım, hazırım.</p></div></div>
+                    <div class="demo-message"><i class="demo-avatar green">M</i><div><strong>Mert<time>21:09</time></strong><p>Ses geliyor 🎧</p></div></div>
+                  </div>
+                  <div class="demo-input">Mesaj yaz…</div>
+                </aside>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1020,6 +1170,79 @@
         }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
         revealItems.forEach(item => observer.observe(item));
       }
+
+      const storyTabs = Array.from(document.querySelectorAll(".story-tab[role='tab']"));
+      const storyPanels = Array.from(document.querySelectorAll(".story-panel[role='tabpanel']"));
+      const storyTablist = document.querySelector(".story-tabs");
+      const storyDemo = document.getElementById("story-demo");
+      const demoTitle = document.getElementById("demo-title");
+      const demoStatus = document.querySelector(".demo-connected");
+      const storyStates = {
+        voice: {
+          panel: "story-panel-voice",
+          title: "Genel sohbet",
+          status: "ODADA",
+          label: "Chiz'in katılımcı kartları ve oda mesajlarıyla ses odasını gösteren arayüz çizimi"
+        },
+        share: {
+          panel: "story-panel-share",
+          title: "Genel sohbet",
+          status: "PAYLAŞIM",
+          label: "Chiz'in ses odasında paylaşılan pencere ve oda mesajlarını gösteren arayüz çizimi"
+        },
+        message: {
+          panel: "story-panel-message",
+          title: "Ece ile mesajlaşma",
+          status: "SOHBET",
+          label: "Chiz'in arkadaşla doğrudan mesajlaşma görünümünden esinlenen arayüz çizimi"
+        }
+      };
+      const storyOrientation = window.matchMedia("(max-width: 620px)");
+      if (storyTablist) storyTablist.setAttribute("aria-orientation", storyOrientation.matches ? "horizontal" : "vertical");
+      if (storyOrientation.addEventListener) {
+        storyOrientation.addEventListener("change", event => {
+          if (storyTablist) storyTablist.setAttribute("aria-orientation", event.matches ? "horizontal" : "vertical");
+        });
+      }
+      const activateStoryTab = (tab, focusTab) => {
+        const scene = tab.dataset.scene;
+        const state = storyStates[scene];
+        if (!state) return;
+        storyTabs.forEach(item => {
+          const selected = item === tab;
+          item.setAttribute("aria-selected", String(selected));
+          item.tabIndex = selected ? 0 : -1;
+        });
+        storyPanels.forEach(panel => { panel.hidden = panel.id !== state.panel; });
+        if (storyDemo) {
+          storyDemo.dataset.scene = scene;
+          storyDemo.setAttribute("aria-label", state.label);
+          if (!reduceMotion) {
+            storyDemo.classList.remove("scene-change");
+            void storyDemo.offsetWidth;
+            storyDemo.classList.add("scene-change");
+          }
+        }
+        if (demoTitle) demoTitle.textContent = state.title;
+        if (demoStatus) demoStatus.textContent = state.status;
+        if (focusTab) tab.focus();
+      };
+      storyTabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => activateStoryTab(tab, false));
+        tab.addEventListener("keydown", event => {
+          const vertical = storyTablist && storyTablist.getAttribute("aria-orientation") === "vertical";
+          const previousKey = vertical ? "ArrowUp" : "ArrowLeft";
+          const nextKey = vertical ? "ArrowDown" : "ArrowRight";
+          let nextIndex = index;
+          if (event.key === previousKey) nextIndex = (index - 1 + storyTabs.length) % storyTabs.length;
+          else if (event.key === nextKey) nextIndex = (index + 1) % storyTabs.length;
+          else if (event.key === "Home") nextIndex = 0;
+          else if (event.key === "End") nextIndex = storyTabs.length - 1;
+          else return;
+          event.preventDefault();
+          activateStoryTab(storyTabs[nextIndex], true);
+        });
+      });
 
       const parallaxItems = document.querySelectorAll("[data-parallax]");
       if (!reduceMotion && parallaxItems.length) {
