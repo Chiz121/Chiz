@@ -5,6 +5,11 @@ contextBridge.exposeInMainWorld("chizDesktop", {
   max: () => ipcRenderer.send("chiz-win-max"),
   close: () => ipcRenderer.send("chiz-win-close"),
   setFullscreen: enabled => ipcRenderer.invoke("chiz-fullscreen", enabled === true),
+  positionSharePreview: rect => ipcRenderer.invoke("chiz-share-preview-position", rect),
+  onFullscreenChanged: cb => {
+    ipcRenderer.removeAllListeners("chiz-fullscreen-changed");
+    ipcRenderer.on("chiz-fullscreen-changed", (_e, enabled) => cb(enabled === true));
+  },
   fixMic: () => ipcRenderer.invoke("fix-mic"),
   openScripts: () => ipcRenderer.send("open-script"),
   getAutostart: () => ipcRenderer.invoke("chiz-get-autostart"),
