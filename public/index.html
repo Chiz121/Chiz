@@ -618,9 +618,12 @@ body{background:var(--bg)}
 /* --- uye listesi: sag kolon --- */
 .main{grid-column:4;grid-row:1;background:color-mix(in srgb,var(--panel) 94%,transparent);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
 .memhead{flex:none;height:48px;display:flex;align-items:center;gap:6px;padding:0 16px;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.screens{position:absolute;inset:48px 0 0;pointer-events:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;gap:16px;max-height:none;max-width:none;margin:0;overflow:auto;z-index:20;padding:24px;box-sizing:border-box}
+.voice-stage{flex:0 0 auto;display:flex;flex-direction:column;min-width:0;min-height:0;border-bottom:1px solid var(--line)}
+.voice-stage[hidden]{display:none}
+.voice-stage.has-share{flex:1 1 auto;max-height:calc(100vh - 96px);min-height:300px}
+.screens{position:relative;inset:auto;pointer-events:auto;display:flex;flex:1 1 auto;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;gap:12px;min-height:0;max-height:none;max-width:none;margin:0;overflow:auto;z-index:auto;padding:16px 24px 8px;box-sizing:border-box}
 .screens:empty{display:none}
-.scr{position:relative;flex:0 1 900px;width:min(900px,100%);max-width:100%;max-height:calc(100% - 48px);border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:0 16px 52px rgba(0,0,0,.45);aspect-ratio:16/9;pointer-events:auto}
+.scr{position:relative;flex:0 1 auto;width:min(100%,calc((100vh - 350px)*16/9));max-width:100%;max-height:calc(100vh - 350px);border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:0 16px 52px rgba(0,0,0,.45);aspect-ratio:16/9;pointer-events:auto}
 .scr video{width:100%;height:100%;object-fit:contain;display:block}
 .scr span{position:absolute;left:8px;bottom:8px;padding:2px 8px;border-radius:4px;background:rgba(0,0,0,.7);color:#fff;font-size:11px}
 .scr button{position:absolute;right:8px;bottom:8px;z-index:1;padding:6px 12px;border-radius:6px;background:rgba(0,0,0,.78);color:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s}
@@ -628,6 +631,17 @@ body{background:var(--bg)}
 .scr button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .scr:fullscreen{display:grid;place-items:center;width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;border:0;border-radius:0;background:#000}
 .scr:fullscreen video{width:100%;height:100%;object-fit:contain}
+.voice-participants{flex:0 0 112px;display:flex;flex-direction:row;gap:10px;overflow-x:auto;overflow-y:hidden;padding:8px 20px 14px;min-width:0}
+.voice-participants .p{flex:0 0 148px;min-height:84px;flex-direction:column;justify-content:center;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.voice-participants .p:hover{border-color:var(--acc2);background:var(--card)}
+.voice-participants .p.talk{border-color:#23a55a;background:color-mix(in srgb,#23a55a 12%,var(--panel))}
+.voice-participants .p .av{width:40px;height:40px}
+.voice-participants .p .av i{inset:0;font-size:15px}
+.voice-participants .p .nm{flex:0 1 auto;max-width:100%;font-size:13px;text-align:center}
+.voice-participants .p .badge{position:absolute;top:6px;right:6px;order:initial;font-size:9px;padding:2px 5px}
+.voice-participants .p .wave{display:none}
+.voice-participants .empty{display:none}
+.msgs{min-height:0}
 .stage{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px;padding:8px;align-content:stretch;grid-template-columns:none;grid-auto-flow:row}
 .stage.row,.stage.speaker,.stage.grid{grid-template-columns:none;grid-auto-flow:row;overflow-x:hidden}
 .p{aspect-ratio:auto;border-radius:8px;border:0;background:none;box-shadow:none;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:6px 8px;position:relative}
@@ -729,7 +743,6 @@ body{background:var(--bg)}
   </aside>
   <main class="main">
     <div class="memhead"><span>&Uuml;yeler</span><span id="memCount"></span></div>
-    <section class="screens" id="screens"></section>
     <section class="stage" id="stage" aria-live="polite"></section>
     <button class="chatToggle" id="chatToggle" aria-label="Sohbeti a&#231;"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
     <section class="home-main" id="homeMain">
@@ -750,6 +763,10 @@ body{background:var(--bg)}
   </main>
   <aside class="chat" id="chatP">
     <div class="chd"><h3><svg class="hash" viewBox="0 0 24 24"><path d="M10 3L8 21M16 3l-2 18M3.5 8.5h17M3 15.5h17"/></svg><span id="title"></span></h3><span class="cnt2" id="count"></span><span class="sp"></span><span class="pill"><i></i><span id="ping">Ba&#287;lan&#305;yor</span></span><span class="pill q" id="qPill"><span id="qLat">&mdash;</span><span id="qBw">&mdash;</span></span><button id="stBtn" title="Oda istatistikleri" aria-label="&#304;statistikler">&#128202;</button><button id="csBtn" title="Mesajlarda ara" aria-label="Ara">&#128269;</button></div>
+    <section class="voice-stage" id="voiceStage" hidden>
+      <section class="screens" id="screens" aria-label="Canlı ekran ve kamera paylaşımları"></section>
+      <section class="stage voice-participants" id="participants" aria-label="Ses kanalındaki katılımcılar"></section>
+    </section>
     <div class="statsbox" id="statsBox" hidden></div>
     <input class="in csearch" id="cSearch" placeholder="Mesajlarda ara..." aria-label="Mesajlarda ara" hidden>
     <div class="msgs" id="msgs"></div>
@@ -1073,6 +1090,8 @@ const vp = $("vpanel"), mc = $("memCount");
   if (!room) {
     setTitle("Bir oda seç"); $("count").textContent = "";
     $("stage").innerHTML = '<div class="empty"><div class="ei"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h2>Bir oda seç</h2><p>Soldaki listeden bir ses odasına katıl.</p></div>';
+    $("participants").innerHTML = "";
+    $("voiceStage").hidden = true;
     return;
   }
   const m = RS[room] || [];
@@ -1080,10 +1099,13 @@ const vp = $("vpanel"), mc = $("memCount");
   const ns = S.nameStyle || "none";
   const nsCls = ns !== "none" ? " " + ns : "";
   const trCls = S.talkRing || "neon";
-  $("stage").innerHTML = m.map(u => {
+  const cards = m.map(u => {
     const you = u.id === me.id;
     return `<div class="p ${you && muted ? "muted" : ""}" data-id="${u.id}" style="--c:${ucol(u)}" title="${u.title ? esc(u.title) : ""}${u.statusMsg ? (u.title ? " · " : "") + esc(u.statusMsg) : ""}">${you && muted ? '<span class="badge">Sessizde</span>' : ""}<div class="av"><i${uimg(u)} data-tr="${trCls}">${safeImg(u.avatar) ? "" : esc(u.name.slice(0, 2).toUpperCase())}</i>${ring}<b class="dot ${stc(u)}"></b></div><div class="nm">${esc(u.name)}${you ? " (sen)" : ""}</div><div class="wave"><s></s><s></s><s></s><s></s><s></s></div></div>`;
   }).join("");
+  $("stage").innerHTML = cards;
+  $("participants").innerHTML = cards;
+  $("voiceStage").hidden = false;
   applyNameStyle(); applyTalkRing();
 }
 function chat() {
@@ -1135,9 +1157,15 @@ function pc(id) {
   p.onicecandidate = e => e.candidate && send({ t: "signal", to: id, data: { ice: e.candidate } });
   p.ontrack = e => {
     if (e.track.kind === "video") {
-      st.vstream = e.streams[0]; shares[id] = st.vstream; renderScreens();
-      e.track.onmute = () => { delete shares[id]; renderScreens(); };
+      st.vstream = e.streams[0] || st.vstream || new MediaStream();
+      if (!st.vstream.getTracks().includes(e.track)) st.vstream.addTrack(e.track);
+      shares[id] = st.vstream; renderScreens();
+      e.track.onmute = () => { if (shares[id] === st.vstream) renderScreens(); };
       e.track.onunmute = () => { shares[id] = st.vstream; renderScreens(); };
+      e.track.onended = () => {
+        if (shares[id] === st.vstream) delete shares[id];
+        delete kinds[id]; renderScreens();
+      };
     } else if (e.streams[0] && e.streams[0].getVideoTracks && e.streams[0].getVideoTracks().length) {
       // Ekran paylaşımının sesi: ayrı hoparlör elemanı
       if (!st.sa) { st.sa = new Audio(); st.sa.autoplay = true; }
@@ -1182,7 +1210,8 @@ function drop(id) {
   clearInterval(p.iv); p.pc.close(); p.a.srcObject = null;
   if (p.mes) { try { p.mes.disconnect(); p.hpR.disconnect(); } catch {} }
   if (p.sa) { try { p.sa.srcObject = null; } catch {} }
-  delete peers[id]; if (shares[id]) { delete shares[id]; renderScreens(); }
+  delete peers[id]; delete kinds[id];
+  if (shares[id]) { delete shares[id]; renderScreens(); }
 }
 async function join(r) {
   if (room === r) return;
@@ -1593,7 +1622,10 @@ function applyTx() {
   const t = local && local.getAudioTracks()[0];
   if (t) t.enabled = !muted && (!S.ptt || pttHeld);
 }
-function applyView() { $("stage").className = "stage " + (S.view || "grid"); }
+function applyView() {
+  $("stage").className = "stage " + (S.view || "grid");
+  $("participants").className = "stage voice-participants " + (S.view || "grid");
+}
 function deskNoti(title, body) {
   if (!S.deskNoti || !("Notification" in window)) return;
   if (document.hasFocus() && !document.hidden) return;
@@ -1695,7 +1727,7 @@ function showFixInstructions() {
 }
 // Sağ tık → kişi ses kontrolü (context menu)
 let ctxPeer = null;
-$("stage").addEventListener("contextmenu", e => {
+function handlePeerContext(e) {
   const card = e.target.closest(".p");
   if (!card) return;
   e.preventDefault();
@@ -1717,7 +1749,9 @@ $("stage").addEventListener("contextmenu", e => {
   const y = Math.min(e.clientY, window.innerHeight - 160);
   ctx.style.left = x + "px";
   ctx.style.top = y + "px";
-});
+}
+$("stage").addEventListener("contextmenu", handlePeerContext);
+$("participants").addEventListener("contextmenu", handlePeerContext);
 $("ctxVol").oninput = e => {
   if (!ctxPeer) return;
   const v = +e.target.value;
@@ -2256,7 +2290,7 @@ function renderPcard(u, e) {
   pc.style.left = x + "px";
   pc.style.top = y + "px";
 }
-$("stage").addEventListener("click", e => {
+function handleStageCardClick(e) {
   const card = e.target.closest(".p");
   if (!card || e.target.closest(".volbadge")) return;
   e.stopPropagation(); // belge tiklama dinleyicisi karti hemen kapatmasin
@@ -2264,7 +2298,9 @@ $("stage").addEventListener("click", e => {
   const u = (RS[room] || []).find(x => x.id === id);
   if (!u) return;
   renderPcard(u, e);
-});
+}
+$("stage").addEventListener("click", handleStageCardClick);
+$("participants").addEventListener("click", handleStageCardClick);
 $("pcClose").onclick = () => { $("pcard").hidden = true; pcId = null; };
 $("pcDm").onclick = () => {
   $("pcard").hidden = true;
@@ -2295,7 +2331,11 @@ if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) $("share
 let vkind = null, kinds = {};
 function renderScreens() {
   const box = $("screens"); box.innerHTML = "";
-  Object.entries(shares).forEach(([id, stream]) => {
+  const activeShares = Object.entries(shares).filter(([, stream]) =>
+    stream && stream.getVideoTracks().some(track => track.readyState !== "ended")
+  );
+  $("voiceStage").classList.toggle("has-share", activeShares.length > 0);
+  activeShares.forEach(([id, stream]) => {
     const u = (RS[room] || []).find(x => x.id === id), you = id === me.id, k = kinds[id], nm = (u && u.name) || "Biri";
     const d = document.createElement("div"); d.className = "scr" + (k === "cam" ? " cam" : "");
     const v = document.createElement("video"); v.autoplay = true; v.playsInline = true; v.muted = true; v.srcObject = stream;
