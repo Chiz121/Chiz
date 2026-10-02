@@ -7,7 +7,7 @@
   <meta name="description" content="Chiz; arkadaşlarınla sesli sohbet, mesajlaşma ve ekran paylaşımı için bağımsız olarak geliştirilen bir buluşma alanı.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Chiz — arkadaşlarınla aynı frekansta">
-  <meta property="og:description" content="Sesli odalar, sohbet ve ekran paylaşımı. Chiz'i keşfet.">
+  <meta property="og:description" content="Oyunda, çalışırken ya da günün sonunda: arkadaşlarınla sesli odalarda buluş, mesajlaş ve ekranını paylaş.">
   <title>Chiz — Arkadaşlarınla aynı frekansta</title>
   <style>
     :root {
@@ -403,6 +403,63 @@
     .profile-ring { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid rgba(102, 201, 244, .65); border-radius: 50%; box-shadow: 0 0 18px rgba(102, 201, 244, .19), inset 0 0 12px rgba(102, 201, 244, .12); }
     .noise-tag { padding: 7px 9px; border: 1px solid rgba(138, 226, 192, .15); border-radius: 8px; background: rgba(138, 226, 192, .06); color: #a4dfc6; font-size: 9px; }
 
+    .moments-section { padding: 116px 0 122px; }
+    .moments-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .moment-card {
+      position: relative;
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background:
+        radial-gradient(ellipse at 80% 12%, var(--moment-glow, rgba(45, 122, 160, .19)), transparent 55%),
+        linear-gradient(145deg, #131a21, #0c1015 75%);
+      overflow: hidden;
+    }
+    .moment-card::before, .moment-card::after { position: absolute; content: ""; pointer-events: none; }
+    .moment-card::before {
+      top: 30px;
+      right: 28px;
+      width: 100px;
+      height: 100px;
+      border: 1px solid rgba(137, 207, 237, .15);
+      border-radius: 50%;
+      box-shadow: 0 0 0 14px rgba(137, 207, 237, .025), 0 0 0 30px rgba(137, 207, 237, .02);
+    }
+    .moment-card::after {
+      top: 63px;
+      right: 62px;
+      width: 31px;
+      height: 31px;
+      border: 1px solid rgba(137, 207, 237, .3);
+      border-radius: 10px;
+      background: rgba(102, 201, 244, .13);
+      box-shadow: 0 0 28px rgba(102, 201, 244, .15);
+      transform: rotate(12deg);
+    }
+    .moment-card:nth-child(2) { --moment-glow: rgba(82, 100, 157, .2); }
+    .moment-card:nth-child(3) { --moment-glow: rgba(54, 143, 117, .16); }
+    .moment-mark {
+      position: absolute;
+      top: 56px;
+      right: 57px;
+      z-index: 1;
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 50%;
+      background: #131c24;
+      color: var(--blue);
+      font-size: 17px;
+    }
+    .moment-kicker { margin-bottom: 9px; color: var(--blue); font-size: 10px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    .moment-card h3 { margin-bottom: 9px; font-size: 25px; }
+    .moment-card p { max-width: 300px; margin-bottom: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
+
     .rooms-section {
       position: relative;
       padding: 110px 0;
@@ -448,6 +505,52 @@
     .step::before { color: var(--blue); content: "0" counter(step); font-size: 11px; font-weight: 750; letter-spacing: .12em; }
     .step h3 { margin: 14px 0 8px; font-size: 22px; }
     .step p { max-width: 310px; margin-bottom: 0; color: var(--muted); font-size: 13px; }
+
+    .control-panel {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 58px;
+      align-items: center;
+      padding: clamp(28px, 6vw, 62px);
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background:
+        radial-gradient(ellipse at 100% 0%, rgba(40, 103, 137, .16), transparent 52%),
+        linear-gradient(145deg, #11171d, #0c1015);
+    }
+    .control-copy h2 { margin: 14px 0; font-size: clamp(36px, 4.2vw, 50px); line-height: 1.06; }
+    .control-copy p { margin-bottom: 0; color: var(--muted); font-size: 14px; }
+    .control-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .control-list li {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      align-items: start;
+      gap: 13px;
+      padding: 15px;
+      border: 1px solid rgba(193, 212, 232, .09);
+      border-radius: 11px;
+      background: rgba(5, 9, 13, .42);
+    }
+    .control-list svg { width: 19px; height: 19px; margin: 2px auto 0; color: var(--blue); }
+    .control-list strong { display: block; margin-bottom: 3px; color: #e5edf4; font-size: 13px; }
+    .control-list span { color: #96a3af; font-size: 12px; line-height: 1.65; }
+
+    .faq-list { display: grid; gap: 10px; max-width: 850px; }
+    .faq-list details { border: 1px solid var(--line); border-radius: 11px; background: rgba(15, 20, 26, .74); }
+    .faq-list summary {
+      position: relative;
+      padding: 18px 52px 18px 20px;
+      color: #e4ebf2;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+      list-style: none;
+    }
+    .faq-list summary::-webkit-details-marker { display: none; }
+    .faq-list summary::after { position: absolute; top: 50%; right: 20px; color: var(--blue); content: "+"; font-size: 20px; font-weight: 400; transform: translateY(-50%); }
+    .faq-list details[open] summary::after { content: "−"; }
+    .faq-list details p { max-width: 710px; margin: 0; padding: 0 20px 19px; color: var(--muted); font-size: 13px; line-height: 1.75; }
+    .faq-list details a { color: var(--blue); text-underline-offset: 3px; }
 
     .about-panel {
       position: relative;
@@ -516,9 +619,12 @@
       .chip-b { right: 4%; }
       .feature-card { grid-column: span 6; }
       .feature-card.wide { grid-column: span 6; }
+      .moments-grid { grid-template-columns: 1fr 1fr; }
+      .moment-card:last-child { grid-column: span 2; min-height: 250px; }
       .rooms-layout { grid-template-columns: 1fr; gap: 32px; }
       .room-cards { max-width: 700px; }
       .about-panel { grid-template-columns: .6fr 1.4fr; gap: 35px; }
+      .control-panel { grid-template-columns: 1fr; gap: 29px; }
     }
     @media (max-width: 620px) {
       .wrap { width: min(var(--content), calc(100% - 34px)); }
@@ -557,6 +663,10 @@
       .feature-card, .feature-card.wide { min-height: 252px; grid-column: span 12; padding: 21px; }
       .feature-card h3 { font-size: 22px; }
       .feature-card p { font-size: 12px; }
+      .moments-section { padding: 82px 0; }
+      .moments-grid { grid-template-columns: 1fr; }
+      .moment-card, .moment-card:last-child { min-height: 255px; grid-column: auto; padding: 22px; }
+      .moment-card h3 { font-size: 23px; }
       .rooms-section { padding: 80px 0; }
       .room-cards { gap: 9px; }
       .room-card { min-height: 129px; padding: 13px; }
@@ -564,6 +674,12 @@
       .room-card span { font-size: 9px; }
       .steps { grid-template-columns: 1fr; gap: 23px; }
       .step { padding-top: 16px; }
+      .control-panel { gap: 23px; padding: 24px; }
+      .control-copy h2 { font-size: 36px; }
+      .control-list li { gap: 9px; padding: 13px; }
+      .control-list span, .faq-list details p { font-size: 12px; }
+      .faq-list summary { padding: 16px 46px 16px 16px; font-size: 13px; }
+      .faq-list details p { padding: 0 16px 16px; }
       .about-panel { grid-template-columns: 1fr; gap: 24px; padding: 25px; }
       .about-mark { min-height: 135px; }
       .about-mark svg { width: 65px; height: 65px; }
@@ -601,6 +717,7 @@
       <ul class="nav-links">
         <li><a href="#ozellikler">Özellikler</a></li>
         <li><a href="#nasil-calisir">Nasıl çalışır?</a></li>
+        <li><a href="#sss">SSS</a></li>
         <li><a href="#hakkinda">Hakkında</a></li>
       </ul>
       <a class="button nav-cta" href="https://github.com/Chiz121/Chiz/releases/latest" target="_blank" rel="noopener noreferrer">
@@ -730,6 +847,34 @@
       </div>
     </section>
 
+    <section class="moments-section wrap" aria-labelledby="moments-title">
+      <div class="section-heading reveal">
+        <span class="eyebrow">Planın ne olursa olsun</span>
+        <h2 id="moments-title">Birlikte geçirilen<br>zaman, daha yakın.</h2>
+        <p>Chiz tek bir sohbet biçimine bağlı kalmaz. O an ne yapıyorsanız, aynı odada buluşup devam edin.</p>
+      </div>
+      <div class="moments-grid">
+        <article class="moment-card reveal">
+          <span class="moment-mark" aria-hidden="true">⌘</span>
+          <span class="moment-kicker">Oyun zamanı</span>
+          <h3>Oyuna dal, sohbette kal.</h3>
+          <p>Ses odasında buluşun; mikrofonu, bas-konuşu ve ses seviyeni oyun tarzına göre ayarla.</p>
+        </article>
+        <article class="moment-card reveal">
+          <span class="moment-mark" aria-hidden="true">✳</span>
+          <span class="moment-kicker">Birlikte üret</span>
+          <h3>Fikirleri aynı ekranda aç.</h3>
+          <p>Ekranını paylaş, bir şeye birlikte bakın ve konuşurken mesajları da aynı yerde tut.</p>
+        </article>
+        <article class="moment-card reveal">
+          <span class="moment-mark" aria-hidden="true">◌</span>
+          <span class="moment-kicker">Günün sonunda</span>
+          <h3>Bir odaya uğra, merhaba de.</h3>
+          <p>Uzun bir plan yapmaya gerek yok. Arkadaşlarının odasına katıl ve sohbetin kendi akışını bulmasına izin ver.</p>
+        </article>
+      </div>
+    </section>
+
     <section class="rooms-section" aria-labelledby="rooms-title">
       <div class="rooms-layout wrap">
         <div class="rooms-copy reveal">
@@ -757,6 +902,60 @@
         <article class="step reveal"><h3>Uygulamayı indir</h3><p>GitHub Releases sayfasından güncel Windows kurulum dosyasını indirip çalıştır.</p></article>
         <article class="step reveal"><h3>Adını belirle</h3><p>Chiz'i aç, sohbette görünecek adını yaz ve mikrofon ayarlarını kontrol et.</p></article>
         <article class="step reveal"><h3>Odaya katıl</h3><p>Bir ses odası seç, arkadaşlarına Chiz kodunu gönder ve sohbete başlayın.</p></article>
+      </div>
+    </section>
+
+    <section class="section wrap" aria-labelledby="control-title">
+      <div class="control-panel reveal">
+        <div class="control-copy">
+          <span class="eyebrow">Kendi ritmin, kendi ayarların</span>
+          <h2 id="control-title">Sohbetin kontrolü sende.</h2>
+          <p>Herkesin mikrofonu, cihazı ve konuşma alışkanlığı farklı. Chiz'in ayarları, buluşmayı kendi kullanımına göre düzenlemene yardımcı olur.</p>
+        </div>
+        <ul class="control-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3ZM6 10v1a6 6 0 0 0 12 0v-1m-6 7v4m-4 0h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span><strong>Mikrofonunu ayarla</strong>Mikrofon ve çıkış cihazını seç; yankı engelleme, otomatik kazanç ve gürültü azaltma seçeneklerini ihtiyacına göre düzenle.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3v3m0 4v11m7-18v8m0 4v6m7-18v6m0 4v8M2 6h6m1 8h6m1-6h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span><strong>Konuşma biçimini seç</strong>Bas-konuşu etkinleştir, mikrofon hassasiyetini düzenle veya beş dakika etkileşim olmadığında mikrofonu otomatik kapatmayı kullan.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 14 8l5-2-2 5 5 2-5 2 2 5-5-2-2 5-2-5-5 2 2-5-5-2 5-2-2-5 5 2 2-5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <span><strong>Profilini kişiselleştir</strong>Adını, durumunu, profil görünümünü ve uygulama temasını kendine uygun hale getir.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section wrap" id="sss" aria-labelledby="faq-title">
+      <div class="section-heading reveal">
+        <span class="eyebrow">Merak edilenler</span>
+        <h2 id="faq-title">Başlamadan önce.</h2>
+        <p>İndirme, ses odaları ve arkadaş ekleme hakkında kısa yanıtlar.</p>
+      </div>
+      <div class="faq-list reveal">
+        <details>
+          <summary>Chiz'i nereden indirebilirim?</summary>
+          <p>Güncel Windows kurulum dosyası <a href="https://github.com/Chiz121/Chiz/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> sayfasında. Sürümler ve değişiklik notları da aynı yerde yayımlanır.</p>
+        </details>
+        <details>
+          <summary>Arkadaşlarımı nasıl eklerim?</summary>
+          <p>Uygulamadaki Chiz kodunu arkadaşınla paylaş. Arkadaşlık isteği göndermek için arkadaşının kodunu kullanabilir; isteği kabul edildiğinde arkadaş listenden sohbete geçebilirsin.</p>
+        </details>
+        <details>
+          <summary>Ses odalarında neler yapabilirim?</summary>
+          <p>Mikrofonla konuşabilir, oda mesajlarını kullanabilir ve ekranını ya da kameranı paylaşabilirsin. Mikrofon erişimi gerekir; web tarayıcısında mikrofon izni için bağlantının HTTPS veya localhost üzerinden açılması gerekir.</p>
+        </details>
+        <details>
+          <summary>Kendi ses odalarımı oluşturabilir miyim?</summary>
+          <p>Oda listesi sunucu yapılandırmasındaki <code>ROOMS</code> listesinden düzenlenebilir. Teknik kurulum adımları ve proje notları <a href="https://github.com/Chiz121/Chiz" target="_blank" rel="noopener noreferrer">GitHub deposunda</a> yer alır.</p>
+        </details>
+        <details>
+          <summary>Bir sorunla karşılaşırsam ya da önerim varsa ne yapabilirim?</summary>
+          <p><a href="https://github.com/Chiz121/Chiz/issues" target="_blank" rel="noopener noreferrer">GitHub üzerinden sorun bildirebilir</a> veya yeni özellik önerisi paylaşabilirsin. Geri bildirimler Chiz'in gelişmesine yardımcı olur.</p>
+        </details>
       </div>
     </section>
 
@@ -797,6 +996,7 @@
       </a>
       <span>Bağımsız geliştirilen bir sesli sohbet uygulaması.</span>
       <div class="footer-links">
+        <a href="#sss">SSS</a>
         <a href="https://github.com/Chiz121/Chiz" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/Chiz121/Chiz/releases/latest" target="_blank" rel="noopener noreferrer">Sürümler</a>
         <a href="https://github.com/Chiz121/Chiz/issues" target="_blank" rel="noopener noreferrer">Geri bildirim</a>
