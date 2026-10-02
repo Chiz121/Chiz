@@ -480,22 +480,35 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 @keyframes talk-spark{0%{box-shadow:0 0 0 5px var(--glow)}20%{box-shadow:0 0 0 5px var(--glow),2px -4px 0 4px var(--acc)}40%{box-shadow:0 0 0 5px var(--glow),-3px 2px 0 3px var(--acc2)}60%{box-shadow:0 0 0 5px var(--glow),4px 3px 0 4px var(--acc)}80%{box-shadow:0 0 0 5px var(--glow),-2px -5px 0 3px var(--acc2)}100%{box-shadow:0 0 0 5px var(--glow)}}
 .p.talk .av i.talk-ring-blur{box-shadow:0 0 0 6px transparent;filter:brightness(1.3);animation:talk-blur 1.6s ease-in-out infinite}
 @keyframes talk-blur{0%,100%{filter:brightness(1.1);box-shadow:0 0 14px 6px var(--glow)}50%{filter:brightness(1.5);box-shadow:0 0 30px 12px var(--glow),0 0 40px 18px color-mix(in srgb,var(--acc2) 30%,transparent)}}
+.p.talk .av i.talk-ring-pulse{animation:talk-pulse 1.2s ease-in-out infinite}
+@keyframes talk-pulse{0%,100%{box-shadow:0 0 0 2px color-mix(in srgb,var(--c,var(--acc)) 45%,transparent)}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--c,var(--acc)) 75%,transparent),0 0 22px color-mix(in srgb,var(--c,var(--acc)) 55%,transparent)}}
+.p.talk .av i.talk-ring-ripple{animation:talk-ripple 1.8s ease-out infinite}
+@keyframes talk-ripple{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c,var(--acc)) 80%,transparent)}70%,100%{box-shadow:0 0 0 14px transparent}}
+.p.talk .av i.talk-ring-rainbow{animation:talk-rainbow 2.4s linear infinite}
+@keyframes talk-rainbow{0%,100%{box-shadow:0 0 0 3px #ff5c93,0 0 12px #ff5c93}33%{box-shadow:0 0 0 3px #a68cff,0 0 12px #a68cff}66%{box-shadow:0 0 0 3px #43c9e8,0 0 12px #43c9e8}}
+.p.talk .av i.talk-ring-particles{animation:talk-particles 1.4s steps(1,end) infinite}
+@keyframes talk-particles{0%,100%{box-shadow:0 0 0 4px var(--glow)}20%{box-shadow:2px -7px 0 2px var(--acc),0 0 0 4px var(--glow)}40%{box-shadow:7px 1px 0 2px var(--acc2),0 0 0 4px var(--glow)}60%{box-shadow:-5px 5px 0 2px #f5a623,0 0 0 4px var(--glow)}80%{box-shadow:-4px -6px 0 2px #54d69a,0 0 0 4px var(--glow)}}
 .p.talk .av i.talk-ring-off{box-shadow:none!important;filter:none;animation:none!important}
 
 /* ===== Profil Kartı Geliştirmeleri ===== */
-.pcard{width:min(280px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:0;gap:0;border-radius:20px;position:fixed;z-index:20;overflow-x:hidden}
-.pcard .pcBanner{width:100%;height:92px;flex:none;border-radius:20px 20px 0 0;background:linear-gradient(135deg,var(--profile-color,var(--acc)),var(--acc2));position:relative;overflow:hidden}
-.pcard .pcBanner.live{border-radius:0}
+.pcard{width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:0;gap:0;border-radius:20px;position:fixed;z-index:20;overflow-x:hidden}
+.pcard .pcBanner{width:100%;height:132px;flex:none;border-radius:20px 20px 0 0;background:linear-gradient(135deg,var(--profile-color,var(--acc)),var(--acc2));position:relative;overflow:hidden}
 .pcard .pcBanner::after{content:"";position:absolute;inset:0;background:linear-gradient(180,rgba(0,0,0,.15) 0%,transparent 60%)}
-.pcard .pcBody{padding:12px 20px 20px}
-.pcard .pca{width:88px;height:88px;flex:none;border-radius:50%;border:5px solid var(--panel);margin:-30px auto 0;box-shadow:0 6px 22px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent)}
-.pcard h3{font-size:18px;font-weight:800;margin:12px 0 3px}
-.pcard .pcTitle{font-size:12px;color:var(--mut);margin-bottom:8px}
-.pcard .pcStatusMsg{font-size:13px;color:var(--tx);text-align:center;margin:6px 0;word-break:break-word}
+.pcard .pcBody{width:100%;box-sizing:border-box;padding:0 26px 24px}
+.pcard .pcAvatarWrap{display:flex;justify-content:center;position:relative;height:54px}
+.pcard .pca{width:112px;height:112px;flex:none;border-radius:50%;border:6px solid var(--panel);margin-top:-58px;box-shadow:0 6px 22px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--profile-color,var(--acc)) 45%,transparent);position:relative;z-index:1}
+.pcard h3{font-size:22px;font-weight:800;line-height:1.2;margin:8px 0 4px;text-align:center;overflow-wrap:anywhere}
+.pcard .pcTitle{font-size:13px;color:var(--mut);margin-bottom:10px;text-align:center}
+.pcard .pcStatusMsg{font-size:14px;color:var(--tx);text-align:center;margin:10px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--card) 76%,transparent);word-break:break-word}
 .pcard .pcColor{width:14px;height:14px;border-radius:50%;margin-left:6px;border:2px solid var(--card);box-shadow:0 0 6px rgba(0,0,0,.25)}
-.pcard .pcst{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-bottom:10px}
-.pcard .pcbtns{margin-top:10px}
-.home .pcard{width:280px}
+.pcard .pcst{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;color:var(--mut);margin:10px 0}
+.pcard .pcColorRow{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;margin:10px 0}
+.pcard .pcColorRow[hidden]{display:none}
+.pcard .pcroom{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--card) 76%,transparent);text-align:center;overflow-wrap:anywhere}
+.pcard .pcbtns{display:flex;width:100%;box-sizing:border-box;gap:8px;margin-top:16px}
+.pcard .pcbtns button{min-height:40px;flex:1;white-space:nowrap;padding-left:8px;padding-right:8px}
+.pcard .pcbtns #pcClose{flex:0 0 40px}
+.home .pcard{width:min(420px,calc(100vw - 24px))}
 /* ===================== Chiz: DISCORD GORUNUMU ===================== */
 :root{--bg:#ffffff;--rail:#e3e5e8;--panel:#f2f3f5;--card:#e6e8eb;--line:#dcdee1;--tx:#060607;--mut:#5c5e66;--acc:#e8336f;--acc2:#5865f2;--glow:rgba(232,51,111,.25)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#313338;--rail:#1e1f22;--panel:#2b2d31;--card:#383a40;--line:#232428;--tx:#f2f3f5;--mut:#949ba4;--acc:#ff5c93;--acc2:#5865f2;--glow:rgba(255,92,147,.35)}}
@@ -658,7 +671,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 .voice-participants{flex:0 0 112px;display:flex;flex-direction:row;gap:10px;overflow-x:auto;overflow-y:hidden;padding:8px 20px 14px;min-width:0}
 .voice-participants .p{flex:0 0 148px;min-height:84px;flex-direction:column;justify-content:center;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .voice-participants .p:hover{border-color:var(--acc2);background:var(--card)}
-.voice-participants .p.talk{border-color:#23a55a;background:color-mix(in srgb,#23a55a 12%,var(--panel))}
+.voice-participants .p.talk{border-color:color-mix(in srgb,var(--c,var(--acc)) 70%,var(--line));background:color-mix(in srgb,var(--c,var(--acc)) 10%,var(--panel))}
 .voice-participants .p .av{width:40px;height:40px}
 .voice-participants .p .av i{inset:0;font-size:15px}
 .voice-participants .p .nm{flex:0 1 auto;max-width:100%;font-size:13px;text-align:center}
@@ -670,7 +683,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 .stage.row,.stage.speaker,.stage.grid{grid-template-columns:none;grid-auto-flow:row;overflow-x:hidden}
 .p{aspect-ratio:auto;border-radius:8px;border:0;background:none;box-shadow:none;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:6px 8px;position:relative}
 .p:hover{background:color-mix(in srgb,var(--line) 55%,transparent);border:0;box-shadow:none;transform:none}
-.p.talk{background:color-mix(in srgb,var(--glow) 45%,transparent);border:0;box-shadow:none;transform:none}
+.p.talk{background:color-mix(in srgb,var(--c,var(--acc)) 10%,transparent);border-color:color-mix(in srgb,var(--c,var(--acc)) 70%,var(--line));box-shadow:none;transform:none}
 .p .av{width:32px;height:32px;flex:none}
 .p .av i{inset:0;font-size:12px;background-size:cover}
 .p .av svg{display:none}
@@ -678,14 +691,54 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 .p .nm{flex:1;min-width:0;font-size:15px;font-weight:500;padding:0;background:none;border-radius:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p .wave{display:none}
 .p .badge{position:static;order:3;flex:none;font-size:10px;padding:2px 6px;border-radius:4px;background:var(--line);color:var(--mut)}
-.p.talk .av i.talk-ring-neon,.p.talk .av i.talk-ring-wave,.p.talk .av i.talk-ring-spark,.p.talk .av i.talk-ring-blur{box-shadow:0 0 0 3px #23a55a;animation:none;filter:none}
-.p.talk .av i::after,.mini.talk b::after{content:"";position:absolute;inset:-4px;border:2px solid #23a55a;border-left-color:transparent;border-radius:50%;pointer-events:none;animation:voice-ring 1.35s linear infinite}
+.p.talk .av::after,.mini.talk b::after{content:"";position:absolute;inset:-6px;border:2px solid color-mix(in srgb,var(--c,var(--acc)) 82%,white);border-left-color:transparent;border-radius:50%;pointer-events:none;animation:voice-ring 1.7s linear infinite}
+.p.talk.ring-off .av::after{display:none}
+.p .av{overflow:visible}
 .mini b{position:relative;overflow:visible}
 .mini.talk b{box-shadow:none}
 @keyframes voice-ring{0%{transform:rotate(0) scale(.94);opacity:.72}50%{transform:rotate(180deg) scale(1.08);opacity:1}100%{transform:rotate(360deg) scale(.94);opacity:.72}}
-@media (prefers-reduced-motion:reduce){.p.talk .av i::after,.mini.talk b::after{animation:none!important}}
-.stage.speaker .p{opacity:.55;transform:none}
-.stage.speaker .p.talk{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .name-gradient,.name-glow,.name-blink,.p.talk .av::after,.mini.talk b::after,.p.talk .av i{animation:none!important}
+  .p.talk .av i{filter:none}
+}
+.stage .p.is-focus{border-color:color-mix(in srgb,var(--c,var(--acc)) 78%,var(--line));box-shadow:0 0 0 2px color-mix(in srgb,var(--c,var(--acc)) 30%,transparent),0 10px 28px rgba(0,0,0,.16)}
+.focus-label{display:none;flex:none;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--c,var(--acc)) 18%,var(--panel));color:var(--tx);font-size:10px;font-weight:800;letter-spacing:.04em}
+.p.is-focus .focus-label{display:inline-flex}
+.stage.speaker .p.is-focus{grid-column:1/-1;min-height:clamp(190px,32vh,340px);flex-direction:row;justify-content:center;gap:20px;padding:24px}
+.stage.speaker .p.is-focus .av{width:clamp(76px,12vw,132px);height:clamp(76px,12vw,132px)}
+.stage.speaker .p.is-focus .av i{font-size:28px}
+.stage.speaker .p.is-focus .nm{flex:0 1 auto;max-width:70%;font-size:clamp(20px,3vw,32px);font-weight:800}
+.stage.auto .p.is-focus{grid-column:span 2;min-height:clamp(150px,24vh,240px)}
+.stage.auto .p.is-focus .av{width:72px;height:72px}
+.stage.auto .p.is-focus .av i{font-size:22px}
+.stage.auto .p.is-focus .nm{font-size:19px;font-weight:800}
+#stage.stage.grid,#stage.stage.auto,#stage.stage.speaker{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));grid-auto-rows:minmax(132px,auto);align-content:start;gap:12px;overflow:auto;padding:14px}
+#stage.stage.grid .p,#stage.stage.auto .p,#stage.stage.speaker .p{min-height:132px;flex-direction:column;justify-content:center;gap:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel) 92%,transparent)}
+#stage.stage.grid .p .av,#stage.stage.auto .p .av,#stage.stage.speaker .p .av{width:64px;height:64px}
+#stage.stage.grid .p .av i,#stage.stage.auto .p .av i,#stage.stage.speaker .p .av i{font-size:20px}
+#stage.stage.grid .p .nm,#stage.stage.auto .p .nm,#stage.stage.speaker .p .nm{flex:none;max-width:100%;text-align:center}
+#stage.stage.row{display:flex;flex-direction:row;align-items:stretch;gap:12px;overflow-x:auto;overflow-y:hidden;padding:14px}
+#stage.stage.row .p{flex:0 0 min(220px,72vw);min-height:150px;flex-direction:column;justify-content:center;gap:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel) 92%,transparent)}
+#stage.stage.row .p .av{width:64px;height:64px}
+#stage.stage.row .p .av i{font-size:20px}
+#stage.stage.row .p .nm{flex:none;max-width:100%;text-align:center}
+#participants.stage.grid{display:grid;flex:0 0 176px;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));grid-auto-rows:minmax(82px,auto);overflow-x:hidden;overflow-y:auto;align-content:start;padding:8px 12px}
+#participants.stage.row,#participants.stage.speaker,#participants.stage.auto{display:flex;flex:0 0 124px;flex-direction:row;align-items:stretch;overflow-x:auto;overflow-y:hidden}
+#participants.stage.speaker .p.is-focus{flex-basis:min(220px,58vw);background:color-mix(in srgb,var(--c,var(--acc)) 14%,var(--panel))}
+#participants.stage.auto .p.is-focus{flex-basis:min(190px,48vw);background:color-mix(in srgb,var(--c,var(--acc)) 12%,var(--panel))}
+#participants.stage.row .p{flex-basis:148px}
+.voice-participants .p.is-focus{outline:2px solid color-mix(in srgb,var(--c,var(--acc)) 72%,transparent);outline-offset:-2px}
+.voice-participants .p .focus-label{font-size:8px;padding:2px 6px}
+.stage.speaker .p.is-focus{background:color-mix(in srgb,var(--c,var(--acc)) 9%,var(--panel))}
+.stage.auto .p.is-focus{background:color-mix(in srgb,var(--c,var(--acc)) 11%,var(--panel))}
+@media (max-width:760px){
+  #stage.stage.grid,#stage.stage.auto,#stage.stage.speaker{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;padding:8px}
+  #stage.stage.speaker .p.is-focus{min-height:180px;padding:16px}
+  #stage.stage.auto .p.is-focus{grid-column:1/-1}
+  #stage.stage.row .p{flex-basis:min(180px,68vw)}
+  #participants.stage.grid{flex-basis:154px}
+  #participants.stage.row,#participants.stage.speaker,#participants.stage.auto{flex-basis:112px}
+}
 .p .volbadge{position:absolute;top:50%;right:8px;transform:translateY(-50%);padding:2px 7px;border-radius:6px;background:var(--card);color:var(--tx);font-size:11px;font-weight:700}
 .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 16px;text-align:center;color:var(--mut)}
 .empty .ei{width:64px;height:64px;margin:0 auto;border-radius:50%;background:var(--card);display:grid;place-items:center}
@@ -872,7 +925,8 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
     </section>
     <section class="pane" data-pane="gorunum">
 <h3 class="sec">Sahne</h3>
-<label>Görünüm<div class="seg" id="sView"><button data-v="grid">Izgara</button><button data-v="row">Sıra</button><button data-v="speaker">Konuşan öne</button></div></label>
+<label>Sahne düzeni<div class="seg" id="sView" role="group" aria-label="Sahne düzeni"><button data-v="grid" aria-pressed="false">Izgara</button><button data-v="row" aria-pressed="false">Sıra</button><button data-v="speaker" aria-pressed="false">Konuşan önde</button><button data-v="auto" aria-pressed="false">Otomatik odak</button></div></label>
+<p class="st">Otomatik odak, konuşanı algılayınca öne alır; kısa sessizliklerde odağı korur ve uzaktaki konuşanları da izler.</p>
 <h3 class="sec">Arka plan</h3>
 <label class="row"><input type="checkbox" id="sBgPerf">Canlı arka planları devre dışı bırak (daha az CPU)</label>
 <div class="seg" id="sBgType"><button data-v="none">Yok</button><button data-v="image">Fotoğraf</button><button data-v="aurora">Aurora</button><button data-v="stars">Yıldızlar</button><button data-v="rain">Yağmur</button><button data-v="gradient">Canlı gradyan</button></div>
@@ -883,10 +937,10 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 </div>
 
 <h3 class="sec">İsim stilleri</h3>
-<label>Stil<div class="seg" id="sNameStyle"><button data-v="none">Varsayılan</button><button data-v="gradient">Renk geçişli</button><button data-v="glow">Parlayan</button><button data-v="blink">Yanıp sönen</button></div></label>
+<label>İsim stili<div class="seg" id="sNameStyle" role="group" aria-label="İsim stili"><button data-v="none" aria-pressed="false">Varsayılan</button><button data-v="gradient" aria-pressed="false">Renk geçişli</button><button data-v="glow" aria-pressed="false">Parlayan</button><button data-v="blink" aria-pressed="false">Yanıp sönen</button></div></label>
 
 <h3 class="sec">Konuşma halkası</h3>
-<label>Stil<div class="seg" id="sTalkRing"><button data-v="off">Kapalı</button><button data-v="neon">Neon</button><button data-v="wave">Dalga</button><button data-v="spark">Kıvılcım</button><button data-v="blur">Bulanıklık</button></div></label>
+<label>Konuşma halkası stili<div class="seg" id="sTalkRing" role="group" aria-label="Konuşma halkası stili"><button data-v="off" aria-pressed="false">Kapalı</button><button data-v="neon" aria-pressed="false">Neon</button><button data-v="wave" aria-pressed="false">Dalga</button><button data-v="spark" aria-pressed="false">Kıvılcım</button><button data-v="blur" aria-pressed="false">Bulanıklık</button><button data-v="pulse" aria-pressed="false">Atım</button><button data-v="ripple" aria-pressed="false">Halka dalgası</button><button data-v="rainbow" aria-pressed="false">Gökkuşağı</button><button data-v="particles" aria-pressed="false">Parçacıklar</button></div></label>
 <div class="ring-preview p talk" aria-label="Konuşma halkası önizlemesi"><div class="av"><i class="talk-ring-neon">Ç</i></div><div class="ring-preview-copy"><b>Canlı önizleme</b><small>Konuşurken profilinde görünür</small></div></div>
 
 <h3 class="sec">Tema ve görünüm</h3>
@@ -945,10 +999,10 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
         <div class="dmrow"><input id="dmIn" maxlength="500" placeholder="Mesaj yaz… 🎉" aria-label="DM mesajı"><button id="dmEmojiBtn" title="Emoji ekle">🎉</button><button id="dmGifBtn" title="GIF gönder">🎬</button><button id="dmSend">Gönder</button></div><span id="gifInfo" style="opacity:.6;font-size:11px;padding:0 12px;display:block;height:16px"></span>
   </div>
 </div>
-<div class="pcard" id="pcard" hidden>
+<div class="pcard" id="pcard" role="dialog" aria-labelledby="pcName" hidden>
   <div class="pcBanner" id="pcBanner"></div>
   <div class="pcBody">
-    <div style="display:flex;justify-content:center"><div class="pca" id="pcA">?</div></div>
+    <div class="pcAvatarWrap"><div class="pca" id="pcA">?</div></div>
     <h3 id="pcName">İsim</h3>
     <div class="pcTitle" id="pcTitle"></div>
     <div class="pcStatusMsg" id="pcStatusMsg"></div>
@@ -1144,22 +1198,21 @@ const vp = $("vpanel"), mc = $("memCount");
     $("stage").innerHTML = '<div class="empty"><div class="ei"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h2>Bir oda seç</h2><p>Soldaki listeden bir ses odasına katıl.</p></div>';
     $("participants").innerHTML = "";
     $("voiceStage").hidden = true;
+    applyView();
     return;
   }
   const m = RS[room] || [];
   setTitle(room); $("count").textContent = m.length + " kişi bağlı";
-  const ns = S.nameStyle || "none";
-  const nsCls = ns !== "none" ? " " + ns : "";
   const trCls = S.talkRing || "neon";
   const cards = m.map(u => {
     const you = u.id === me.id;
     const locallyMuted = !you && peerVol[u.id] === 0;
-    return `<div class="p ${you && (muted || deaf) ? "muted" : ""}" data-id="${u.id}" style="--c:${ucol(u)}" title="${u.title ? esc(u.title) : ""}${u.statusMsg ? (u.title ? " · " : "") + esc(u.statusMsg) : ""}">${you && (muted || deaf) ? `<span class="badge">${deaf ? "Sağırlaştırıldı" : "Sessizde"}</span>` : ""}<div class="av"><i${uimg(u)} data-tr="${trCls}">${safeImg(u.avatar) ? "" : esc(u.name.slice(0, 2).toUpperCase())}</i>${ring}<b class="dot ${stc(u)}"></b></div><div class="nm">${esc(u.name)}${you ? " (sen)" : ""}</div>${kinds[u.id] ? '<small class="stream-badge">YAYINDA</small>' : ""}${locallyMuted ? '<span class="volbadge show" title="Sesi yalnızca sende kapalı">Sende sessiz</span>' : ""}<div class="wave"><s></s><s></s><s></s><s></s><s></s></div></div>`;
+    return `<div class="p ${you && (muted || deaf) ? "muted" : ""}" data-id="${u.id}" style="--c:${ucol(u)}" title="${u.title ? esc(u.title) : ""}${u.statusMsg ? (u.title ? " · " : "") + esc(u.statusMsg) : ""}">${you && (muted || deaf) ? `<span class="badge">${deaf ? "Sağırlaştırıldı" : "Sessizde"}</span>` : ""}<div class="av"><i${uimg(u)} data-tr="${trCls}">${safeImg(u.avatar) ? "" : esc(u.name.slice(0, 2).toUpperCase())}</i>${ring}<b class="dot ${stc(u)}"></b></div><div class="nm">${esc(u.name)}${you ? " (sen)" : ""}</div><span class="focus-label" aria-hidden="true">Konuşuyor</span>${kinds[u.id] ? '<small class="stream-badge">YAYINDA</small>' : ""}${locallyMuted ? '<span class="volbadge show" title="Sesi yalnızca sende kapalı">Sende sessiz</span>' : ""}<div class="wave"><s></s><s></s><s></s><s></s><s></s></div></div>`;
   }).join("");
   $("stage").innerHTML = cards;
   $("participants").innerHTML = cards;
   $("voiceStage").hidden = false;
-  applyNameStyle(); applyTalkRing();
+  applyView(); applyNameStyle(); applyTalkRing();
 }
 function chat() {
   const own = m => m.sid === SID || m.uid === me.id;
@@ -1172,12 +1225,80 @@ function chat() {
     $("msgs").scrollTop = 1e6;
   applyNameStyle();
 }
-const TALK_RING_CLASSES = ["talk-ring-off", "talk-ring-neon", "talk-ring-wave", "talk-ring-spark", "talk-ring-blur"];
+const TALK_RING_CLASSES = ["talk-ring-off", "talk-ring-neon", "talk-ring-wave", "talk-ring-spark", "talk-ring-blur", "talk-ring-pulse", "talk-ring-ripple", "talk-ring-rainbow", "talk-ring-particles"];
+const TALK_RING_STYLES = new Set(TALK_RING_CLASSES.map(c => c.slice("talk-ring-".length)));
 function setRingClass(i, style) {
   i.classList.remove(...TALK_RING_CLASSES);
-  i.classList.add("talk-ring-" + (style || "neon"));
+  i.classList.add("talk-ring-" + (TALK_RING_STYLES.has(style) ? style : "neon"));
 }
-const setTalk = (id, on) => { document.querySelectorAll(`[data-id="${id}"]`).forEach(e => { e.classList.toggle("talk", on); const i = e.querySelector(".av i"); if (i) { setRingClass(i, i.dataset.tr); } }); };
+const talkingSources = new Map(), talkNow = new Set(), talkLastActive = new Map(), talkStartedAt = new Map();
+let focusSpeakerId = null, lastRemoteTalkAt = 0, lastFocusUpdate = 0;
+function setTalk(id, on, source = "audio") {
+  let sources = talkingSources.get(id);
+  if (!sources) { sources = new Set(); talkingSources.set(id, sources); }
+  const wasTalking = sources.size > 0;
+  if (on) sources.add(source); else sources.delete(source);
+  const isTalking = sources.size > 0;
+  if (!isTalking) talkingSources.delete(id);
+  if (isTalking) {
+    talkLastActive.set(id, Date.now());
+    if (!wasTalking) talkStartedAt.set(id, Date.now());
+    talkNow.add(id);
+  } else {
+    talkNow.delete(id);
+    talkStartedAt.delete(id);
+  }
+  if (wasTalking !== isTalking) {
+    document.querySelectorAll(`[data-id="${id}"]`).forEach(e => {
+      e.classList.toggle("talk", isTalking);
+      const i = e.querySelector(".av i");
+      if (i) setRingClass(i, i.dataset.tr);
+    });
+  }
+  if (wasTalking !== isTalking || Date.now() - lastFocusUpdate >= 120) updateStageFocus();
+}
+function updateStageFocus() {
+  const now = Date.now();
+  lastFocusUpdate = now;
+  const view = ["grid", "row", "speaker", "auto"].includes(S.view) ? S.view : "grid";
+  const remoteTalkers = [...talkNow].filter(id => id !== me.id);
+  let next = null;
+  if (remoteTalkers.length) {
+    lastRemoteTalkAt = Math.max(lastRemoteTalkAt, ...remoteTalkers.map(id => talkLastActive.get(id) || now));
+    const currentIsRemote = remoteTalkers.includes(focusSpeakerId);
+    if (currentIsRemote) next = focusSpeakerId;
+    else if (focusSpeakerId !== me.id || remoteTalkers.length) {
+      next = remoteTalkers.reduce((best, id) => (talkLastActive.get(id) || 0) > (talkLastActive.get(best) || 0) ? id : best, remoteTalkers[0]);
+    }
+  } else if (focusSpeakerId && now - (talkLastActive.get(focusSpeakerId) || 0) < 1800) {
+    next = focusSpeakerId;
+  } else if (talkNow.has(me.id) && now - (talkStartedAt.get(me.id) || now) >= 650 && now - lastRemoteTalkAt >= 1200) {
+    next = me.id;
+  }
+  focusSpeakerId = next;
+  const focusVisible = !!(focusSpeakerId && room && (RS[room] || []).some(u => u.id === focusSpeakerId));
+  document.querySelectorAll(".stage").forEach(root => {
+    const cards = [...root.children].filter(el => el.classList && el.classList.contains("p"));
+    cards.forEach(card => {
+      const focused = focusVisible && card.dataset.id === focusSpeakerId;
+      const talking = talkNow.has(card.dataset.id);
+      card.classList.toggle("talk", talking);
+      card.classList.toggle("is-focus", focused);
+      if (focused) card.setAttribute("aria-current", "true");
+      else card.removeAttribute("aria-current");
+      const label = card.querySelector(".focus-label");
+      if (label && focused) label.textContent = talking ? "ŞU AN KONUŞUYOR" : "SON KONUŞAN";
+      const avatar = card.querySelector(".av i");
+      if (avatar) avatar.dataset.tr = S.talkRing || "neon";
+    });
+    const orderedCards = focusVisible && (view === "speaker" || view === "auto")
+      ? [cards.find(card => card.dataset.id === focusSpeakerId), ...cards.filter(card => card.dataset.id !== focusSpeakerId)].filter(Boolean)
+      : (RS[room] || []).map(user => cards.find(card => card.dataset.id === user.id)).filter(Boolean);
+    if (orderedCards.length === cards.length && orderedCards.some((card, index) => card !== cards[index])) {
+      root.append(...orderedCards);
+    }
+  });
+}
 
 function watch(id, stream) {
   const an = ac.createAnalyser(); an.fftSize = 512;
@@ -1275,6 +1396,8 @@ async function onSignal(from, d) {
   } catch (e) { console.warn(e); }
 }
 function drop(id) {
+  setTalk(id, false, "signal"); setTalk(id, false, "audio");
+  talkLastActive.delete(id);
   const p = peers[id]; if (!p) return;
   clearInterval(p.iv); p.pc.close(); p.a.srcObject = null;
   if (p.mes) { try { p.mes.disconnect(); p.hpR.disconnect(); p.remoteGain.disconnect(); } catch {} }
@@ -1317,10 +1440,11 @@ async function on(m) {
     }
     list(); stage();
   }
-  else if (m.t === "joined") { for (const p of m.peers) await offer(p.id); }
+  else if (m.t === "joined") { for (const p of m.peers) { if (p.talking) setTalk(p.id, true, "signal"); await offer(p.id); } }
   else if (m.t === "peer-join") { toast(m.name + " odaya katıldı"); if (canBuzz()) beep(520, 720); }
   else if (m.t === "peer-leave") { const n = ((RS[room] || []).find(u => u.id === m.id) || {}).name; if (n) { toast(n + " ayrıldı"); if (canBuzz()) beep(720, 480); } drop(m.id); }
   else if (m.t === "signal") await onSignal(m.from, m.data);
+  else if (m.t === "talking") { if (room && m.id !== me.id) setTalk(m.id, !!m.on, "signal"); }
   else if (m.t === "share") { const st = peers[m.id]; if (m.on) kinds[m.id] = m.kind; else delete kinds[m.id]; if (m.on && st && st.vstream) shares[m.id] = st.vstream; else delete shares[m.id]; renderScreens(); }
   else if (m.t === "chat") {
     msgs.push(m); if (room) saveMsgs(room); chat(); if (m.uid !== me.id) bumpUnread();
@@ -1568,20 +1692,21 @@ function applyBg() {
   }
 }
 // ===== İsim stili uygulama =====
+const NAME_STYLE_CLASSES = { gradient: "name-gradient", glow: "name-glow", blink: "name-blink" };
+function setNameStyle(el, style = S.nameStyle || "none") {
+  el.classList.remove(...Object.values(NAME_STYLE_CLASSES));
+  if (Object.prototype.hasOwnProperty.call(NAME_STYLE_CLASSES, style)) el.classList.add(NAME_STYLE_CLASSES[style]);
+}
 function applyNameStyle() {
-  const st = S.nameStyle || "none";
-  document.querySelectorAll(".nm, .nm b, .fi b, .sname, .m b, .me b, .hi b").forEach(el => {
-    el.classList.remove("name-gradient", "name-glow", "name-blink");
-    if (st === "gradient") el.classList.add("name-gradient");
-    else if (st === "glow") el.classList.add("name-glow");
-    else if (st === "blink") el.classList.add("name-blink");
-  });
+  document.querySelectorAll(".nm, .nm b, .fi b, .sname, .m b, .me b, .hi b, #pcName").forEach(el => setNameStyle(el));
 }
 // ===== Konuşma halkası stili uygulama =====
 function applyTalkRing() {
-  const st = S.talkRing || "neon";
+  const st = TALK_RING_STYLES.has(S.talkRing) ? S.talkRing : "neon";
   document.querySelectorAll(".p .av i").forEach(i => {
     i.dataset.tr = st;
+    const card = i.closest(".p");
+    if (card) card.classList.toggle("ring-off", st === "off");
     if (!i.closest(".p").classList.contains("talk")) {
       i.classList.remove(...TALK_RING_CLASSES);
       return;
@@ -1693,8 +1818,10 @@ function applyTx() {
   $("deaf").setAttribute("aria-pressed", String(deaf));
 }
 function applyView() {
-  $("stage").className = "stage " + (S.view || "grid");
-  $("participants").className = "stage voice-participants " + (S.view || "grid");
+  const view = ["grid", "row", "speaker", "auto"].includes(S.view) ? S.view : "grid";
+  $("stage").className = "stage " + view;
+  $("participants").className = "stage voice-participants " + view;
+  updateStageFocus();
 }
 function deskNoti(title, body) {
   if (!S.deskNoti || !("Notification" in window)) return;
@@ -1882,7 +2009,12 @@ function syncSet() {
   const pl = $("sPttLock"); if (pl) pl.checked = !!S.pttLock;
   $("sAfk").checked = !!S.afk;
   $("sDesk").checked = !!S.deskNoti;
-  $("sView").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === (S.view || "grid")));
+  const syncChoice = (id, value) => $(id).querySelectorAll("button").forEach(b => {
+    const selected = b.dataset.v === value;
+    b.classList.toggle("on", selected);
+    b.setAttribute("aria-pressed", String(selected));
+  });
+  syncChoice("sView", ["grid", "row", "speaker", "auto"].includes(S.view) ? S.view : "grid");
   $("sShareRes").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === (S.shareRes ?? "1080")));
   $("sShareFps").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === String(S.shareFps ?? 30)));
   $("sAi").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === (S.ai || "")));
@@ -1896,9 +2028,9 @@ function syncSet() {
   $("sBgBlur").value = S.bgBlur || 0; $("sBgBlurVal").textContent = S.bgBlur || 0;
   $("sBgDark").value = S.bgDark || 0; $("sBgDarkVal").textContent = S.bgDark || 0;
   // İsim stilleri
-  $("sNameStyle").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === (S.nameStyle || "none")));
+  syncChoice("sNameStyle", S.nameStyle || "none");
   // Konuşma halkası
-  $("sTalkRing").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === (S.talkRing || "neon")));
+  syncChoice("sTalkRing", TALK_RING_STYLES.has(S.talkRing) ? S.talkRing : "neon");
 }
 async function openSet() {
   if (!ac) return;
@@ -2317,9 +2449,22 @@ $("fr").addEventListener("click", e => {
   }
 });
 // ===== Profil Kartı: sahnede birine SOL tık =====
-let pcId = null;
+let pcId = null, pcAnchor = null;
+function positionPcard() {
+  const pc = $("pcard");
+  if (pc.hidden) return;
+  const bounds = pc.getBoundingClientRect(), gap = 12;
+  const width = window.innerWidth, height = window.innerHeight;
+  let left = pcAnchor ? pcAnchor.x + gap : (width - bounds.width) / 2;
+  let top = pcAnchor ? pcAnchor.y + gap : (height - bounds.height) / 2;
+  if (pcAnchor && left + bounds.width > width - gap) left = pcAnchor.x - bounds.width - gap;
+  if (pcAnchor && top + bounds.height > height - gap) top = pcAnchor.y - bounds.height - gap;
+  pc.style.left = Math.max(gap, Math.min(left, width - bounds.width - gap)) + "px";
+  pc.style.top = Math.max(gap, Math.min(top, height - bounds.height - gap)) + "px";
+}
 function renderPcard(u, e) {
   pcId = u.id;
+  pcAnchor = e ? { x: e.clientX, y: e.clientY } : null;
   $("pcard").style.setProperty("--profile-color", ucol(u));
   // Banner
   const banner = $("pcBanner");
@@ -2338,6 +2483,7 @@ function renderPcard(u, e) {
   $("pcA").style.backgroundSize = "cover";
   // Name, title, status message
   $("pcName").textContent = u.name;
+  setNameStyle($("pcName"));
   $("pcTitle").textContent = u.title ? u.title : "";
   // Status message with emoji
   const smEl = $("pcStatusMsg");
@@ -2356,13 +2502,8 @@ function renderPcard(u, e) {
   $("pcInvite").style.display = u.id === me.id ? "none" : "";
   $("pcInvite").disabled = !room || u.id === me.id;
   //$("pcDm").style.display = (u.id === me.id || !FR.list.some(f => f.online && f.name === u.name)) ? "none" : "";
-  const pc = $("pcard");
-  pc.hidden = false;
-  const bounds = pc.getBoundingClientRect();
-  const x = e ? e.clientX + 12 : (window.innerWidth - bounds.width) / 2;
-  const y = e ? e.clientY + 12 : (window.innerHeight - bounds.height) / 2;
-  pc.style.left = Math.max(12, Math.min(x, window.innerWidth - bounds.width - 12)) + "px";
-  pc.style.top = Math.max(12, Math.min(y, window.innerHeight - bounds.height - 12)) + "px";
+  $("pcard").hidden = false;
+  positionPcard();
 }
 function handleStageCardClick(e) {
   const card = e.target.closest(".p");
@@ -2376,6 +2517,12 @@ function handleStageCardClick(e) {
 $("stage").addEventListener("click", handleStageCardClick);
 $("participants").addEventListener("click", handleStageCardClick);
 $("pcClose").onclick = () => { $("pcard").hidden = true; pcId = null; };
+window.addEventListener("resize", positionPcard);
+window.addEventListener("scroll", positionPcard, true);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", positionPcard);
+  window.visualViewport.addEventListener("scroll", positionPcard);
+}
 $("pcDm").onclick = () => {
   $("pcard").hidden = true;
   if (!pcId) return;
