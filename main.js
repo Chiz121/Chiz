@@ -42,6 +42,18 @@ p{margin:6px 0 0;color:#9a90bd;font-weight:400;font-size:13px}
 }
 
 function setupUpdates(win) {
+  const report = (state, info = {}) => {
+    if (!win.isDestroyed() && !win.webContents.isDestroyed()) win.webContents.send("chiz-update-status", { state, ...info });
+  };
+  ipcMain.handle("chiz-check-updates", async () => {
+    if (!app.isPackaged) return { state: "unavailable" };
+    const result = await autoUpdater.checkForUpdates();
+    return { state: result && result.isUpdateAvailable ? "available" : "checking", version: result && result.updateInfo && result.updateInfo.version };
+  });
+  autoUpdater.on("checking-for-update", () => report("checking"));
+  autoUpdater.on("update-available", info => report("available", { version: info.version }));
+  autoUpdater.on("update-not-available", info => report("current", { version: info.version }));
+  autoUpdater.on("download-progress", info => report("downloading", { percent: Math.round(info.percent) }));
   if (!app.isPackaged) return; // sadece kurulu uygulamada
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true; // "Sonra" seçilse bile kapanırken kurar
@@ -51,9 +63,10 @@ function setupUpdates(win) {
       title: "Chiz güncellemesi", message: "Chiz " + info.version + " indirildi.",
       detail: "Yeniden başlatınca yeni sürüm kurulur. \"Sonra\" dersen uygulamayı kapatırken kurulur."
     }).then(r => { if (r.response === 0) autoUpdater.quitAndInstall(true, true); });
+    report("downloaded", { version: info.version });
   });
-  autoUpdater.on("error", e => console.log("Güncelleme hatası:", e && e.message));
-  const check = () => autoUpdater.checkForUpdates().catch(() => {});
+  autoUpdater.on("error", e => { console.log("Güncelleme hatası:", e && e.message); report("error", { message: e && e.message }); });
+  const check = () => autoUpdater.checkForUpdates().catch(e => console.warn("Güncelleme denetlenemedi:", e && e.message));
   check();
   setInterval(check, 4 * 60 * 60 * 1000); // 4 saatte bir tekrar bak
 }

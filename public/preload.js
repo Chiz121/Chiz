@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld("chizDesktop", {
   openScripts: () => ipcRenderer.send("open-script"),
   getAutostart: () => ipcRenderer.invoke("chiz-get-autostart"),
   setAutostart: v => ipcRenderer.invoke("chiz-set-autostart", v),
+  checkForUpdates: () => ipcRenderer.invoke("chiz-check-updates"),
+  onUpdateStatus: cb => { ipcRenderer.removeAllListeners("chiz-update-status"); ipcRenderer.on("chiz-update-status", (_e, status) => cb(status)); },
   pttAvailable: () => ipcRenderer.invoke("chiz-ptt-available"),
   pttCapture: () => ipcRenderer.invoke("chiz-ptt-capture"),
   pttSetKey: code => ipcRenderer.send("chiz-ptt-key", code),
