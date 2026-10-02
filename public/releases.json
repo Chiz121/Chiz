@@ -1,11 +1,9 @@
 {
   "title": "Güncel sürümde öne çıkanlar",
   "highlights": [
-    "Daha belirgin yüzey katmanları ve yeni renk paletleri: Okyanus, Orman, Gül, Lavanta ve Gün batımı.",
-    "Konuşma halkası için kapatma seçeneği ve ayarlarda canlı önizleme.",
-    "Profil kartında daha büyük avatar, rahat aralıklar ve pencereye sığan konumlandırma.",
-    "Ses, gürültü azaltma ve mikrofon ayarları; ekran paylaşımı çözünürlüğü ve FPS seçenekleri.",
-    "Kamera, profil görseli, banner, arka plan ve isim görünümü kişiselleştirmeleri.",
-    "Arkadaşlar, doğrudan mesajlar, emoji tepkileri, GIF seçici ve bağlantı kalitesi göstergesi."
+    "Kurulum, uygulama, tepsi ve web simgeleri siyah zemin üzerinde tek ve tutarlı beyaz C markasını kullanıyor.",
+    "Sohbet alanı artık konuşan kişi değişimlerinden ve kaldırılan sahne düzeni seçeneklerinden etkilenmiyor.",
+    "Ses odalarının kompakt üye listesi ve WebRTC ses bağlantısı korunurken konuşma göstergeleri sohbeti yeniden oluşturmuyor.",
+    "Mevcut mesajlaşma, ekran paylaşımı, kamera, gürültü azaltma ve kişiselleştirme özellikleri korunuyor."
   ]
 }
