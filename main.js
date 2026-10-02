@@ -85,7 +85,7 @@ app.whenReady().then(() => {
   // ===== Ekran paylaşımı: kaynak seçimi + sistem sesi =====
   // Paylaş'a basınca seçim penceresi açılır (ekran/pencere); onaylanan kaynak
   // isteğe bağlı olarak sistem sesiyle (loopback) birlikte verilir.
-  let displayCb = null, pickSources = [], pickerWin = null;
+  let displayCb = null, pickSources = [], pickerWin = null, sharePreviewWin = null;
   const denyDisplay = () => { if (displayCb) { try { displayCb({}); } catch {} displayCb = null; } };
   const closePicker = () => {
     if (pickerWin && !pickerWin.isDestroyed()) {
@@ -112,8 +112,10 @@ app.whenReady().then(() => {
       });
       clearTimeout(timeout);
       if (!displayCb) return;
-      const own = [win.getMediaSourceId()]; if (pickerWin && !pickerWin.isDestroyed()) own.push(pickerWin.getMediaSourceId());
-      pickSources = sources.filter(s => !own.includes(s.id)); // sadece kendi pencerelerimiz listelenmesin
+      const excluded = [];
+      if (pickerWin && !pickerWin.isDestroyed()) excluded.push(pickerWin.getMediaSourceId());
+      if (sharePreviewWin && !sharePreviewWin.isDestroyed()) excluded.push(sharePreviewWin.getMediaSourceId());
+      pickSources = sources.filter(s => !excluded.includes(s.id));
       console.log("[Chiz] Kaynaklar: " + pickSources.length + " adet");
       if (!pickSources.length) { if (displayCb) { try { displayCb({}); } catch {} displayCb = null; } return; }
       openPicker();
@@ -186,7 +188,31 @@ app.whenReady().then(() => {
   const load = () => win.loadURL(target);
   // Sunucu uyuyorsa ya da internet yoksa 3 sn sonra tekrar dene
   win.webContents.on("did-fail-load", (_e, code) => { if (code !== -3) setTimeout(load, 3000); });
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); return { action: "deny" }; });
+  win.webContents.setWindowOpenHandler(({ url, frameName }) => {
+    if (url === "about:blank" && frameName === "chiz-share-preview") {
+      return {
+        action: "allow",
+        overrideBrowserWindowOptions: {
+          width: 560, height: 315, frame: false, transparent: false, resizable: false,
+          minimizable: false, maximizable: false, fullscreenable: false, skipTaskbar: true,
+          alwaysOnTop: true, backgroundColor: "#000000",
+          webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
+        }
+      };
+    }
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+    return { action: "deny" };
+  });
+  win.webContents.on("did-create-window", child => {
+    sharePreviewWin = child;
+    child.setContentProtection(true);
+    child.setAlwaysOnTop(true, "screen-saver");
+    child.hide();
+    child.on("closed", () => { if (sharePreviewWin === child) sharePreviewWin = null; });
+  });
+  win.on("closed", () => {
+    if (sharePreviewWin && !sharePreviewWin.isDestroyed()) sharePreviewWin.close();
+  });
   load();
   setupUpdates(win);
 
@@ -199,6 +225,24 @@ app.whenReady().then(() => {
     win.setFullScreen(enabled);
     return true;
   });
+  ipcMain.handle("chiz-share-preview-position", (e, rect) => {
+    if (e.sender !== win.webContents || e.senderFrame !== win.webContents.mainFrame ||
+        !sharePreviewWin || sharePreviewWin.isDestroyed() || !rect ||
+        !["left", "top", "width", "height"].every(key => Number.isFinite(rect[key]))) return false;
+    const bounds = win.getContentBounds();
+    const width = Math.max(120, Math.min(4096, Math.round(rect.width)));
+    const height = Math.max(90, Math.min(4096, Math.round(rect.height)));
+    const left = Math.max(0, Math.min(bounds.width - width, Math.round(rect.left)));
+    const top = Math.max(0, Math.min(bounds.height - height, Math.round(rect.top)));
+    sharePreviewWin.setBounds({ x: bounds.x + left, y: bounds.y + top, width, height });
+    if (!sharePreviewWin.isVisible()) sharePreviewWin.showInactive();
+    return true;
+  });
+  const publishFullscreen = enabled => {
+    if (!win.isDestroyed() && !win.webContents.isDestroyed()) win.webContents.send("chiz-fullscreen-changed", enabled);
+  };
+  win.on("enter-full-screen", () => publishFullscreen(true));
+  win.on("leave-full-screen", () => publishFullscreen(false));
 
   // ===== Genel (global) bas-konuş: oyun açıkken de çalışır =====
   // uiohook-napi yüklü değilse özellik sessizce kapalı kalır (sadece pencere odaktayken tuş çalışır).

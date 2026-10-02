@@ -510,7 +510,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .pcard .pcBanner::after{content:"";position:absolute;inset:0;background:linear-gradient(180,rgba(0,0,0,.15) 0%,transparent 60%)}
 .pcard .pcBody{width:100%;box-sizing:border-box;padding:0 26px 24px}
 .pcard .pcAvatarWrap{display:flex;justify-content:center;position:relative;height:54px}
-.pcard .pca{width:112px;height:112px;flex:none;border-radius:50%;border:6px solid var(--panel);margin-top:-58px;box-shadow:0 6px 22px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--profile-color,var(--acc)) 45%,transparent);position:relative;z-index:1}
+.pcard .pca{width:112px;height:112px;flex:none;border-radius:50%;border:6px solid var(--panel);margin-top:-58px;box-shadow:0 6px 22px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--profile-color,var(--acc)) 45%,transparent);position:relative;z-index:1;display:grid;place-items:center;overflow:hidden}
+.pcard .pcAvatarPhoto{position:absolute;inset:0;width:100%;height:100%;display:none;object-fit:cover;border-radius:50%}
+.pcard .pca.avatar-loaded .pcAvatarPhoto{display:block}
+.pcard .pca.avatar-loaded .pcAvatarFallback{display:none}
 .pcard h3{font-size:22px;font-weight:800;line-height:1.2;margin:8px 0 4px;text-align:center;overflow-wrap:anywhere}
 .pcard .pcTitle{font-size:13px;color:var(--mut);margin-bottom:10px;text-align:center}
 .pcard .pcStatusMsg{font-size:14px;color:var(--tx);text-align:center;margin:10px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--card) 76%,transparent);word-break:break-word}
@@ -672,16 +675,12 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 .screens:empty{display:none}
 .scr{position:relative;flex:0 1 auto;width:min(100%,calc((100vh - 220px)*16/9));max-width:100%;max-height:calc(100vh - 220px);border-radius:14px;overflow:hidden;background:transparent;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 14px 42px rgba(0,0,0,.22);aspect-ratio:16/9;pointer-events:auto}
 .scr video{width:100%;height:100%;object-fit:contain;display:block;background:transparent}
-.scr-controls{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;align-items:center;gap:8px;padding:5px;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:rgba(18,20,26,.72);backdrop-filter:blur(12px);opacity:0;transform:translateY(4px);transition:opacity .16s,transform .16s}
-.scr:hover .scr-controls,.scr:focus-within .scr-controls{opacity:1;transform:none}
+.scr-controls{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;align-items:center;gap:8px;padding:5px;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:rgba(18,20,26,.72);backdrop-filter:blur(12px);opacity:1;transform:none;transition:background .16s}
 .scr-controls button{position:relative;top:auto;right:auto;min-width:32px;height:30px;padding:0 9px;border-radius:7px;color:#fff;font-size:17px;cursor:pointer;transition:background .15s}
 .scr-controls button:hover{background:rgba(255,255,255,.16)}
 .scr-controls button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.scr.local-share{display:grid;place-items:center;width:min(100%,560px);max-height:none;min-height:180px;aspect-ratio:16/9;background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 14%,#171923),#08090d 72%);border-color:color-mix(in srgb,var(--acc) 36%,var(--line))}
-.local-share-state{display:grid;justify-items:center;gap:10px;padding:20px;text-align:center;color:#fff}
-.local-share-state .share-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--acc) 24%,transparent);color:var(--acc);font-size:23px}
-.local-share-state strong{font-size:16px}
-.local-share-state span:last-child{max-width:320px;color:rgba(255,255,255,.68);font-size:12px;line-height:1.5}
+.scr.local-share{display:grid;place-items:center;width:min(100%,560px);max-height:none;min-height:180px;aspect-ratio:16/9;background:#08090d;border-color:color-mix(in srgb,var(--acc) 36%,var(--line))}
+.local-share-placeholder{width:100%;height:100%;background:#08090d}
 .stream-badge{flex:none;padding:2px 6px;border-radius:4px;background:color-mix(in srgb,#23a55a 18%,transparent);color:#23a55a;font-size:9px;font-weight:800;letter-spacing:.04em;line-height:1.3}
 .mini .stream-badge{font-size:8px;padding:2px 4px}
 .scr:fullscreen{display:grid;place-items:center;width:100%!important;height:100%!important;max-width:none;max-height:none;min-width:0;min-height:0;aspect-ratio:auto;margin:0;padding:0;border:0;border-radius:0;background:#000}
@@ -1014,7 +1013,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 <div class="pcard" id="pcard" role="dialog" aria-labelledby="pcName" hidden>
   <div class="pcBanner" id="pcBanner"></div>
   <div class="pcBody">
-    <div class="pcAvatarWrap"><div class="pca" id="pcA">?</div></div>
+    <div class="pcAvatarWrap"><div class="pca" id="pcA"><span class="pcAvatarFallback" id="pcAvatarFallback">?</span><img class="pcAvatarPhoto" id="pcAvatarPhoto" alt=""></div></div>
     <h3 id="pcName">İsim</h3>
     <div class="pcTitle" id="pcTitle"></div>
     <div class="pcStatusMsg" id="pcStatusMsg"></div>
@@ -1050,7 +1049,14 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
 if (!window.chizDesktop && window.require) {
   try {
     const { ipcRenderer: R } = window.require("electron");
-    window.chizDesktop = { min: () => R.send("chiz-win-min"), max: () => R.send("chiz-win-max"), close: () => R.send("chiz-win-close"), fixMic: () => R.invoke("fix-mic"), openScripts: () => R.send("open-script"), getAutostart: () => R.invoke("chiz-get-autostart"), setAutostart: v => R.invoke("chiz-set-autostart", v) };
+    window.chizDesktop = {
+      min: () => R.send("chiz-win-min"), max: () => R.send("chiz-win-max"), close: () => R.send("chiz-win-close"),
+      setFullscreen: enabled => R.invoke("chiz-fullscreen", enabled === true),
+      positionSharePreview: rect => R.invoke("chiz-share-preview-position", rect),
+      onFullscreenChanged: cb => R.on("chiz-fullscreen-changed", (_e, enabled) => cb(enabled === true)),
+      fixMic: () => R.invoke("fix-mic"), openScripts: () => R.send("open-script"),
+      getAutostart: () => R.invoke("chiz-get-autostart"), setAutostart: v => R.invoke("chiz-set-autostart", v)
+    };
   } catch {}
 }
 const $ = id => document.getElementById(id);
@@ -2449,10 +2455,7 @@ function renderPcard(u, e) {
     banner.innerHTML = "";
   }
   // Avatar
-  $("pcA").textContent = u.name.slice(0, 2).toUpperCase();
-  $("pcA").style.background = ucol(u);
-  $("pcA").style.backgroundImage = safeImg(u.avatar) ? `url('${u.avatar}')` : "";
-  $("pcA").style.backgroundSize = "cover";
+  setProfileAvatar(u);
   // Name, title, status message
   $("pcName").textContent = u.name;
   setNameStyle($("pcName"));
@@ -2476,6 +2479,25 @@ function renderPcard(u, e) {
   //$("pcDm").style.display = (u.id === me.id || !FR.list.some(f => f.online && f.name === u.name)) ? "none" : "";
   $("pcard").hidden = false;
   positionPcard();
+}
+function setProfileAvatar(u) {
+  const container = $("pcA"), fallback = $("pcAvatarFallback"), image = $("pcAvatarPhoto");
+  const avatar = safeImg(u.avatar);
+  fallback.textContent = String(u.name || "?").slice(0, 2).toUpperCase();
+  container.style.background = ucol(u);
+  container.classList.remove("avatar-loaded");
+  image.onload = () => {
+    if (image.src === avatar && image.naturalWidth > 0) container.classList.add("avatar-loaded");
+  };
+  image.onerror = () => {
+    if (image.src === avatar) container.classList.remove("avatar-loaded");
+  };
+  if (!avatar) {
+    image.removeAttribute("src");
+    return;
+  }
+  image.src = avatar;
+  if (image.complete && image.naturalWidth > 0) container.classList.add("avatar-loaded");
 }
 function handleStageCardClick(e) {
   const card = e.target.closest(".p, .member-row");
@@ -2521,7 +2543,88 @@ let screen = null, shares = {};
 $("share").innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
 if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) $("share").style.display = "none";
 let vkind = null, kinds = {};
-let nativeFullscreenTile = null;
+let nativeFullscreenTile = null, localPreviewPopup = null, localPreviewVideo = null;
+let localPreviewControls = null, localPreviewOwner = null, previewPositionFrame = 0;
+async function exitNativeFullscreen() {
+  const tile = nativeFullscreenTile;
+  if (!tile) return;
+  nativeFullscreenTile = null;
+  tile.classList.remove("native-fullscreen");
+  if (!window.chizDesktop?.setFullscreen || !await window.chizDesktop.setFullscreen(false)) {
+    throw new Error("Masaüstü tam ekranı kapatılamadı");
+  }
+  syncScreenFullscreenControls();
+  requestAnimationFrame(() => { fitScreenTiles(); positionLocalPreview(); });
+}
+function openLocalPreviewPopup() {
+  if (!window.chizDesktop || !window.chizDesktop.positionSharePreview) return null;
+  const popup = window.open("about:blank", "chiz-share-preview", "popup=yes,width=560,height=315");
+  if (!popup) {
+    toast("Ayrı önizleme penceresi açılamadı; paylaşım önizlemesi uygulama içinde gösteriliyor");
+    return null;
+  }
+  popup.document.title = "Chiz · Yerel ekran önizlemesi";
+  popup.document.documentElement.style.cssText = "margin:0;width:100%;height:100%;overflow:hidden;background:#000";
+  popup.document.body.style.cssText = "position:relative;margin:0;width:100%;height:100%;overflow:hidden;background:#000";
+  localPreviewPopup = popup;
+  popup.addEventListener("pagehide", () => {
+    if (localPreviewPopup !== popup) return;
+    localPreviewPopup = null;
+    if (localPreviewOwner && localPreviewOwner.isConnected && localPreviewVideo) {
+      localPreviewOwner.append(localPreviewVideo);
+      if (localPreviewControls) localPreviewOwner.append(localPreviewControls);
+      localPreviewOwner.classList.remove("local-share");
+    }
+    localPreviewOwner = null;
+    localPreviewVideo = null;
+    localPreviewControls = null;
+  }, { once: true });
+  popup.addEventListener("keydown", e => {
+    if (e.key === "Escape" && nativeFullscreenTile) {
+      e.preventDefault();
+      exitNativeFullscreen().catch(err => {
+        console.error("[Chiz UI] Önizleme penceresinden tam ekrandan çıkılamadı:", err);
+        toast("Tam ekrandan çıkılamadı");
+      });
+    }
+  });
+  return popup;
+}
+function positionLocalPreview() {
+  if (!localPreviewPopup || localPreviewPopup.closed || !localPreviewOwner || !window.chizDesktop?.positionSharePreview) return;
+  if (previewPositionFrame) return;
+  previewPositionFrame = requestAnimationFrame(() => {
+    previewPositionFrame = 0;
+    if (!localPreviewPopup || localPreviewPopup.closed || !localPreviewOwner) return;
+    const rect = localPreviewOwner.getBoundingClientRect();
+    window.chizDesktop.positionSharePreview({ left: rect.left, top: rect.top, width: rect.width, height: rect.height })
+      .then(ok => { if (!ok) console.error("[Chiz UI] Yerel önizleme penceresi konumlandırılamadı"); })
+      .catch(err => console.error("[Chiz UI] Yerel önizleme penceresi konumlandırılamadı:", err));
+  });
+}
+function attachLocalPreview(tile, video, controls) {
+  if (!localPreviewPopup || localPreviewPopup.closed) return false;
+  const doc = localPreviewPopup.document;
+  const style = doc.createElement("style");
+  style.textContent = "html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}.surface{position:relative;width:100%;height:100%;background:#000}.surface video{display:block;width:100%;height:100%;object-fit:contain;background:#000}.scr-controls{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;gap:8px;padding:5px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(18,20,26,.82);font:14px system-ui,sans-serif}.scr-controls button{min-width:32px;height:30px;padding:0 9px;border:0;border-radius:7px;background:transparent;color:#fff;cursor:pointer}.scr-controls button:focus-visible{outline:2px solid #9b7cff;outline-offset:2px}";
+  const frame = doc.createElement("div"); frame.className = "surface";
+  doc.body.replaceChildren(style, frame);
+  frame.append(video);
+  if (controls) frame.append(controls);
+  localPreviewOwner = tile;
+  localPreviewVideo = video;
+  localPreviewControls = controls;
+  positionLocalPreview();
+  return true;
+}
+function closeLocalPreview() {
+  const popup = localPreviewPopup;
+  localPreviewPopup = null;
+  localPreviewOwner = null;
+  localPreviewVideo = null;
+  localPreviewControls = null;
+  if (popup && !popup.closed) popup.close();
+}
 function renderScreens() {
   const box = $("screens");
   const previous = new Map([...box.querySelectorAll(".scr")].map(tile => [tile.dataset.shareId, tile]));
@@ -2540,65 +2643,51 @@ function renderScreens() {
     d.dataset.shareId = id;
     d.setAttribute("role", "group");
     d.setAttribute("aria-label", localScreenShare ? "Ekranını paylaşıyorsun" : k === "cam" ? `${nm} kamera yayını` : `${nm} ekran paylaşımı`);
-    if (localScreenShare) {
-      d.classList.add("local-share");
-      if (!d.querySelector(".local-share-state")) {
-        d.replaceChildren();
-        const state = document.createElement("div"); state.className = "local-share-state"; state.setAttribute("role", "status");
-        const icon = document.createElement("span"); icon.className = "share-icon"; icon.setAttribute("aria-hidden", "true"); icon.textContent = "▣";
-        const title = document.createElement("strong"); title.textContent = "Ekranını paylaşıyorsun";
-        const hint = document.createElement("span"); hint.textContent = "Yansıma oluşmaması için kendi paylaşım önizlemen gizli. Diğer katılımcılar ekranını görmeye devam ediyor.";
-        state.append(icon, title, hint); d.append(state);
-      }
-      d.style.removeProperty("width");
-      d.style.removeProperty("aspect-ratio");
-      return;
-    }
-    d.classList.remove("local-share");
-    let v = d.querySelector("video");
+    d.classList.toggle("local-share", localScreenShare);
+    let v = d.querySelector("video") || (localPreviewOwner === d ? localPreviewVideo : null);
+    let controls = d.querySelector(".scr-controls") || (localPreviewOwner === d ? localPreviewControls : null);
     if (!v) {
       v = document.createElement("video"); v.autoplay = true; v.playsInline = true; v.muted = true;
       v.addEventListener("loadedmetadata", fitScreenTiles, { once: true });
-      d.replaceChildren(v);
-      if (!you) {
-        const controls = document.createElement("div"); controls.className = "scr-controls";
-        const b = document.createElement("button"); b.type = "button"; b.textContent = "⛶"; b.setAttribute("aria-label", "Tam ekran"); b.setAttribute("title", "Tam ekran"); b.setAttribute("aria-pressed", "false");
-        b.onclick = async () => {
-          try {
-            if (document.fullscreenElement === d) {
-              await document.exitFullscreen();
-              return;
-            }
-            if (nativeFullscreenTile === d) {
+      controls = document.createElement("div"); controls.className = "scr-controls";
+      const b = document.createElement("button"); b.type = "button"; b.textContent = "Tam ekran"; b.setAttribute("aria-label", "Tam ekran"); b.setAttribute("title", "Tam ekran"); b.setAttribute("aria-pressed", "false");
+      b.onclick = async () => {
+        try {
+          if (document.fullscreenElement === d) {
+            await document.exitFullscreen();
+            return;
+          }
+          if (nativeFullscreenTile === d) {
+            await exitNativeFullscreen();
+            return;
+          }
+          if (window.chizDesktop?.setFullscreen) {
+            nativeFullscreenTile = d;
+            d.classList.add("native-fullscreen");
+            if (!await window.chizDesktop.setFullscreen(true)) {
               nativeFullscreenTile = null;
               d.classList.remove("native-fullscreen");
-              if (!await window.chizDesktop.setFullscreen(false)) throw new Error("Masaüstü tam ekranı kapatılamadı");
-              syncScreenFullscreenControls();
-              requestAnimationFrame(fitScreenTiles);
-              return;
+              throw new Error("Masaüstü tam ekranı açılamadı");
             }
-            if (window.chizDesktop?.setFullscreen) {
-              if (!await window.chizDesktop.setFullscreen(true)) throw new Error("Masaüstü tam ekranı açılamadı");
-              nativeFullscreenTile = d;
-              d.classList.add("native-fullscreen");
-              syncScreenFullscreenControls();
-              requestAnimationFrame(fitScreenTiles);
-              return;
-            }
-            if (d.requestFullscreen && document.fullscreenEnabled) {
-              await d.requestFullscreen();
-              if (document.fullscreenElement === d) return;
-              throw new Error("HTML tam ekran isteği etkinleşmedi");
-            }
-            toast("Tam ekran bu cihazda desteklenmiyor");
-          } catch (err) {
-            console.error("[Chiz UI] Tam ekran açılamadı:", err);
-            toast("Tam ekran açılamadı");
+            syncScreenFullscreenControls();
+            requestAnimationFrame(() => { fitScreenTiles(); positionLocalPreview(); });
+            return;
           }
+          if (d.requestFullscreen && document.fullscreenEnabled) {
+            await d.requestFullscreen();
+            if (document.fullscreenElement === d) return;
+            throw new Error("HTML tam ekran isteği etkinleşmedi");
+          }
+          toast("Tam ekran bu cihazda desteklenmiyor");
+        } catch (err) {
+          console.error("[Chiz UI] Tam ekran açılamadı:", err);
+          toast("Tam ekran açılamadı");
         }
-        controls.append(b); d.append(controls);
-      }
+      };
+      controls.append(b);
+      d.replaceChildren(v, controls);
     }
+    if (localScreenShare && localPreviewPopup && localPreviewOwner !== d) attachLocalPreview(d, v, controls);
     if (v.srcObject !== stream) v.srcObject = stream;
     if (you && k === "cam") v.style.transform = "scaleX(-1)";
     else v.style.removeProperty("transform");
@@ -2616,7 +2705,9 @@ function renderScreens() {
     }
     tile.remove();
   });
+  if (localPreviewOwner && !localPreviewOwner.isConnected) closeLocalPreview();
   list(); stage(); fitScreenTiles();
+  positionLocalPreview();
   syncScreenFullscreenControls();
 }
 function fitScreenTiles() {
@@ -2625,7 +2716,7 @@ function fitScreenTiles() {
   const availableWidth = Math.max(1, box.clientWidth - 48);
   const availableHeight = Math.max(1, (box.clientHeight || window.innerHeight - 200) - 40);
   box.querySelectorAll(".scr").forEach(d => {
-    const v = d.querySelector("video");
+    const v = d.querySelector("video") || (localPreviewOwner === d ? localPreviewVideo : null);
     if (!v || !v.videoWidth || !v.videoHeight) return;
     const ratio = v.videoWidth / v.videoHeight;
     d.style.aspectRatio = `${v.videoWidth} / ${v.videoHeight}`;
@@ -2633,12 +2724,18 @@ function fitScreenTiles() {
   });
 }
 window.addEventListener("resize", fitScreenTiles);
+window.addEventListener("resize", positionLocalPreview);
+window.addEventListener("scroll", positionLocalPreview, true);
 const screenResizeObserver = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fitScreenTiles);
 if (screenResizeObserver) screenResizeObserver.observe($("screens"));
+const previewResizeObserver = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(positionLocalPreview);
+if (previewResizeObserver) previewResizeObserver.observe($("screens"));
 function syncScreenFullscreenControls() {
-  document.querySelectorAll("#screens .scr").forEach(d => {
-    const b = d.querySelector("button");
-    if (!b) return;
+  const buttons = [...document.querySelectorAll("#screens .scr-controls button")];
+  if (localPreviewControls) buttons.push(...localPreviewControls.querySelectorAll("button"));
+  buttons.forEach(b => {
+    const d = b.closest(".scr") || localPreviewOwner;
+    if (!d) return;
     const active = document.fullscreenElement === d || nativeFullscreenTile === d;
     b.textContent = active ? "Tam ekrandan çık" : "Tam ekran";
     b.setAttribute("aria-label", b.textContent);
@@ -2647,7 +2744,7 @@ function syncScreenFullscreenControls() {
 }
 document.addEventListener("fullscreenchange", () => {
   syncScreenFullscreenControls();
-  requestAnimationFrame(fitScreenTiles);
+  requestAnimationFrame(() => { fitScreenTiles(); positionLocalPreview(); });
   if (!nativeFullscreenTile && window.chizDesktop?.setFullscreen) {
     window.chizDesktop.setFullscreen(!!document.fullscreenElement).then(ok => {
       if (!ok) console.error("[Chiz UI] Masaüstü tam ekran durumu eşitlenemedi");
@@ -2657,17 +2754,25 @@ document.addEventListener("fullscreenchange", () => {
 document.addEventListener("fullscreenerror", e => {
   console.error("[Chiz UI] Tam ekran isteği reddedildi:", e);
 });
+if (window.chizDesktop?.onFullscreenChanged) {
+  window.chizDesktop.onFullscreenChanged(enabled => {
+    if (nativeFullscreenTile) {
+      if (enabled) nativeFullscreenTile.classList.add("native-fullscreen");
+      else {
+        nativeFullscreenTile.classList.remove("native-fullscreen");
+        nativeFullscreenTile = null;
+      }
+    }
+    syncScreenFullscreenControls();
+    requestAnimationFrame(() => { fitScreenTiles(); positionLocalPreview(); });
+  });
+}
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape" || !nativeFullscreenTile) return;
-  e.preventDefault();
-  const tile = nativeFullscreenTile;
-  nativeFullscreenTile = null;
-  tile.classList.remove("native-fullscreen");
-  requestAnimationFrame(fitScreenTiles);
-  window.chizDesktop.setFullscreen(false).then(ok => {
-    if (!ok) console.error("[Chiz UI] Masaüstü tam ekranı Escape ile kapatılamadı");
-    syncScreenFullscreenControls();
-  }).catch(err => console.error("[Chiz UI] Masaüstü tam ekranı Escape ile kapatılamadı:", err));
+  exitNativeFullscreen().catch(err => {
+    console.error("[Chiz UI] Tam ekrandan Escape ile çıkılamadı:", err);
+    toast("Tam ekrandan çıkılamadı");
+  });
 });
 function setBtn() { $("share").setAttribute("aria-pressed", vkind === "screen"); $("cam").setAttribute("aria-pressed", vkind === "cam"); }
 // ===== Paylaşım kalitesi: çözünürlük + FPS =====
@@ -2697,12 +2802,13 @@ async function startVideo(kind) {
   const same = screen && vkind === kind;
   stopShare();
   if (same) return;
+  const pendingPreview = kind === "screen" ? openLocalPreviewPopup() : null;
   try {
     console.log("[Chiz UI] getDisplayMedia çağrılıyor...");
     screen = kind === "cam"
       ? await navigator.mediaDevices.getUserMedia({ video: S.cam ? { ...videoQ(), deviceId: { exact: S.cam } } : videoQ(), audio: false })
       : await navigator.mediaDevices.getDisplayMedia({ video: videoQ(), audio: true }).catch(() => navigator.mediaDevices.getDisplayMedia({ video: videoQ() }));
-  } catch { screen = null; console.log("[Chiz UI] getDisplayMedia HATA"); toast(kind === "cam" ? "Kamera açılamadı" : "Ekran paylaşımı başlatılamadı"); return; }
+  } catch { screen = null; if (pendingPreview) closeLocalPreview(); console.log("[Chiz UI] getDisplayMedia HATA"); toast(kind === "cam" ? "Kamera açılamadı" : "Ekran paylaşımı başlatılamadı"); return; }
   console.log("[Chiz UI] getDisplayMedia OK, track:", screen.getVideoTracks().length, "audio:", screen.getAudioTracks().length);
   vkind = kind;
   const vt = screen.getVideoTracks()[0]; vt.onended = stopShare;
@@ -2720,6 +2826,7 @@ async function startVideo(kind) {
 function stopShare() {
   if (!screen) return;
   screen.getTracks().forEach(t => t.stop());
+  closeLocalPreview();
   Object.values(peers).forEach(st => {
     if (st.vs) { try { st.pc.removeTrack(st.vs); } catch {} st.vs = null; }
     if (st.sat) { try { st.pc.removeTrack(st.sat); } catch {} st.sat = null; }
