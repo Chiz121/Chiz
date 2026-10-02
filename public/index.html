@@ -618,13 +618,16 @@ body{background:var(--bg)}
 /* --- uye listesi: sag kolon --- */
 .main{grid-column:4;grid-row:1;background:color-mix(in srgb,var(--panel) 94%,transparent);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
 .memhead{flex:none;height:48px;display:flex;align-items:center;gap:6px;padding:0 16px;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.screens{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 96px);max-width:calc(100vw - 280px);margin:14px auto;overflow:auto;z-index:20;padding:4px}
+.screens{position:absolute;inset:48px 0 0;pointer-events:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;gap:16px;max-height:none;max-width:none;margin:0;overflow:auto;z-index:20;padding:24px;box-sizing:border-box}
 .screens:empty{display:none}
-.scr{position:relative;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:0 16px 52px rgba(0,0,0,.45);aspect-ratio:16/9;pointer-events:auto;max-width:560px}
+.scr{position:relative;flex:0 1 900px;width:min(900px,100%);max-width:100%;max-height:calc(100% - 48px);border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:0 16px 52px rgba(0,0,0,.45);aspect-ratio:16/9;pointer-events:auto}
 .scr video{width:100%;height:100%;object-fit:contain;display:block}
 .scr span{position:absolute;left:8px;bottom:8px;padding:2px 8px;border-radius:4px;background:rgba(0,0,0,.7);color:#fff;font-size:11px}
-.scr button{position:absolute;right:8px;bottom:8px;padding:6px 12px;border-radius:6px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:600;transition:background .15s}
+.scr button{position:absolute;right:8px;bottom:8px;z-index:1;padding:6px 12px;border-radius:6px;background:rgba(0,0,0,.78);color:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s}
 .scr button:hover{background:rgba(0,0,0,.9)}
+.scr button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scr:fullscreen{display:grid;place-items:center;width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;border:0;border-radius:0;background:#000}
+.scr:fullscreen video{width:100%;height:100%;object-fit:contain}
 .stage{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px;padding:8px;align-content:stretch;grid-template-columns:none;grid-auto-flow:row}
 .stage.row,.stage.speaker,.stage.grid{grid-template-columns:none;grid-auto-flow:row;overflow-x:hidden}
 .p{aspect-ratio:auto;border-radius:8px;border:0;background:none;box-shadow:none;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:6px 8px;position:relative}
@@ -2299,10 +2302,33 @@ function renderScreens() {
     if (you && k === "cam") v.style.transform = "scaleX(-1)";
     const l = document.createElement("span");
     l.textContent = k === "cam" ? (you ? "Kameran açık" : nm + " kamerasını açtı") : (you ? "Ekranını paylaşıyorsun" : nm + " ekranını paylaşıyor");
-    const b = document.createElement("button"); b.textContent = "Tam ekran"; b.onclick = () => v.requestFullscreen && v.requestFullscreen();
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "Tam ekran"; b.setAttribute("aria-label", "Tam ekran"); b.setAttribute("aria-pressed", "false");
+    b.onclick = async () => {
+      try {
+        if (document.fullscreenElement === d) await document.exitFullscreen();
+        else if (d.requestFullscreen) await d.requestFullscreen();
+        else return toast("Tam ekran bu cihazda desteklenmiyor");
+      } catch (err) {
+        console.error("[Chiz UI] Tam ekran açılamadı:", err);
+        toast("Tam ekran açılamadı");
+      }
+    };
     d.append(v, l, b); box.append(d);
   });
+  syncScreenFullscreenControls();
 }
+function syncScreenFullscreenControls() {
+  document.querySelectorAll("#screens .scr").forEach(d => {
+    const b = d.querySelector("button"), active = document.fullscreenElement === d;
+    b.textContent = active ? "Tam ekrandan çık" : "Tam ekran";
+    b.setAttribute("aria-label", b.textContent);
+    b.setAttribute("aria-pressed", String(active));
+  });
+}
+document.addEventListener("fullscreenchange", syncScreenFullscreenControls);
+document.addEventListener("fullscreenerror", e => {
+  console.error("[Chiz UI] Tam ekran isteği reddedildi:", e);
+});
 function setBtn() { $("share").setAttribute("aria-pressed", vkind === "screen"); $("cam").setAttribute("aria-pressed", vkind === "cam"); }
 // ===== Paylaşım kalitesi: çözünürlük + FPS =====
 const RES = { "720": [1280, 720], "1080": [1920, 1080], "1440": [2560, 1440] };
