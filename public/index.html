@@ -1052,6 +1052,7 @@ function openProfile(uid) { const u = ((RS[room]||[]).find(x=>x.id===uid)) || ON
 function insertMention(uid) { const u = ((RS[room]||[]).find(x=>x.id===uid)) || ONL.find(x=>x.id===uid); if (u && $("msg")) { $("msg").value += `@${u.name} `; $("msg").focus(); } }
 function toggleMute(uid) { /* TODO: ses kısma - sunucu tarafı */ toast("Sustur: ses kısma henüz geliştirme aşamasında"); }
 function toggleDeaf(uid) { /* TODO: sağırlaştır - sesli engelleme */ toast("Sağırlaştır: geliştirme aşamasında"); }
+function setTitle(t) {
   const h = $("title");
   if (h.textContent === t) return;
   h.classList.add("swap");
