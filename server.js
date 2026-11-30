@@ -72,6 +72,7 @@ function leaveRoom(c) {
 // ===== Arkadaş sistemi (chiz-friends.json dosyasında saklanır) =====
 const DBF = path.join(__dirname, "chiz-friends.json");
 let DB = { friends: {}, requests: {}, names: {}, prof: {} };
+DB.pinned = DB.pinned || {};
 try { DB = Object.assign(DB, JSON.parse(fs.readFileSync(DBF, "utf8"))); } catch {}
 // Bayat istekleri temizle (14 günden eskiler)
 {
@@ -160,7 +161,7 @@ wss.on("connection", ws => {
       const others = members(m.room);
       c.room = m.room;
       send(ws, { t: "joined", room: m.room, peers: others.map(o => ({ id: o.id, name: o.name, talking: !!o.talkOn })) });
-      send(ws, { t: "chat-hist", room: m.room, msgs: (hist.get(m.room) || []).slice(-50) });
+      send(ws, { t: "chat-hist", room: m.room, msgs: (hist.get(m.room) || []).slice(-50), pins: DB.pinned[m.room] || [] });
       others.forEach(o => send(o.ws, { t: "peer-join", id: c.id, name: c.name }));
       broadcastRooms(); notifyPresence(c.code);
     } else if (m.t === "leave") {
@@ -190,6 +191,18 @@ wss.on("connection", ws => {
       const h = hist.get(c.room) || [];
       const i = h.findIndex(x => x.mid === m.mid && x.uid === c.id);
       if (i >= 0) { h.splice(i, 1); members(c.room).forEach(o => send(o.ws, { t: "chat-del", mid: m.mid })); }
+    } else if (m.t === "chat-pin" && c.room && typeof m.mid === "string") {
+      const msg = (hist.get(c.room) || []).find(x => x.mid === m.mid);
+      if (msg) {
+        const pins = DB.pinned[c.room] = DB.pinned[c.room] || [];
+        if (!pins.includes(m.mid)) pins.push(m.mid);
+        saveDB();
+        members(c.room).forEach(o => send(o.ws, { t: "chat-pin", mid: m.mid, pinned: true }));
+      }
+    } else if (m.t === "chat-unpin" && c.room && typeof m.mid === "string") {
+      const pins = DB.pinned[c.room] = (DB.pinned[c.room] || []).filter(mid => mid !== m.mid);
+      saveDB();
+      members(c.room).forEach(o => send(o.ws, { t: "chat-pin", mid: m.mid, pinned: false }));
     } else if (m.t === "talking" && c.room) {
       const on = !!m.on;
       if (c.talkOn !== on) {

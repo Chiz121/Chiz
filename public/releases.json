@@ -1,9 +1,10 @@
 {
-  "title": "Güncel sürümde öne çıkanlar",
+  "title": "Chiz 0.7.0 — Özellik paketi",
   "highlights": [
-    "Kurulum, uygulama, tepsi ve web simgeleri siyah zemin üzerinde tek ve tutarlı beyaz C markasını kullanıyor.",
-    "Sohbet alanı artık konuşan kişi değişimlerinden ve kaldırılan sahne düzeni seçeneklerinden etkilenmiyor.",
-    "Ses odalarının kompakt üye listesi ve WebRTC ses bağlantısı korunurken konuşma göstergeleri sohbeti yeniden oluşturmuyor.",
-    "Mevcut mesajlaşma, ekran paylaşımı, kamera, gürültü azaltma ve kişiselleştirme özellikleri korunuyor."
+    "Bildirim merkezi, okunmamış sayaç, tür/zaman bilgisi, toplu okundu işaretleme ve temizleme içeriyor.",
+    "Sunucu ve kanal arama kutusu klavye ile seçim, sonuç bulunamadı durumları ve hızlı oda geçişi sunuyor.",
+    "Açık, koyu, siyah ve sistem temaları kalıcı tercihle birlikte daha tutarlı uygulanıyor.",
+    "Ayarlar içinden uygulama kısayolları görüntülenebilir, yeniden atanabilir ve varsayılana sıfırlanabilir.",
+    "Mesajlar sabitlenebilir/kaldırılabilir, sabitli mesaj panelinde aranabilir ve mesaj aramaları korunur."
   ]
 }

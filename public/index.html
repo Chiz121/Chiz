@@ -770,6 +770,40 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 .cmenu .danger{color:#f23f43}
 .cmenu::before{content:"";position:absolute;top:-6px;left:var(--x);border-left:8px;border-right:8px;border-bottom:8px;border-left-color:transparent;border-right-color:transparent;border-bottom-color:var(--panel)}
 }
+.nav-search{margin:8px 8px 4px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);font-size:12px}
+.nav-search:focus{outline:2px solid color-mix(in srgb,var(--acc) 55%,transparent)}
+.rail .notifbtn{position:relative}
+.notification-center{width:min(440px,92vw)!important;height:min(620px,80vh);display:flex;flex-direction:column;padding:0!important}
+.notification-center .sh{height:58px;padding:0 16px;border-bottom:1px solid var(--line)}
+.notif-actions{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.notif-actions button{flex:1;padding:8px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:700}
+.notif-list{flex:1;overflow:auto;padding:8px}
+.notif-item{display:flex;gap:10px;padding:10px;border-radius:10px;border:1px solid transparent}
+.notif-item.unread{background:color-mix(in srgb,var(--acc) 8%,var(--card));border-color:color-mix(in srgb,var(--acc) 18%,var(--line))}
+.notif-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-size:16px}
+.notif-copy{flex:1;min-width:0}
+.notif-copy b{display:block;font-size:13px}
+.notif-copy p{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.notif-copy time{display:block;margin-top:3px;font-size:10px;color:var(--mut)}
+.notif-empty,.pin-empty{padding:32px 12px;text-align:center;color:var(--mut);font-size:13px}
+.pinpanel{flex:0 0 auto;max-height:min(260px,35vh);border-bottom:1px solid var(--line);background:var(--panel);overflow:hidden}
+.pinhead{height:42px;padding:0 12px 0 16px;display:flex;align-items:center;justify-content:space-between;font-size:13px;border-bottom:1px solid var(--line)}
+.pinhead button{width:28px;height:28px;border-radius:6px;color:var(--mut)}
+.pinsearch{margin:8px 16px 4px!important}
+.pinlist{max-height:150px;overflow:auto;padding:4px 8px 10px}
+.pin-item{display:flex;gap:8px;padding:8px;border-radius:8px}
+.pin-item:hover{background:var(--card)}
+.pin-item .pin-copy{flex:1;min-width:0}
+.pin-item b{font-size:12px}
+.pin-item p{font-size:13px;overflow-wrap:anywhere}
+.pin-item button{align-self:flex-start;width:28px;height:28px;border-radius:6px;color:var(--mut)}
+.m.pinned{box-shadow:inset 3px 0 var(--acc)}
+.m.pinned:before{content:"📌";position:absolute;right:18px;bottom:3px;font-size:10px}
+.shortcut-list{display:flex;flex-direction:column;gap:8px}
+.shortcut-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.shortcut-row>span{font-size:13px;font-weight:600}
+.shortcut-key{min-width:110px;padding:7px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:700;text-align:center}
+.shortcut-key.capturing{outline:2px solid var(--acc);color:var(--acc)}
 </style>
 </head>
 <body>
@@ -787,6 +821,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
   <nav class="rail" aria-label="Sunucular">
     <div class="logo"><img src="/icon-192.png" alt=""></div>
     <hr>
+    <button class="srv notifbtn" id="notifOpen" title="Bildirimler" aria-label="Bildirim merkezi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="fbadge" id="notifBadge" hidden>0</span></button>
     <button class="srv frbtn" id="frOpen" title="Arkadaşlar" aria-label="Arkadaşlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="fbadge" id="frBadge" hidden>0</span></button>
     <button class="srv on" title="Gece Ekibi">GE</button>
     <button class="srv" title="Oyun Odası">OO</button>
@@ -794,6 +829,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
   </nav>
   <aside class="side">
 <div class="srvhead"><span>Chiz</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+    <input class="nav-search" id="navSearch" placeholder="Sunucu / kanal ara..." aria-label="Sunucu ve kanal ara" autocomplete="off">
     <div class="list" id="list"></div>
     <div class="home-side" id="homeSide">
       <input class="hs-search" id="hsSearch" placeholder="Arkada&#351;larda ara..." aria-label="Arkada&#351;larda ara">
@@ -837,11 +873,16 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
     </section>
   </main>
   <aside class="chat" id="chatP">
-    <div class="chd"><h3><svg class="hash" viewBox="0 0 24 24"><path d="M10 3L8 21M16 3l-2 18M3.5 8.5h17M3 15.5h17"/></svg><span id="title"></span></h3><span class="cnt2" id="count"></span><span class="sp"></span><span class="pill"><i></i><span id="ping">Ba&#287;lan&#305;yor</span></span><span class="pill q" id="qPill"><span id="qLat">&mdash;</span><span id="qBw">&mdash;</span></span><button id="stBtn" title="Oda istatistikleri" aria-label="&#304;statistikler">&#128202;</button><button id="csBtn" title="Mesajlarda ara" aria-label="Ara">&#128269;</button></div>
+    <div class="chd"><h3><svg class="hash" viewBox="0 0 24 24"><path d="M10 3L8 21M16 3l-2 18M3.5 8.5h17M3 15.5h17"/></svg><span id="title"></span></h3><span class="cnt2" id="count"></span><span class="sp"></span><span class="pill"><i></i><span id="ping">Ba&#287;lan&#305;yor</span></span><span class="pill q" id="qPill"><span id="qLat">&mdash;</span><span id="qBw">&mdash;</span></span><button id="stBtn" title="Oda istatistikleri" aria-label="&#304;statistikler">&#128202;</button><button id="pinBtn" title="Sabitli mesajlar" aria-label="Sabitli mesajlar">&#128204;</button><button id="csBtn" title="Mesajlarda ara" aria-label="Ara">&#128269;</button></div>
     <section class="voice-stage" id="voiceStage" hidden>
       <section class="screens" id="screens" aria-label="Canlı ekran ve kamera paylaşımları"></section>
     </section>
     <div class="statsbox" id="statsBox" hidden></div>
+    <section class="pinpanel" id="pinPanel" hidden aria-label="Sabitlenmiş mesajlar">
+      <div class="pinhead"><b>Sabitlenmiş mesajlar</b><button id="pinClose" aria-label="Sabitli mesajları kapat">✕</button></div>
+      <input class="in pinsearch" id="pinSearch" placeholder="Sabitli mesajlarda ara..." aria-label="Sabitli mesajlarda ara">
+      <div class="pinlist" id="pinList"></div>
+    </section>
     <input class="in csearch" id="cSearch" placeholder="Mesajlarda ara..." aria-label="Mesajlarda ara" hidden>
     <div class="msgs" id="msgs"></div>
     <div class="typing" id="typing" aria-live="polite"></div>
@@ -858,6 +899,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
     <button data-tab="cikis">🔊 Hoparlör</button>
     <button data-tab="paylasim">🖥️ Ekran / kamera</button>
     <button data-tab="gorunum">🎨 Görünüm</button>
+    <button data-tab="kisayollar">⌨️ Kısayollar</button>
     <button data-tab="bildirim">🔔 Bildirimler</button>
     <button data-tab="update">⚡ Güncellemeler</button>
     <button data-tab="about">✨ Hakkında</button>
@@ -942,6 +984,17 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 </div></label>
 <label>Vurgu rengi<div class="sw" id="sAcc"></div></label>
 <p class="st">Kısayollar: <span class="kbd">Ctrl+1…9</span> odaya geç · <span class="kbd">Esc</span> kapat · <span class="kbd">Sağ tık</span> kişi ses kontrolü</p>
+    </section>
+    <section class="pane" data-pane="kisayollar">
+<h3 class="sec">Kısayol özelleştirme</h3>
+<div class="shortcut-list" id="shortcutList">
+  <div class="shortcut-row"><span>Mikrofonu aç/kapat</span><button class="shortcut-key" data-shortcut="mute">Boş</button></div>
+  <div class="shortcut-row"><span>Sohbeti aç/kapat</span><button class="shortcut-key" data-shortcut="chat">Ctrl+M</button></div>
+  <div class="shortcut-row"><span>Ayarları aç</span><button class="shortcut-key" data-shortcut="settings">Ctrl+,</button></div>
+  <div class="shortcut-row"><span>Bildirim merkezi</span><button class="shortcut-key" data-shortcut="notifications">Ctrl+N</button></div>
+</div>
+<p class="st">Tuşun üzerine basıp yeni tuş veya tuş kombinasyonunu seçebilirsin. <b>Esc</b> kaydı iptal eder.</p>
+<button class="primary" id="shortcutReset" style="margin-top:12px">Tüm kısayolları varsayılana sıfırla</button>
     </section>
     <section class="pane" data-pane="bildirim">
 <h3 class="sec">Bildirimler</h3>
@@ -1033,6 +1086,11 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
   <button class="ctxbtn" id="ctxReset">Sesi sıfırla (100%)</button>
   <button class="ctxbtn" id="ctxMute">Sustur / Aç</button>
 </div>
+<div class="ov notifov" id="notifBox" hidden><div class="box notification-center">
+  <div class="sh"><h2>Bildirim merkezi</h2><button id="notifClose" aria-label="Kapat">✕</button></div>
+  <div class="notif-actions"><button id="notifRead">Tümünü okundu işaretle</button><button id="notifClear">Tümünü temizle</button></div>
+  <div class="notif-list" id="notifList"></div>
+</div></div>
 <div class="toasts" id="toasts"></div>
 <!-- Yapay zekâ gürültü temizleme (RNNoise / GTCRN) — Web Audio işçileri -->
 <script type="module">
@@ -1085,6 +1143,7 @@ const CODE = (() => {
 })();
 let FR = { code: CODE, list: [], requests: [] };
 let rejoin = null, pttHeld = false, talkSent = 0, replyTo = null;
+const pinnedMids = new Set();
 const peerVol = {}; // per-peer volume: { id: 0-200 }
 const KEYNAME = c => c === "Space" ? "Boşluk" : c === "Enter" ? "Enter" : /^Key/.test(c) ? c.slice(3) : /^Digit/.test(c) ? c.slice(5) : c;
 let nrOpen = false, nrVal = "", pendingJoin = null, histShown = false, unread = 0;
@@ -1096,6 +1155,30 @@ function bumpUnread() { if (document.hasFocus() && !document.hidden) return; unr
 const clearUnread = () => { unread = 0; document.title = "Chiz"; };
 window.addEventListener("focus", clearUnread);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) clearUnread(); });
+const NOTIF_KEY = "chiz-notifications";
+let notifications = [];
+try { const n = JSON.parse(localStorage.getItem(NOTIF_KEY) || "[]"); if (Array.isArray(n)) notifications = n.slice(0, 100); } catch {}
+function saveNotifications() { try { localStorage.setItem(NOTIF_KEY, JSON.stringify(notifications.slice(0, 100))); } catch {} }
+function addNotification(type, title, text) {
+  notifications.unshift({ id: Date.now() + "-" + Math.random().toString(36).slice(2), type, title, text: String(text || "").slice(0, 180), time: Date.now(), read: false });
+  notifications = notifications.slice(0, 100); saveNotifications(); renderNotifications();
+}
+function renderNotifications() {
+  const unreadCount = notifications.filter(n => !n.read).length;
+  $("notifBadge").hidden = unreadCount === 0; $("notifBadge").textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+  $("notifOpen").classList.toggle("has-unread", unreadCount > 0);
+  const icons = { chat:"💬", friend:"👋", invite:"📣", member:"👤", system:"⚡" };
+  $("notifList").innerHTML = notifications.length ? notifications.map(n =>
+    `<button class="notif-item ${n.read ? "" : "unread"}" data-notif="${esc(n.id)}"><span class="notif-icon">${icons[n.type] || "🔔"}</span><span class="notif-copy"><b>${esc(n.title)}</b><p>${esc(n.text)}</p><time datetime="${new Date(n.time).toISOString()}">${esc(new Date(n.time).toLocaleString("tr-TR"))}</time></span></button>`
+  ).join("") : '<p class="notif-empty">Bildirim yok.</p>';
+}
+$("notifOpen").onclick = () => { $("notifBox").hidden = false; renderNotifications(); };
+$("notifClose").onclick = () => { $("notifBox").hidden = true; };
+$("notifBox").onclick = e => { if (e.target.id === "notifBox") $("notifBox").hidden = true; };
+$("notifRead").onclick = () => { notifications.forEach(n => n.read = true); saveNotifications(); renderNotifications(); };
+$("notifClear").onclick = () => { notifications = []; saveNotifications(); renderNotifications(); };
+$("notifList").onclick = e => { const item = e.target.closest("[data-notif]"); if (!item) return; const n = notifications.find(x => x.id === item.dataset.notif); if (n) { n.read = true; saveNotifications(); renderNotifications(); } };
+renderNotifications();
 // "X yazıyor" göstergesi
 const typers = new Map();
 function renderTyping() {
@@ -1123,10 +1206,15 @@ const spk = '<svg class="ci" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/
     : '<button class="nr" data-nr="1">Yeni oda olu&#351;tur</button>';
   const inVoice = new Set(Object.values(RS).reduce((ids, members) => ids.concat(members.map(u => u.id)), []));
   const onlineOnly = ONL.filter(u => !inVoice.has(u.id));
-  $("list").innerHTML = grp('SES KANALLARI', '<button class="gtool" data-nr="1" title="Oda olu&#351;tur" aria-label="Oda olu&#351;tur">+</button>') + ROOMS.map((r, i) =>
+  const q = (($("navSearch") && $("navSearch").value) || "").trim().toLocaleLowerCase("tr");
+  const visibleRooms = ROOMS.map((r, i) => ({ r, i })).filter(({ r }) => !q || r.toLocaleLowerCase("tr").includes(q));
+  const visibleOnline = onlineOnly.filter(u => !q || String(u.name || "").toLocaleLowerCase("tr").includes(q));
+  const roomHtml = visibleRooms.map(({ r, i }) =>
     '<button class="ch ' + (r === room ? 'on' : '') + '" data-i="' + i + '" title="' + esc(r) + '">' + spk + '<span>' + esc(r) + '</span></button>' + (RS[r] || []).map(u => mini(u)).join('')).join('')
-    + nr
-    + grp('&#199;EVR&#304;M&#304;&#199;&#304; \u2014 ' + onlineOnly.length) + onlineOnly.map(u => mini(u, true)).join('');
+  $("list").innerHTML = grp('SES KANALLARI', '<button class="gtool" data-nr="1" title="Oda olu&#351;tur" aria-label="Oda olu&#351;tur">+</button>')
+    + (roomHtml || (q ? '<p class="hempty">Kanal sonucu yok.</p>' : ''))
+    + (!q ? nr : '')
+    + (q ? '' : grp('&#199;EVR&#304;M&#304;&#199;&#304; \u2014 ' + onlineOnly.length) + visibleOnline.map(u => mini(u, true)).join(''));
     if (nrOpen) { const el = $("nrIn"); if (el) { el.value = nrVal; el.focus(); } }
   applyNameStyle();
 }
@@ -1249,7 +1337,7 @@ function chat() {
   const list = msgs.map((m, i) => ({ m, i })).filter(({ m }) => !q || String(m.text || "").toLowerCase().includes(q));
   const div = (!q && histShown && msgs.length) ? '<div class="hdiv">Yerel geçmiş</div>' : "";
   $("msgs").innerHTML = div + list.map(({ m, i }) =>
-    `<div class="m ${own(m) ? "own" : ""}"><div class="ma" ${bg(cu(m))}>${safeImg(cu(m).avatar) ? "" : esc(m.name[0] || "?")}</div><div><b>${esc(m.name)}</b><span>${esc(m.time)}</span>${m.reply ? `<div class="rep"><b>${esc(m.reply.name)}</b><p>${esc(m.reply.text)}</p></div>` : ""}<p>${esc(m.text)}</p><div class="mact"><button data-rep="${i}" title="Yanıtla" aria-label="Yanıtla">↩</button>${m.mid && own(m) ? `<button data-del="${esc(m.mid)}" title="Mesajı sil" aria-label="Mesajı sil">✕</button>` : ""}</div></div></div>`
+    `<div class="m ${own(m) ? "own" : ""} ${pinnedMids.has(String(m.mid)) ? "pinned" : ""}" data-mid="${esc(m.mid || "")}"><div class="ma" ${bg(cu(m))}>${safeImg(cu(m).avatar) ? "" : esc(m.name[0] || "?")}</div><div><b>${esc(m.name)}</b><span>${esc(m.time)}</span>${m.reply ? `<div class="rep"><b>${esc(m.reply.name)}</b><p>${esc(m.reply.text)}</p></div>` : ""}<p>${esc(m.text)}</p><div class="mact"><button data-rep="${i}" title="Yanıtla" aria-label="Yanıtla">↩</button>${m.mid ? `<button data-pin="${esc(m.mid)}" title="${pinnedMids.has(String(m.mid)) ? "Mesajın sabitlemesini kaldır" : "Mesajı sabitle"}" aria-label="${pinnedMids.has(String(m.mid)) ? "Sabitlemeyi kaldır" : "Mesajı sabitle"}">${pinnedMids.has(String(m.mid)) ? "◆" : "📌"}</button>` : ""}${m.mid && own(m) ? `<button data-del="${esc(m.mid)}" title="Mesajı sil" aria-label="Mesajı sil">✕</button>` : ""}</div></div></div>`
   ).join("");
     $("msgs").scrollTop = 1e6;
   applyNameStyle();
@@ -1423,13 +1511,14 @@ async function on(m) {
     list(); stage();
   }
   else if (m.t === "joined") { for (const p of m.peers) { if (p.talking) setTalk(p.id, true, "signal"); await offer(p.id); } }
-  else if (m.t === "peer-join") { toast(m.name + " odaya katıldı"); if (canBuzz()) beep(520, 720); }
+  else if (m.t === "peer-join") { toast(m.name + " odaya katıldı"); addNotification("member", "Odaya katıldı", m.name + " — " + room); if (canBuzz()) beep(520, 720); }
   else if (m.t === "peer-leave") { const n = ((RS[room] || []).find(u => u.id === m.id) || {}).name; if (n) { toast(n + " ayrıldı"); if (canBuzz()) beep(720, 480); } drop(m.id); }
   else if (m.t === "signal") await onSignal(m.from, m.data);
   else if (m.t === "talking") { if (room && m.id !== me.id) setTalk(m.id, !!m.on, "signal"); }
   else if (m.t === "share") { const st = peers[m.id]; if (m.on) kinds[m.id] = m.kind; else delete kinds[m.id]; if (m.on && st && st.vstream) shares[m.id] = st.vstream; else delete shares[m.id]; renderScreens(); }
   else if (m.t === "chat") {
     msgs.push(m); if (room) saveMsgs(room); chat(); if (m.uid !== me.id) bumpUnread();
+    if (m.uid !== me.id) addNotification("chat", m.name + " mesaj gönderdi", (room ? "#" + room + " · " : "") + m.text);
     if (m.reply && (m.reply.uid === me.id || (m.reply.sid && m.reply.sid === SID))) {
       deskNoti("Chiz — " + m.name, "mesajına yanıt verdi: " + String(m.text).slice(0, 90));
       if (canBuzz()) beep(880, 660);
@@ -1443,10 +1532,11 @@ async function on(m) {
   else if (m.t === "dm-typing") onDMTyping(m);
   else if (m.t === "invite") onInvite(m);
   else if (m.t === "toast") toast(m.text);
-  else if (m.t === "friend-req") { toast(m.name + " seni arkadaş olarak eklemek istiyor"); if (canBuzz()) beep(760, 1040); renderFr(); deskNoti("Arkadaşlık isteği", m.name + " seni eklemek istiyor"); }
-  else if (m.t === "friend-req-done") { toast(m.name + " arkadaşlık isteğini kabul etti"); if (canBuzz()) beep(600, 940); deskNoti("Arkadaşlık kabul edildi", m.name + " isteğini kabul etti"); }
-  else if (m.t === "chat-hist") { if (m.room === room) { msgs = Array.isArray(m.msgs) ? m.msgs : []; histShown = false; saveMsgs(room); chat(); } }
-  else if (m.t === "chat-del") { msgs = msgs.filter(x => x.mid !== m.mid); if (room) saveMsgs(room); chat(); }
+  else if (m.t === "friend-req") { toast(m.name + " seni arkadaş olarak eklemek istiyor"); addNotification("friend", "Arkadaşlık isteği", m.name + " seni eklemek istiyor"); if (canBuzz()) beep(760, 1040); renderFr(); deskNoti("Arkadaşlık isteği", m.name + " seni eklemek istiyor"); }
+  else if (m.t === "friend-req-done") { toast(m.name + " arkadaşlık isteğini kabul etti"); addNotification("friend", "Arkadaşlık kabul edildi", m.name + " isteğini kabul etti"); if (canBuzz()) beep(600, 940); deskNoti("Arkadaşlık kabul edildi", m.name + " isteğini kabul etti"); }
+  else if (m.t === "chat-hist") { if (m.room === room) { msgs = Array.isArray(m.msgs) ? m.msgs : []; pinnedMids.clear(); (Array.isArray(m.pins) ? m.pins : []).forEach(id => pinnedMids.add(String(id))); histShown = false; saveMsgs(room); chat(); renderPinned(); } }
+  else if (m.t === "chat-del") { msgs = msgs.filter(x => x.mid !== m.mid); pinnedMids.delete(String(m.mid)); if (room) saveMsgs(room); chat(); renderPinned(); }
+  else if (m.t === "chat-pin") { if (m.pinned) pinnedMids.add(String(m.mid)); else pinnedMids.delete(String(m.mid)); chat(); renderPinned(); }
   else if (m.t === "room-stats") { if (m.room === room) renderStats(m.rows || []); }
   else if (m.t === "pong") { lastPing = Date.now() - (m.ts || Date.now()); updateConn(); }
 }
@@ -1501,6 +1591,22 @@ $("list").onkeydown = e => {
   if (e.key === "Enter") createRoom();
   else if (e.key === "Escape") { nrOpen = false; nrVal = ""; list(); }
 };
+$("navSearch").oninput = list;
+$("navSearch").onkeydown = e => {
+  const buttons = [...$("list").querySelectorAll(".ch")];
+  if (!buttons.length) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    const i = buttons.indexOf(document.activeElement);
+    const next = e.key === "ArrowDown" ? Math.min(i + 1, buttons.length - 1) : Math.max(i - 1, 0);
+    buttons[next < 0 ? 0 : next].focus();
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    buttons[0].click();
+  } else if (e.key === "Escape") {
+    e.target.value = ""; list();
+  }
+};
 function createRoom() {
   const nm = (nrVal || "").trim().replace(/\s+/g, " ").slice(0, 24);
   nrOpen = false; nrVal = "";
@@ -1539,11 +1645,23 @@ document.addEventListener("keydown", e => {
     if (r) { e.preventDefault(); join(r); }
     return;
   }
+  if (!typing) {
+    if (shortcutMatches(e, S.shortcuts?.mute)) { e.preventDefault(); $("mic").click(); }
+    else if (shortcutMatches(e, S.shortcuts?.chat)) { e.preventDefault(); $("chatP").classList.toggle("open"); }
+    else if (shortcutMatches(e, S.shortcuts?.settings)) { e.preventDefault(); openSet(); }
+    else if (shortcutMatches(e, S.shortcuts?.notifications)) { e.preventDefault(); $("notifOpen").click(); }
+  }
 });
 // ===== Sohbet: yanıtla, sil, ara, istatistik =====
 $("msgs").onclick = e => {
   const del = e.target.closest("[data-del]");
   if (del) return send({ t: "chat-del", mid: del.dataset.del });
+  const pin = e.target.closest("[data-pin]");
+  if (pin) {
+    const id = pin.dataset.pin;
+    send({ t: pinnedMids.has(id) ? "chat-unpin" : "chat-pin", mid: id });
+    return;
+  }
   const rep = e.target.closest("[data-rep]");
   if (rep) {
     const m = msgs[+rep.dataset.rep];
@@ -1551,6 +1669,17 @@ $("msgs").onclick = e => {
   }
 };
 $("repX").onclick = () => { replyTo = null; $("repbar").hidden = true; };
+function renderPinned() {
+  const q = (($("pinSearch") && $("pinSearch").value) || "").trim().toLowerCase();
+  const list = msgs.filter(m => pinnedMids.has(String(m.mid))).filter(m => !q || String(m.text || "").toLowerCase().includes(q));
+  $("pinList").innerHTML = list.length ? list.map(m =>
+    `<div class="pin-item"><div class="pin-copy"><b>${esc(m.name)}</b><span>${esc(m.time)}</span><p>${esc(m.text)}</p></div><button data-unpin="${esc(m.mid)}" title="Sabitlemeyi kaldır" aria-label="Sabitlemeyi kaldır">✕</button></div>`
+  ).join("") : '<p class="pin-empty">Sabitli mesaj yok veya arama sonucu bulunamadı.</p>';
+}
+$("pinBtn").onclick = () => { $("pinPanel").hidden = !$("pinPanel").hidden; if (!$("pinPanel").hidden) { renderPinned(); $("pinSearch").focus(); } };
+$("pinClose").onclick = () => { $("pinPanel").hidden = true; };
+$("pinSearch").oninput = renderPinned;
+$("pinList").onclick = e => { const b = e.target.closest("[data-unpin]"); if (b) send({ t: "chat-unpin", mid: b.dataset.unpin }); };
 $("csBtn").onclick = () => {
   const s = $("cSearch");
   s.hidden = !s.hidden; $("csBtn").classList.toggle("on", !s.hidden);
@@ -1592,6 +1721,7 @@ icons();
 
 // ===== Ayarlar, mikrofon hattı, sesler =====
 const DEF = { mic: "", spk: "", ns: true, echo: true, agc: false, gate: 0, gateMode: "auto", hp: "", remote: false, vol: 100, ptt: false, pttKey: "Space", pttLock: false, cam: "", music: false, pttCode: null, pttLabel: "", afk: false, noti: true, deskNoti: false, preset: "", theme: "dark", accent: "#ff5c93",
+  shortcuts: { mute: "", chat: "Control+KeyM", settings: "Control+Comma", notifications: "Control+KeyN" },
   // Arka plan
   bgType: "none", bgImage: "", bgBlur: 0, bgDark: 0, bgPerf: false,
   // İsim stilleri
@@ -1607,6 +1737,7 @@ try {
   dropLegacyView = Object.prototype.hasOwnProperty.call(o, "view");
   delete o.view;
   S = { ...DEF, ...o };
+  S.shortcuts = { ...DEF.shortcuts, ...(o.shortcuts || {}) };
   // Eski sürümde kapı kipi yoktu: eşik koymuşsan manuel, koymamışsan otomatik
   if (!("gateMode" in o)) S.gateMode = (o.gate || 0) > 0 ? "manual" : "auto";
 } catch {}
@@ -1617,7 +1748,20 @@ function applyLook() {
   if (S.theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", S.theme);
   r.style.setProperty("--acc", S.accent);
   r.style.setProperty("--glow", "color-mix(in srgb," + S.accent + " 35%,transparent)");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = S.theme === "light" ? "#f2eefb" : "#0f0c1a";
   applyBg();
+}
+if (window.matchMedia) {
+  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+  const syncSystemTheme = () => {
+    if (S.theme !== "auto") return;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = systemTheme.matches ? "#0f0c1a" : "#f2eefb";
+  };
+  if (systemTheme.addEventListener) systemTheme.addEventListener("change", syncSystemTheme);
+  else if (systemTheme.addListener) systemTheme.addListener(syncSystemTheme);
+  syncSystemTheme();
 }
 // ===== Arka plan uygulama =====
 let bgImgLoaded = false;
@@ -2010,6 +2154,11 @@ function syncSet() {
   syncChoice("sNameStyle", S.nameStyle || "none");
   // Konuşma halkası
   syncChoice("sTalkRing", TALK_RING_STYLES.has(S.talkRing) ? S.talkRing : "neon");
+  const keyLabels = { Control:"Ctrl", Meta:"⌘", Alt:"Alt", Shift:"Shift", Comma:",", KeyM:"M", KeyN:"N" };
+  document.querySelectorAll(".shortcut-key").forEach(b => {
+    const parts = String(S.shortcuts?.[b.dataset.shortcut] || "").split("+").filter(Boolean);
+    b.textContent = parts.length ? parts.map(p => keyLabels[p] || p.replace(/^Digit/, "").replace(/^Key/, "")).join("+") : "Boş";
+  });
 }
 async function openSet() {
   if (!ac) return;
@@ -2134,6 +2283,7 @@ const TAB_KEYS = {
   cikis: ["spk", "vol", "remote"],
   paylasim: ["cam", "shareRes", "shareFps"],
   gorunum: ["preset", "theme", "accent", "bgType", "bgImage", "bgBlur", "bgDark", "bgPerf", "nameStyle", "talkRing"],
+  kisayollar: ["shortcuts"],
   bildirim: ["noti", "deskNoti"]
 };
 $("setReset").onclick = async () => {
@@ -2144,6 +2294,31 @@ $("setReset").onclick = async () => {
   saveS(); syncSet();
   try { await applyTab(tab); flashSaved("Varsayılana döndü ✓"); }
   catch (error) { console.warn("[Chiz] varsayılan ayarlar uygulanamadı:", error); flashSaved("Ayar uygulanamadı"); toast("Varsayılan değerler kaydedildi ancak uygulanamadı: " + error.message); }
+};
+function shortcutMatches(e, value) {
+  if (!value) return false;
+  const parts = String(value).split("+");
+  return (!parts.includes("Control") || e.ctrlKey) && (!parts.includes("Alt") || e.altKey) &&
+    (!parts.includes("Shift") || e.shiftKey) && (!parts.includes("Meta") || e.metaKey) &&
+    parts.includes(e.code);
+}
+document.querySelectorAll(".shortcut-key").forEach(button => {
+  button.onclick = () => {
+    if (button.classList.contains("capturing")) return;
+    button.classList.add("capturing"); button.textContent = "Tuşa bas...";
+    const capture = e => {
+      e.preventDefault(); e.stopPropagation();
+      if (e.key === "Escape") { document.removeEventListener("keydown", capture, true); button.classList.remove("capturing"); syncSet(); return; }
+      if (["Control","Alt","Shift","Meta"].includes(e.key)) return;
+      const combo = [e.ctrlKey ? "Control" : "", e.altKey ? "Alt" : "", e.shiftKey ? "Shift" : "", e.metaKey ? "Meta" : "", e.code].filter(Boolean).join("+");
+      S.shortcuts[button.dataset.shortcut] = combo;
+      saveS(); document.removeEventListener("keydown", capture, true); button.classList.remove("capturing"); syncSet(); flashSaved("Kısayol kaydedildi ✓");
+    };
+    document.addEventListener("keydown", capture, true);
+  };
+});
+$("shortcutReset").onclick = () => {
+  S.shortcuts = { ...DEF.shortcuts }; saveS(); syncSet(); flashSaved("Kısayollar sıfırlandı ✓");
 };
 applyLook();
 applyBg();
@@ -2407,6 +2582,7 @@ function toggleGifPicker() {
 }
 function onInvite(m) {
   toast(m.fromName + " seni \"" + m.room + "\" odasına davet etti");
+  addNotification("invite", "Oda daveti", m.fromName + " — " + m.room);
   if (canBuzz()) beep(760, 1040);
   deskNoti("Chiz — Davet", m.fromName + " seni \"" + m.room + "\" odasına çağırıyor");
   const btn = document.createElement("button");

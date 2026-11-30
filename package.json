@@ -1,6 +1,6 @@
 {
   "name": "chiz",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "description": "Chiz - sesli sohbet uygulaması",
   "main": "main.js",
   "scripts": {
