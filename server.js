@@ -1,4 +1,5 @@
 const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto");
+const nodemailer = require("nodemailer");
 const { WebSocketServer } = require("ws");
 const PORT = process.env.PORT || 3000;
 const PUB = path.join(__dirname, "public");
@@ -128,15 +129,56 @@ function publicAccount(user) {
   return {
     id: user.id, code: user.code, username: user.username, name: user.name,
     profile: user.profile || {}, settings: user.settings || {},
+    email: user.email || "", emailVerified: !!user.emailVerified,
     publicKey: user.publicKey || "", keyBackup: user.keyBackup || null
   };
+}
+const SMTP_HOST = String(process.env.CHIZ_SMTP_HOST || "").trim();
+const SMTP_PORT = Number(process.env.CHIZ_SMTP_PORT || 587);
+const SMTP_USER = String(process.env.CHIZ_SMTP_USER || "").trim();
+const SMTP_PASS = String(process.env.CHIZ_SMTP_PASS || "");
+const SMTP_FROM = String(process.env.CHIZ_SMTP_FROM || SMTP_USER).trim();
+const SMTP_SECURE = String(process.env.CHIZ_SMTP_SECURE || "").toLowerCase() === "true";
+const PUBLIC_URL = String(process.env.CHIZ_PUBLIC_URL || "").replace(/\/+$/, "");
+const emailConfigured = !!(SMTP_HOST && SMTP_FROM && PUBLIC_URL);
+let mailer = null;
+function getMailer() {
+  if (!emailConfigured) return null;
+  if (!mailer) mailer = nodemailer.createTransport({
+    host: SMTP_HOST, port: SMTP_PORT, secure: SMTP_SECURE,
+    auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASS } : undefined
+  });
+  return mailer;
+}
+function normalizedEmail(value) {
+  const email = String(value || "").trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? email.slice(0, 254) : "";
+}
+function tokenDigest(token) { return crypto.createHash("sha256").update(String(token)).digest("hex"); }
+async function sendAccountEmail(user, purpose, token) {
+  const transport = getMailer();
+  if (!transport) return { ok: false, reason: "not-configured" };
+  const pathName = purpose === "verify" ? "/api/account/verify-email" : "/api/auth/reset/confirm";
+  const link = PUBLIC_URL + pathName + "?token=" + encodeURIComponent(token);
+  const subject = purpose === "verify" ? "Chiz e-posta adresini doğrula" : "Chiz parola sıfırlama";
+  const text = purpose === "verify"
+    ? "Chiz hesabındaki e-posta adresini doğrulamak için şu bağlantıyı açın:\n" + link + "\n\nBağlantı 30 dakika geçerlidir."
+    : "Chiz parolanı sıfırlamak için şu bağlantıyı açın:\n" + link + "\n\nBağlantı 30 dakika geçerlidir.";
+  await transport.sendMail({ from: SMTP_FROM, to: user.email, subject, text });
+  return { ok: true };
 }
 function createSession(user, req, res) {
   for (const [digest, session] of Object.entries(accounts.sessions))
     if (!session || session.expiresAt <= Date.now()) delete accounts.sessions[digest];
   const token = crypto.randomBytes(32).toString("hex");
   const digest = crypto.createHash("sha256").update(token).digest("hex");
-  accounts.sessions[digest] = { userId: user.id, expiresAt: Date.now() + SESSION_MS };
+  accounts.sessions[digest] = {
+    userId: user.id,
+    expiresAt: Date.now() + SESSION_MS,
+    createdAt: Date.now(),
+    label: String(req.headers["user-agent"] || "").slice(0, 120),
+    ip: String(req.socket.remoteAddress || "").slice(0, 80)
+  };
   if (!persistAccounts()) { delete accounts.sessions[digest]; return false; }
   const secure = req.socket.encrypted || String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase() === "https";
   res.setHeader("Set-Cookie", "chiz_session=" + token + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" + Math.floor(SESSION_MS / 1000) + (secure ? "; Secure" : ""));
@@ -171,6 +213,31 @@ async function handleApi(req, res, url) {
     const user = getAccount(req);
     return apiReply(res, user ? 200 : 401, user ? { user: publicAccount(user) } : { error: "Oturum açılmamış." });
   }
+  if (req.method === "GET" && url.startsWith("/api/account/verify-email")) {
+    const token = new URL(url + (req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : ""), "http://localhost").searchParams.get("token") || "";
+    if (!/^[a-f0-9]{64}$/.test(token)) {
+      res.writeHead(400, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end("<h1>Doğrulama bağlantısı geçersiz</h1>");
+    }
+    const digest = tokenDigest(token);
+    const user = Object.values(accounts.users).find(item => item.emailVerifyDigest === digest);
+    if (!user || !user.emailVerifyExpiresAt || user.emailVerifyExpiresAt <= Date.now()) {
+      res.writeHead(410, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end("<h1>Doğrulama bağlantısı süresi dolmuş</h1>");
+    }
+    user.emailVerified = true;
+    delete user.emailVerifyDigest;
+    delete user.emailVerifyExpiresAt;
+    persistAccounts();
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+    return res.end("<h1>E-posta adresin doğrulandı</h1><p>Bu pencereyi kapatıp Chiz'e dönebilirsin.</p>");
+  }
+  if (req.method === "GET" && url.startsWith("/api/auth/reset/confirm")) {
+    const token = new URL(req.url, "http://localhost").searchParams.get("token") || "";
+    const escaped = token.replace(/[^a-f0-9]/gi, "").slice(0, 64);
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    return res.end(`<!doctype html><meta charset="utf-8"><title>Chiz parola sıfırlama</title><style>body{font-family:sans-serif;max-width:420px;margin:10vh auto;padding:24px}input,button{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:10px}#status{min-height:24px}</style><h1>Yeni parola belirle</h1><input id="password" type="password" minlength="12" autocomplete="new-password"><button id="submit">Parolayı güncelle</button><p id="status"></p><script>submit.onclick=async()=>{const r=await fetch("/api/auth/reset/confirm",{method:"POST",headers:{"Content-Type":"application/json","X-Chiz-Request":"1"},body:JSON.stringify({token:${JSON.stringify(escaped)},password:password.value})});const d=await r.json();status.textContent=d.error||"Parolan güncellendi.";if(r.ok){password.disabled=true;submit.disabled=true}}</script>`);
+  }
   if (req.method === "GET" && url.startsWith("/api/files/")) {
     const user = getAccount(req);
     if (!user) return apiReply(res, 401, { error: "Dosya için oturum aç." });
@@ -197,10 +264,11 @@ async function handleApi(req, res, url) {
     }
   }
   if (!url.startsWith("/api/auth/") && !url.startsWith("/api/account/") && url !== "/api/files") return false;
-  if (req.method !== "POST" && req.method !== "PUT") {
-    res.writeHead(405, { Allow: "POST, PUT, GET" }); return res.end();
+  if (req.method !== "POST" && req.method !== "PUT" && req.method !== "DELETE" && req.method !== "GET") {
+    res.writeHead(405, { Allow: "POST, PUT, DELETE, GET" }); return res.end();
   }
-  if (!sameOrigin(req) || req.headers["x-chiz-request"] !== "1") return apiReply(res, 403, { error: "İstek kaynağı doğrulanamadı." });
+  if (!sameOrigin(req) || (req.method !== "GET" && req.headers["x-chiz-request"] !== "1"))
+    return apiReply(res, 403, { error: "İstek kaynağı doğrulanamadı." });
   let body;
   try { body = await readJson(req); }
   catch (error) { return apiReply(res, error.status || 400, { error: error.message }); }
@@ -210,6 +278,11 @@ async function handleApi(req, res, url) {
     const username = String(body.username || "").trim();
     const password = typeof body.password === "string" ? body.password : "";
     const name = String(body.name || username).trim().slice(0, 20);
+    const email = normalizedEmail(body.email);
+    if (body.email !== undefined && body.email !== "" && !email)
+      return apiReply(res, 400, { error: "E-posta adresi geçersiz." });
+    if (email && Object.values(accounts.users).some(user => user.email === email))
+      return apiReply(res, 409, { error: "Bu e-posta adresi başka bir hesaba bağlı." });
     const requestedCode = normCode(body.code);
     if (!/^[A-Za-z0-9_]{3,24}$/.test(username) || password.length < 12 || password.length > 128 || !name)
       return apiReply(res, 400, { error: "Kullanıcı adı 3–24 karakter, parola 12–128 karakter olmalı." });
@@ -222,6 +295,7 @@ async function handleApi(req, res, url) {
     const user = {
       id: crypto.randomBytes(16).toString("hex"), code: requestedCode,
       username, name, passwordHash: "scrypt$32768$" + salt.toString("hex") + "$" + hash.toString("hex"),
+      email: email || "", emailVerified: false,
       profile: {}, settings: {}, createdAt: Date.now()
     };
     accounts.users[user.id] = user;
@@ -252,6 +326,39 @@ async function handleApi(req, res, url) {
     if (!persistAccounts()) return apiReply(res, 500, { error: "Oturum kapatılamadı." });
     return apiReply(res, 200, { ok: true }, { "Set-Cookie": "chiz_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" });
   }
+  if (url === "/api/auth/reset/request" && req.method === "POST") {
+    if (!registerAttempt(req)) return apiReply(res, 429, { error: "Çok fazla deneme. Daha sonra tekrar dene." });
+    const email = normalizedEmail(body.email);
+    if (!emailConfigured) return apiReply(res, 503, { error: "SMTP e-posta servisi yapılandırılmamış.", configured: false });
+    const user = email ? Object.values(accounts.users).find(item => item.email === email) : null;
+    if (user) {
+      const token = crypto.randomBytes(32).toString("hex");
+      user.resetDigest = tokenDigest(token);
+      user.resetExpiresAt = Date.now() + 30 * 60e3;
+      persistAccounts();
+      try { await sendAccountEmail(user, "reset", token); }
+      catch (error) { console.error("Parola sıfırlama e-postası gönderilemedi:", error.message); return apiReply(res, 502, { error: "E-posta gönderilemedi. SMTP sağlayıcısı yapılandırmasını kontrol et." }); }
+    }
+    return apiReply(res, 200, { ok: true });
+  }
+  if (url === "/api/auth/reset/confirm" && req.method === "POST") {
+    const token = String(body.token || "");
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!/^[a-f0-9]{64}$/.test(token) || password.length < 12 || password.length > 128)
+      return apiReply(res, 400, { error: "Sıfırlama bağlantısı veya parola geçersiz." });
+    const digest = tokenDigest(token);
+    const user = Object.values(accounts.users).find(item => item.resetDigest === digest);
+    if (!user || !user.resetExpiresAt || user.resetExpiresAt <= Date.now())
+      return apiReply(res, 410, { error: "Sıfırlama bağlantısı geçersiz veya süresi dolmuş." });
+    const salt = crypto.randomBytes(16);
+    const hash = await scrypt(password, salt, 64, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
+    user.passwordHash = "scrypt$32768$" + salt.toString("hex") + "$" + hash.toString("hex");
+    delete user.resetDigest; delete user.resetExpiresAt;
+    for (const [sessionDigest, session] of Object.entries(accounts.sessions))
+      if (session.userId === user.id) delete accounts.sessions[sessionDigest];
+    persistAccounts();
+    return apiReply(res, 200, { ok: true });
+  }
   const user = getAccount(req);
   if (!user) return apiReply(res, 401, { error: "Bu işlem için oturum aç." });
   if (url === "/api/account/profile" && req.method === "PUT") {
@@ -273,6 +380,119 @@ async function handleApi(req, res, url) {
     if (!persistAccounts()) return apiReply(res, 500, { error: "Profil kaydedilemedi." });
     DB.names[user.code] = user.name; DB.prof[user.code] = user.profile; saveDB();
     return apiReply(res, 200, { user: publicAccount(user) });
+  }
+  if (url === "/api/account/email" && req.method === "PUT") {
+    const email = normalizedEmail(body.email);
+    if (!email) return apiReply(res, 400, { error: "E-posta adresi geçersiz." });
+    if (Object.values(accounts.users).some(item => item.id !== user.id && item.email === email))
+      return apiReply(res, 409, { error: "Bu e-posta adresi başka bir hesaba bağlı." });
+    user.email = email;
+    user.emailVerified = false;
+    delete user.emailVerifyDigest;
+    delete user.emailVerifyExpiresAt;
+    if (!persistAccounts()) return apiReply(res, 500, { error: "E-posta kaydedilemedi." });
+    return apiReply(res, 200, { user: publicAccount(user), configured: emailConfigured });
+  }
+  if (url === "/api/account/email/verify/request" && req.method === "POST") {
+    if (!user.email) return apiReply(res, 400, { error: "Önce bir e-posta adresi ekle." });
+    if (!emailConfigured) return apiReply(res, 503, { error: "SMTP e-posta servisi yapılandırılmamış.", configured: false });
+    const token = crypto.randomBytes(32).toString("hex");
+    user.emailVerifyDigest = tokenDigest(token);
+    user.emailVerifyExpiresAt = Date.now() + 30 * 60e3;
+    persistAccounts();
+    try { await sendAccountEmail(user, "verify", token); }
+    catch (error) { console.error("Doğrulama e-postası gönderilemedi:", error.message); return apiReply(res, 502, { error: "E-posta gönderilemedi. SMTP sağlayıcısı yapılandırmasını kontrol et." }); }
+    return apiReply(res, 200, { ok: true });
+  }
+  if (url === "/api/account/sessions" && req.method === "GET") {
+    const now = Date.now();
+    const sessions = Object.entries(accounts.sessions)
+      .filter(([, session]) => session && session.userId === user.id && session.expiresAt > now)
+      .map(([digest, session]) => ({
+        id: digest.slice(0, 16),
+        current: digest === user.sessionDigest,
+        createdAt: session.createdAt || 0,
+        expiresAt: session.expiresAt,
+        label: session.label || "Bilinmeyen cihaz",
+        ip: session.ip || ""
+      }));
+    return apiReply(res, 200, { sessions });
+  }
+  if (url === "/api/account/sessions/revoke" && req.method === "POST") {
+    const id = String(body.id || "");
+    if (!/^[a-f0-9]{16}$/.test(id) && id !== "all")
+      return apiReply(res, 400, { error: "Oturum seçimi geçersiz." });
+    let revoked = 0;
+    for (const [digest, session] of Object.entries(accounts.sessions)) {
+      if (session.userId === user.id && (id === "all" ? digest !== user.sessionDigest : digest.startsWith(id))) {
+        delete accounts.sessions[digest]; revoked++;
+      }
+    }
+    if (!persistAccounts()) return apiReply(res, 500, { error: "Oturumlar kapatılamadı." });
+    return apiReply(res, 200, { ok: true, revoked });
+  }
+  if (url === "/api/account/export" && req.method === "GET") {
+    const userFiles = fs.existsSync(FILE_DIR) ? fs.readdirSync(FILE_DIR).filter(file => /^[a-f0-9]{32}\.json$/.test(file)).flatMap(file => {
+      try { const meta = JSON.parse(fs.readFileSync(path.join(FILE_DIR, file), "utf8")); return meta.owner === user.id ? [{ id: file.slice(0, 32), name: meta.name, type: meta.type, size: meta.size, createdAt: meta.createdAt }] : []; }
+      catch { return []; }
+    }) : [];
+    const exportData = {
+      exportedAt: new Date().toISOString(),
+      account: { id: user.id, code: user.code, username: user.username, name: user.name, email: user.email || "", emailVerified: !!user.emailVerified, profile: user.profile || {}, settings: user.settings || {}, createdAt: user.createdAt },
+      friends: DB.friends[user.code] || [],
+      files: userFiles
+    };
+    res.writeHead(200, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Disposition": "attachment; filename*=UTF-8''chiz-account-export.json",
+      "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"
+    });
+    return res.end(JSON.stringify(exportData, null, 2));
+  }
+  if (url === "/api/account/delete" && req.method === "POST") {
+    const password = typeof body.password === "string" ? body.password : "";
+    const [, cost, saltHex, hashHex] = String(user.passwordHash || "").split("$");
+    if (cost !== "32768" || !/^[a-f0-9]{32}$/.test(saltHex) || !/^[a-f0-9]{128}$/.test(hashHex))
+      return apiReply(res, 500, { error: "Hesap kimlik bilgileri geçersiz." });
+    const actual = await scrypt(password, Buffer.from(saltHex, "hex"), 64, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
+    if (!crypto.timingSafeEqual(actual, Buffer.from(hashHex, "hex")))
+      return apiReply(res, 401, { error: "Parola doğrulanmadı." });
+    for (const [digest, session] of Object.entries(accounts.sessions))
+      if (session.userId === user.id) delete accounts.sessions[digest];
+    delete accounts.users[user.id];
+    for (const [friendCode, friends] of Object.entries(DB.friends || {}))
+      DB.friends[friendCode] = friends.filter(code => code !== user.code);
+    delete (DB.friends || {})[user.code];
+    delete (DB.requests || {})[user.code];
+    for (const [code, requests] of Object.entries(DB.requests || {}))
+      DB.requests[code] = requests.filter(request => request.from !== user.code);
+    delete DB.names[user.code]; delete DB.prof[user.code];
+    for (const role of Object.values(DB.roles || {})) {
+      if (role.ownerId === user.id) role.ownerId = "";
+      role.moderators = (role.moderators || []).filter(id => id !== user.id);
+    }
+    if (fs.existsSync(FILE_DIR)) {
+      for (const file of fs.readdirSync(FILE_DIR)) {
+        if (!/^[a-f0-9]{32}(?:\.json)?$/.test(file)) continue;
+        try {
+          if (file.endsWith(".json")) {
+            const meta = JSON.parse(fs.readFileSync(path.join(FILE_DIR, file), "utf8"));
+            if (meta.owner === user.id) fs.unlinkSync(path.join(FILE_DIR, file.slice(0, 32)));
+          }
+        } catch {}
+        try { if (file.endsWith(".json")) fs.unlinkSync(path.join(FILE_DIR, file)); } catch {}
+      }
+    }
+    for (const [key, messages] of dmHist)
+      dmHist.set(key, messages.filter(message => message.ownerId !== user.id));
+    for (const [room, messages] of hist)
+      hist.set(room, messages.filter(message => message.authorId !== user.id));
+    persistChat();
+    saveDB();
+    persistAccounts();
+    reports = reports.filter(report => report.reporterCode !== user.code);
+    persistReports();
+    return apiReply(res, 200, { ok: true }, { "Set-Cookie": "chiz_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" });
   }
   if (url === "/api/account/keys" && req.method === "PUT") {
     const key = String(body.publicKey || "");
