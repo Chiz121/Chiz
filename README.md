@@ -19,7 +19,10 @@ Chiz, arkadaşlarınla sesli odalarda buluşmanı sağlayan bir web ve Windows m
 ## Özellikler
 
 - **Ses odaları:** Oda listesi, üye ve konuşma göstergeleri, mikrofonu kapatma ve dinlemeyi kesme. Sunucuda Genel sohbet, Oyun sesi, Sessiz çalışma ve Film gecesi odaları tanımlıdır; kullanıcılar geçici odalar da oluşturabilir.
-- **Oda sohbeti:** Mesaj gönderme, yanıtlama, silme, yazıyor göstergesi, geçmişte arama ve oda konuşma istatistikleri. Herkese açık oda geçmişi sunucuda en fazla 100 mesaj/oda ve 30 gün sınırıyla saklanır.
+- **Oda sohbeti:** Mesaj gönderme, alıntıyla yanıtlama, konu başlığı altında yanıtlar, mesaj tepkileri, silme, yazıyor göstergesi ve oda konuşma istatistikleri. Herkese açık oda geçmişi sunucuda en fazla 100 mesaj/oda ve 30 gün sınırıyla saklanır.
+- **Evrensel arama:** Tek arama alanı kanalları, o an çevrimiçi olan kişileri ve herkese açık mesajları bulur. Chiz'de ayrı sunucu nesnesi bulunmadığından arama mevcut açık odalarla sınırlıdır; özel grup aramaları ve doğrudan mesajlar aranmaz.
+- **Bahsetmeler ve bildirim tercihleri:** `@kişi`, `@owner`/`@moderator`/`@member` ve `@everyone` önerileri; tüm mesaj, kişi, rol ve herkes bildirimleri ayrı ayrı ayarlanabilir.
+- **Okunmamışlar, taslaklar ve klavye:** Kanal başına okunmamış sayısı ve çevrimdışı kanal/konu taslakları bu cihazda saklanır. `Ctrl+K` veya `/` aramayı açar; arama ve bahsetme önerileri klavyeyle kullanılabilir.
 - **Arkadaşlar ve doğrudan mesajlar:** Chiz koduyla arkadaş ekleme, istekleri yönetme, çevrimiçi durumunu ve bulunduğu odayı görme, davet gönderme ve bire bir mesajlaşma. Doğrudan mesajlarda emoji tepkileri bulunur.
 - **Hesaplar ve eşitleme:** İsteğe bağlı yerel kullanıcı adı/parola hesabı; arkadaş kodu, profil ve ayarlar oturum açılan cihazlar arasında eşitlenir. Parolalar scrypt ile hash'lenir; e-posta teslimatı veya harici OAuth yoktur.
 - **Şifreli DM ve kurtarma:** Oturum açmış, birbirini arkadaş olarak eklemiş hesaplar arasındaki yeni DM'ler Web Crypto RSA-OAEP/AES-GCM ile istemcide şifrelenir. Özel kurtarma parolası, dışa aktarılabilir anahtar yedeğini açar; bu parola sunucuya gönderilmez.
@@ -32,7 +35,7 @@ Chiz, arkadaşlarınla sesli odalarda buluşmanı sağlayan bir web ve Windows m
 - **Ses ve cihaz ayarları:** Mikrofon ve hoparlör seçimi, ses düzeyi, kişi bazında ses ayarı, yankı/gürültü engelleme, gürültü kapısı, alçak kesme, RNNoise ve GTCRN filtreleri, müzik modu, bas-konuş ve AFK mikrofon kapatma.
 - **Kamera ve ekran paylaşımı:** Kamera veya ekran yayını, yayın kalitesi ayarları ve yerel/uzak yayınları görüntüleme. Yayınlar tam ekrana alınabilir; `Escape` ile çıkılır. Electron'da kaynak seçici ve yerel önizlemeyi ekran yakalamasından ayıran korumalı pencere kullanılır.
 - **Profil ve görünüm:** Durum, profil rengi, fotoğraf, banner ve unvan; tema, vurgu rengi, arka plan, isim ve konuşma halkası stilleri.
-- **Bildirimler ve masaüstü deneyimi:** Katılma/ayrılma bildirimleri, istemci destekliyorsa masaüstü bildirimleri ve Electron'da sistem tepsisi, açılışta başlatma ve güncelleme denetimi.
+- **Bildirimler ve masaüstü deneyimi:** Katılma/ayrılma bildirimleri, kullanıcı tercihleriyle denetlenen mesaj/bahsetme bildirimleri, istemci destekliyorsa masaüstü bildirimleri ve Electron'da sistem tepsisi, açılışta başlatma ve güncelleme denetimi.
 
 Özelliklerin bir kısmı tarayıcı ve işletim sistemi izinlerine veya Electron masaüstü istemcisine bağlıdır.
 
@@ -113,7 +116,7 @@ TURN kimlik bilgilerini herkese açık depoya veya istemci koduna koymayın. `IC
 
 ## Verilerin saklanması ve sınırlar
 
-- Genel ve kullanıcıların oluşturduğu açık oda mesajları `chiz-chat.json` dosyasında oda başına son 100 mesaj ve 30 günle sınırlı tutulur. Bu odalar herkese açıktır; odaya katılabilen herkes geçmişi okuyabilir. İstemci ayrıca son 50 mesajı `localStorage`'da önbelleğe alır.
+- Genel ve kullanıcıların oluşturduğu açık oda mesajları, konu yanıtları ve tepkiler `chiz-chat.json` dosyasında oda başına son 100 mesaj ve 30 günle sınırlı tutulur. Bu odalar herkese açıktır; odaya katılabilen herkes geçmişi okuyabilir. Evrensel arama yalnız bu açık oda geçmişinde çalışır. İstemci ayrıca son 50 mesajı `localStorage`'da önbelleğe alır.
 - Bire bir mesaj geçmişi sunucu belleğinde kalır; kalıcı dosyaya veya PWA önbelleğine yazılmaz. Özel grup çağrısı mesajları yalnızca çağrı süresince bellekte tutulur; davetler `chiz-groups.json` içinde en fazla 24 saat saklanan taşıyıcı sırlardır. Sunucu yeniden başlatılsa da bağlantı süresi dolana dek geçerlidir; bağlantıya sahip olan herkes katılabilir.
 - Hesaplar, scrypt parola hash'leri ve hash'lenmiş oturum belirteçleri `chiz-accounts.json` içinde tutulur. Oturum çerezi HttpOnly/SameSite=Lax'tır; HTTPS'de Secure olur. Yazma API'leri aynı kaynak ve özel istek başlığını, WebSocket de Origin başlığını doğrular. Profil ayarları 300 KB ile sınırlıdır. İnternet dağıtımında HTTPS ve özgün Host/`X-Forwarded-Proto` başlıklarını koruyan bir ters vekil gerekir. Hesap parolası sıfırlama, e-posta, OAuth ve hesap silme MVP'de yoktur.
 - Yeni E2EE DM'ler yalnızca iki hesabın arkadaş olduğu ve şifreleme anahtarlarının kurulduğu durumda gönderilir. Özel anahtar, kullanıcı kurtarma parolasından PBKDF2 ile türetilen anahtarla AES-GCM kullanılarak istemcide şifrelenir; mesaj anahtarı AES-GCM, anahtar zarfları RSA-OAEP kullanır. Sunucu mesaj içeriğini veya özel anahtarı görmez ancak hesap/kod, alıcı, zaman ve trafik metaverisini görür. Bu MVP'de anahtar parmak izi karşılaştırması/şeffaflık yoktur; sunucu işletmecisi veya ele geçirilmiş web sunucusu açık anahtarı ya da istemci kodunu değiştirebilir. Bu nedenle aktif sunucu saldırılarına karşı koruma sağlamaz. Kurtarma parolasını kaybedersen özel anahtar yedeği açılamaz; sunucu tarafından sıfırlama ya da parola kurtarma yoktur. Yedek sunucuda şifreli saklanır; yedek/parola için ayrıca çevrimdışı güvenli kopya tut.
@@ -126,7 +129,8 @@ TURN kimlik bilgilerini herkese açık depoya veya istemci koduna koymayın. `IC
 - Kullanıcıların oluşturduğu odalarda sahibi, hesapla oturum açmış oda üyelerine moderatör rolü verebilir; sahibi/moderatör sunucu tarafında katılımcı çıkarabilir. Üyeler yalnızca kendi mesajlarını düzenleyebilir (15 dakika) veya silebilir (1 saat); moderatörler mesaj silebilir ve pin yönetebilir. Sabit sistem odalarında önceden atanmış bir sahip/moderatör yoktur; mesaj sahibi kendi mesajını pinleyebilir.
 - Ses ve canlı yayınlar varsayılan olarak WebRTC eşler arası bağlantısıyla taşınır; başarısız/uygunsuz doğrudan bağlantılarda TURN trafiği aktarabilir. Oda metinleri, arkadaş işlemleri ve bağlantı sinyalleşmesi uygulama sunucusundan geçer.
 - E2EE yalnızca yukarıda belirtilen, anahtarları kurulmuş hesap DM'leri içindir; oda sohbeti, dosyalar, ses/video ve eski anonim DM'ler uçtan uca şifrelenmez. Sunucu ve TURN sağlayıcısına ilişkin güven varsayımlarını göz önünde bulundurun.
-- Tarayıcıdaki bazı ayarlar ve kimlik/arkadaş kodu `localStorage`'da tutulur; tarayıcı verilerini temizlemek bu istemci tarafı verileri sıfırlayabilir.
+- Okunmamış kanal imleçleri ve çevrimdışı taslaklar `localStorage`'da bu cihaz için tutulur; hesaplar arasında veya sunucuyla eşitlenmez. Tarayıcı verilerini temizlemek bunları silebilir. Özel grup araması taslakları grup arama adını kullanır ve yalnız istemcide kalır.
+- `chat-activity` WebSocket olayı yalnız açık kanal adı, mesaj kimliği, zaman damgası ve gönderen kodunu taşır; başka bir kanaldaki mesaj metnini aktarmaz. Okunmamış imleçleri istemcinin sağladığı zaman damgalarıdır ve güvenlik/erişim denetimi olarak kullanılmaz.
 - `npm start` ile çalıştırılan yerel Node sunucusu HTTPS'i kendisi yapılandırmaz. İnternet erişimi için HTTPS sonlandıran bir ters vekil veya bunu sağlayan bir barındırma hizmeti gerekir.
 
 ## Testler
