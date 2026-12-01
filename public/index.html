@@ -98,6 +98,10 @@ main{position:relative}
 .box h2{font-size:24px;font-weight:800}
 .box input{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
 .box button{padding:12px;border-radius:14px;background:var(--acc);color:#fff;font-weight:600}
+.welcome-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.welcome-actions button{background:var(--card);border:1px solid var(--line)}
+.welcome-divider{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px}
+.welcome-divider::before,.welcome-divider::after{content:"";height:1px;flex:1;background:var(--line)}
 
 .ov[hidden]{display:none}
 .set{background:rgba(6,4,14,.6);backdrop-filter:blur(6px)}
@@ -607,12 +611,15 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 .vpanel .vctl button[aria-pressed="true"]{background:var(--acc2);color:#fff}
 .vpanel .vctl .leave{background:var(--acc);color:#fff}
 .vpanel .vctl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.me{flex:none;margin:0;padding:8px;border-radius:0;background:var(--rail);border-top:0}
+.me{flex:none;margin:0;padding:8px;border-radius:0;background:var(--rail);border-top:0;flex-wrap:wrap}
 .me .a{width:32px;height:32px;flex:none;font-size:11px;border-radius:50%}
 .me .mn{flex:1;min-width:0}
 .me .mn b{display:block;font-size:14px;font-weight:700;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .me .st{font-size:12px;line-height:1.3}
 .me .mb{width:32px;height:32px;flex:none;border-radius:6px;color:var(--mut);display:grid;place-items:center}
+.me .account-entry{order:1;flex:1 0 100%;width:auto;height:30px;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:8px;color:var(--tx);font-size:11px;font-weight:700}
+.me .account-entry:hover{background:color-mix(in srgb,var(--line) 55%,transparent)}
+.me .account-entry svg{flex:none}
 .me .mb:hover{background:color-mix(in srgb,var(--line) 80%,transparent);color:var(--tx)}
 .me .mb[aria-pressed="true"]{color:#f23f43}
 .me .mb svg{width:18px;height:18px}
@@ -834,7 +841,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
   <button class="tb-btn tb-close" id="tbClose" aria-label="Kapat"><svg viewBox="0 0 14 14"><path d="M4 4l6 6M10 4l-6 6"/></svg></button>
 </div>
 <div id="splash"><div class="sp"><div class="lg"><img src="/icon-192.png" alt=""></div><h1>Chiz</h1><p>Sesli sohbet</p></div></div>
-<div class="ov" id="ov"><div class="box"><h2>Chiz'e hoş geldin</h2><p class="st">Sohbette görünecek adını yaz.</p><input id="nm" maxlength="20" placeholder="Adın" aria-label="Adın"><button id="go">Devam</button></div></div>
+<div class="ov" id="ov"><div class="box" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle"><h2 id="welcomeTitle">Chiz'e hoş geldin</h2><p class="st">Hesabınla giriş yapabilir, yeni hesap oluşturabilir ya da misafir olarak devam edebilirsin.</p><div class="welcome-actions"><button id="welcomeLogin" type="button">Giriş yap</button><button id="welcomeRegister" type="button">Hesap oluştur</button></div><div class="welcome-divider" aria-hidden="true">veya misafir olarak</div><label for="nm">Sohbette görünecek adın</label><input id="nm" maxlength="20" placeholder="Adın" autocomplete="nickname"><button id="go" type="button">Misafir olarak devam et</button></div></div>
 <div id="bg"></div>
 <div class="app">
   <nav class="rail" aria-label="Sunucular">
@@ -870,7 +877,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
         <button class="leave" id="leave" aria-label="Odadan ayr&#305;l" title="Ba&#287;lant&#305;y&#305; kes"></button>
       </div>
     </div>
-<div class="me"><div class="a">SN</div><div class="mn"><b>Sen</b><div class="st">&#199;evrimi&#231;i</div></div><button class="mb" id="accountBtn" title="Hesap" aria-label="Hesap"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button><button class="mb" id="mic" aria-pressed="false" aria-label="Mikrofonu kapat" title="Mikrofon"></button><button class="mb" id="deaf" aria-pressed="false" aria-label="Sa&#287;&#305;rla&#351;t&#305;r" title="Sesi kapat"></button><button class="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><button class="mb hid" id="meMic" aria-label="Mikrofon"></button><button class="mb hid" id="meDeaf" aria-label="Sesi kapat"></button></div>
+<div class="me"><div class="a">SN</div><div class="mn"><b>Sen</b><div class="st">&#199;evrimi&#231;i</div></div><button class="mb account-entry" id="accountBtn" type="button" title="Hesap / Giriş yap" aria-label="Hesap / Giriş yap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Hesap / Giriş yap</span></button><button class="mb" id="mic" aria-pressed="false" aria-label="Mikrofonu kapat" title="Mikrofon"></button><button class="mb" id="deaf" aria-pressed="false" aria-label="Sa&#287;&#305;rla&#351;t&#305;r" title="Sesi kapat"></button><button class="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><button class="mb hid" id="meMic" aria-label="Mikrofon"></button><button class="mb hid" id="meDeaf" aria-label="Sesi kapat"></button></div>
   </aside>
   <main class="main">
     <div class="memhead"><span>&Uuml;yeler</span><span id="memCount"></span></div>
@@ -910,7 +917,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
     <div style="display:flex;gap:6px;padding:0 12px 12px"><button class="in" id="fileBtn" type="button" style="width:auto;padding:0 12px" title="Dosya paylaş">📎</button><input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain" hidden><input class="in" id="in" placeholder="SOHBET KANALINA MESAJ G&Ouml;NDER" aria-label="Mesaj yaz" style="margin:0"></div>
   </aside>
 </div>
-<div class="ov" id="accountBox" hidden><div class="box"><h2>Chiz hesabı</h2><p class="st" id="accountStatus">Hesabın profilini ve arkadaşlarını cihazlar arasında eşitler. E-posta/OAuth gerektirmez.</p><label>Kullanıcı adı<input id="accountUsername" maxlength="24" autocomplete="username"></label><label>Görünen ad<input id="accountName" maxlength="20"></label><label>Parola<input id="accountPassword" type="password" maxlength="128" autocomplete="current-password"></label><p class="st" id="accountCodeNote"></p><div style="display:flex;gap:8px"><button id="accountLogin" type="button">Giriş yap</button><button id="accountRegister" type="button">Hesap oluştur</button></div><button id="accountLogout" type="button" hidden>Çıkış yap</button><button id="accountClose" type="button">Kapat</button></div></div>
+<div class="ov" id="accountBox" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><h2 id="accountTitle">Chiz hesabı</h2><p class="st" id="accountStatus" aria-live="polite">Hesabın profilini ve arkadaşlarını cihazlar arasında eşitler. E-posta/OAuth gerektirmez.</p><label>Kullanıcı adı<input id="accountUsername" maxlength="24" autocomplete="username"></label><label>Görünen ad<input id="accountName" maxlength="20" autocomplete="nickname"></label><label>Parola<input id="accountPassword" type="password" maxlength="128" autocomplete="current-password"></label><p class="st" id="accountCodeNote"></p><div style="display:flex;gap:8px"><button id="accountLogin" type="button">Giriş yap</button><button id="accountRegister" type="button">Hesap oluştur</button></div><button id="accountLogout" type="button" hidden>Çıkış yap</button><button id="accountClose" type="button">Kapat</button></div></div>
 <div class="ov set" id="set" hidden><div class="box wide setbox">
 <div class="sh"><h2>Ayarlar</h2><button id="sx" aria-label="Kapat">✕</button></div>
 <div class="setwrap">
@@ -1998,6 +2005,28 @@ async function start() {
 $("go").onclick = start;
 $("nm").onkeydown = e => { if (e.key === "Enter") start(); };
 try { $("nm").value = localStorage.getItem("chiz-name") || ""; } catch {}
+function openAccountBox(mode = "login") {
+  $("accountBox").hidden = false;
+  $("accountCodeNote").textContent = AUTH_USER
+    ? "Bağlı Chiz kodun: " + AUTH_USER.code
+    : "Mevcut cihaz kodun: " + CODE + " (eski kodlar kimlik kanıtı değildir; yalnızca henüz hesap bağlanmadıysa kullanılabilir).";
+  $("accountStatus").textContent = AUTH_USER
+    ? "Giriş yapıldı: " + AUTH_USER.username + " · " + AUTH_USER.code
+    : mode === "register"
+      ? "Yeni hesabın profilini ve arkadaşlarını cihazlar arasında eşitler. E-posta/OAuth gerektirmez."
+      : "Hesabınla giriş yap. Hesabın yoksa Hesap oluştur düğmesini kullan.";
+  $("accountLogout").hidden = !AUTH_USER;
+  if (mode === "register" && !$("accountName").value.trim()) $("accountName").value = $("nm").value.trim();
+  $("accountPassword").autocomplete = mode === "register" ? "new-password" : "current-password";
+  $("accountUsername").focus();
+}
+function finishWelcomeAfterAccount() {
+  if (!$("ov")) return;
+  $("accountBox").hidden = true;
+  return start();
+}
+$("welcomeLogin").onclick = () => openAccountBox("login");
+$("welcomeRegister").onclick = () => openAccountBox("register");
 async function restoreAccount() {
   if (AUTH_USER) return;
   try {
@@ -2012,15 +2041,12 @@ async function restoreAccount() {
 function refreshAccountSocket() {
   if (ws && ws.readyState === WebSocket.OPEN) ws.close(1000, "account session changed");
 }
-$("accountBtn").onclick = () => {
-  $("accountBox").hidden = false;
-  $("accountCodeNote").textContent = AUTH_USER
-    ? "Bağlı Chiz kodun: " + AUTH_USER.code
-    : "Mevcut cihaz kodun: " + CODE + " (eski kodlar kimlik kanıtı değildir; yalnızca henüz hesap bağlanmadıysa kullanılabilir).";
-  $("accountStatus").textContent = AUTH_USER ? "Giriş yapıldı: " + AUTH_USER.username + " · " + AUTH_USER.code : "Hesabın profilini ve arkadaşlarını cihazlar arasında eşitler. E-posta/OAuth gerektirmez.";
-  $("accountLogout").hidden = !AUTH_USER;
+$("accountBtn").onclick = () => openAccountBox("login");
+$("accountClose").onclick = () => {
+  $("accountBox").hidden = true;
+  if ($("ov")) $("welcomeRegister").focus();
+  else $("accountBtn").focus();
 };
-$("accountClose").onclick = () => { $("accountBox").hidden = true; };
 $("accountLogin").onclick = async () => {
   try {
     const result = await accountApi("/api/auth/login", "POST", { username: $("accountUsername").value.trim(), password: $("accountPassword").value });
@@ -2028,6 +2054,7 @@ $("accountLogin").onclick = async () => {
     $("accountStatus").textContent = "Giriş yapıldı: " + result.user.username + " · " + result.user.code;
     $("accountLogout").hidden = false; $("accountPassword").value = "";
     refreshAccountSocket();
+    await finishWelcomeAfterAccount();
   } catch (error) { $("accountStatus").textContent = error.message; }
 };
 $("accountRegister").onclick = async () => {
@@ -2040,6 +2067,7 @@ $("accountRegister").onclick = async () => {
     $("accountStatus").textContent = "Hesap oluşturuldu: " + result.user.username + " · " + result.user.code;
     $("accountLogout").hidden = false; $("accountPassword").value = "";
     refreshAccountSocket();
+    await finishWelcomeAfterAccount();
   } catch (error) { $("accountStatus").textContent = error.message; }
 };
 $("accountLogout").onclick = async () => {
