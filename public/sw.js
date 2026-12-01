@@ -1,7 +1,7 @@
 /* Chiz service worker: cache only the offline app shell and static assets. */
-const CACHE = "chiz-v4";
+const CACHE = "chiz-v5";
 const ASSETS = [
-  "/", "/index.html", "/manifest.json", "/icon.png", "/icon-192.png", "/picker.html",
+  "/", "/index.html", "/crypto.js", "/manifest.json", "/icon.png", "/icon-192.png", "/picker.html",
   "/rnnoise/index.js", "/rnnoise/workletProcessor.js", "/rnnoise/rnnoise.wasm",
   "/rnnoise/rnnoise_simd.wasm", "/rnnoise/gtcrn.wasm", "/rnnoise/gtcrn/workletProcessor.js"
 ];

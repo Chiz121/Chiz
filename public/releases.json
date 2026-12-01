@@ -1,6 +1,10 @@
 {
-  "title": "Chiz 0.8.0 — Sohbet, mobil ve grup araması",
+  "title": "Chiz 0.9.0 — Hesaplar, şifreli mesajlar ve paylaşım",
   "highlights": [
+    "Hesap parolaları scrypt ile saklanır; HttpOnly oturumlar ve profil/tercih/arkadaş kodu eşitlemesi eklendi.",
+    "Hesaplar arasındaki yeni DM'ler Web Crypto RSA-OAEP ve AES-GCM ile uçtan uca şifrelenir; özel kurtarma parolasıyla şifreli anahtar yedeği kullanılabilir.",
+    "Açık odalarda doğrulanan görsel, PDF ve TXT dosyaları 5 MB sınırı, oda erişim denetimi ve 30 günlük saklamayla paylaşılabilir.",
+    "Oda sahibi/moderatör/üye rolleri ve mesaj düzenleme/silme yetkileri sunucuda doğrulanır.",
     "Herkese açık oda sohbetleri sunucuda oda başına 100 mesaj ve 30 günlük saklama sınırıyla cihazlar arasında eşitlenir.",
     "Mobil yerleşim, yüklenebilir PWA kabuğu ve çevrimiçi/çevrimdışı bağlantı durumu eklendi.",
     "Kullanıcı engelleme bu cihaza özeldir; oda mesajı/kullanıcısı raporlanabilir ve geçici oda yöneticisi katılımcı çıkarabilir.",

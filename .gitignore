@@ -1,5 +1,14 @@
 node_modules
 chiz-friends.json
+chiz-accounts.json
+chiz-accounts.json.tmp
+chiz-chat.json
+chiz-chat.json.tmp
+chiz-reports.json
+chiz-reports.json.tmp
+chiz-groups.json
+chiz-groups.json.tmp
+chiz-files/
 dist/
 build/
 chiz-friends.json

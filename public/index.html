@@ -870,7 +870,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
         <button class="leave" id="leave" aria-label="Odadan ayr&#305;l" title="Ba&#287;lant&#305;y&#305; kes"></button>
       </div>
     </div>
-<div class="me"><div class="a">SN</div><div class="mn"><b>Sen</b><div class="st">&#199;evrimi&#231;i</div></div><button class="mb" id="mic" aria-pressed="false" aria-label="Mikrofonu kapat" title="Mikrofon"></button><button class="mb" id="deaf" aria-pressed="false" aria-label="Sa&#287;&#305;rla&#351;t&#305;r" title="Sesi kapat"></button><button class="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><button class="mb hid" id="meMic" aria-label="Mikrofon"></button><button class="mb hid" id="meDeaf" aria-label="Sesi kapat"></button></div>
+<div class="me"><div class="a">SN</div><div class="mn"><b>Sen</b><div class="st">&#199;evrimi&#231;i</div></div><button class="mb" id="accountBtn" title="Hesap" aria-label="Hesap"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button><button class="mb" id="mic" aria-pressed="false" aria-label="Mikrofonu kapat" title="Mikrofon"></button><button class="mb" id="deaf" aria-pressed="false" aria-label="Sa&#287;&#305;rla&#351;t&#305;r" title="Sesi kapat"></button><button class="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><button class="mb hid" id="meMic" aria-label="Mikrofon"></button><button class="mb hid" id="meDeaf" aria-label="Sesi kapat"></button></div>
   </aside>
   <main class="main">
     <div class="memhead"><span>&Uuml;yeler</span><span id="memCount"></span></div>
@@ -907,9 +907,10 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
     <div class="msgs" id="msgs"></div>
     <div class="typing" id="typing" aria-live="polite"></div>
     <div class="repbar" id="repbar" hidden><span id="repTxt"></span><button id="repX" aria-label="Yan&#305;t&#305; kald&#305;r">&#10005;</button></div>
-    <input class="in" id="in" placeholder="SOHBET KANALINA MESAJ G&Ouml;NDER" aria-label="Mesaj yaz">
+    <div style="display:flex;gap:6px;padding:0 12px 12px"><button class="in" id="fileBtn" type="button" style="width:auto;padding:0 12px" title="Dosya paylaş">📎</button><input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain" hidden><input class="in" id="in" placeholder="SOHBET KANALINA MESAJ G&Ouml;NDER" aria-label="Mesaj yaz" style="margin:0"></div>
   </aside>
 </div>
+<div class="ov" id="accountBox" hidden><div class="box"><h2>Chiz hesabı</h2><p class="st" id="accountStatus">Hesabın profilini ve arkadaşlarını cihazlar arasında eşitler. E-posta/OAuth gerektirmez.</p><label>Kullanıcı adı<input id="accountUsername" maxlength="24" autocomplete="username"></label><label>Görünen ad<input id="accountName" maxlength="20"></label><label>Parola<input id="accountPassword" type="password" maxlength="128" autocomplete="current-password"></label><p class="st" id="accountCodeNote"></p><div style="display:flex;gap:8px"><button id="accountLogin" type="button">Giriş yap</button><button id="accountRegister" type="button">Hesap oluştur</button></div><button id="accountLogout" type="button" hidden>Çıkış yap</button><button id="accountClose" type="button">Kapat</button></div></div>
 <div class="ov set" id="set" hidden><div class="box wide setbox">
 <div class="sh"><h2>Ayarlar</h2><button id="sx" aria-label="Kapat">✕</button></div>
 <div class="setwrap">
@@ -1080,6 +1081,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 <div class="dmbox" id="dmBox" hidden>
   <div class="dmpanel">
     <div class="dmh"><div class="dma" id="dmA">?</div><div><b id="dmName">İsim</b><br><span id="dmSt">Çevrimiçi</span></div><button id="dmx" aria-label="Kapat" style="width:32px;height:32px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--mut);cursor:pointer">✕</button></div>
+    <p class="st" id="dmPrivacy" hidden></p>
     <div class="dmmsgs" id="dmMsgs"></div>
         <div class="dmrow"><input id="dmIn" maxlength="500" placeholder="Mesaj yaz… 🎉" aria-label="DM mesajı"><button id="dmEmojiBtn" title="Emoji ekle">🎉</button><button id="dmGifBtn" title="GIF gönder">🎬</button><button id="dmSend">Gönder</button></div><span id="gifInfo" style="opacity:.6;font-size:11px;padding:0 12px;display:block;height:16px"></span>
   </div>
@@ -1124,6 +1126,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
     window.dispatchEvent(new Event("wns-ready"));
   } catch (e) { console.warn("[Chiz] gürültü modülü yüklenemedi:", e); }
 </script>
+<script src="/crypto.js"></script>
 <script>
 // PWA: installable offline shell, only in secure contexts (HTTPS or localhost).
 if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(error => console.warn("[Chiz] service worker kaydedilemedi:", error));
@@ -1166,7 +1169,7 @@ const I = {
 };
 let ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
 let ws, ac, me = { id: null, name: "" }, ROOMS = [], RS = {}, ONL = [], room = null, local = null, peers = {}, muted = false, deaf = false, msgs = [], localWatch = false;
-let groupToken = "", roomOwner = false, joiningGroup = false;
+let groupToken = "", roomOwner = false, roomRole = "member", joiningGroup = false;
 let pendingGroupToken = (location.hash.match(/^#call\/([a-f0-9]{48})$/) || [])[1] || "";
 let rtcWarning = "";
 let BLOCKED = [];
@@ -1188,10 +1191,80 @@ function toggleBlock(code, name) {
   toast(isBlocked(code) ? name + " bu cihazda engellendi" : name + " engeli kaldırıldı");
 }
 const send = o => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
+let AUTH_USER = null, DM_PRIVATE_KEY = null, accountSaveTimer = null;
+async function accountApi(url, method = "GET", body) {
+  const response = await fetch(url, {
+    method, credentials: "same-origin", cache: "no-store",
+    headers: body === undefined ? {} : { "Content-Type": "application/json", "X-Chiz-Request": "1" },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "Hesap isteği başarısız.");
+  return result;
+}
+async function saveNewDMKeys() {
+  const first = prompt("Cihazlar arası şifreli mesaj erişimi için bir kurtarma parolası belirle (en az 12 karakter). Bunu Chiz sunucusu bilmez.");
+  if (!first || first.length < 12) { toast("Şifreleme anahtarı oluşturulmadı; DM için kurtarma parolası gerekli."); return false; }
+  const again = prompt("Kurtarma parolasını tekrar gir.");
+  if (first !== again) { toast("Kurtarma parolaları eşleşmedi."); return false; }
+  const keys = await window.ChizCrypto.createBackup(first);
+  await accountApi("/api/account/keys", "PUT", { publicKey: keys.publicKey, keyBackup: keys.keyBackup });
+  AUTH_USER.publicKey = keys.publicKey; AUTH_USER.keyBackup = keys.keyBackup;
+    DM_PRIVATE_KEY = keys.privateKey;
+  return true;
+}
+async function unlockDMKeys() {
+  if (!AUTH_USER || !AUTH_USER.keyBackup || !AUTH_USER.publicKey) return false;
+  const passphrase = prompt("Kurtarma parolanı girerek bu cihazda uçtan uca şifrelemeyi aç.");
+  if (!passphrase) return false;
+  try {
+    const keys = await window.ChizCrypto.unlockBackup(AUTH_USER.publicKey, AUTH_USER.keyBackup, passphrase);
+      DM_PRIVATE_KEY = keys.privateKey;
+    return true;
+  } catch {
+    DM_PRIVATE_KEY = null;
+    toast("Kurtarma parolası yanlış veya yedek bozuk; şifreli DM açılamadı.");
+    return false;
+  }
+}
+async function applyAccount(user, unlock = true) {
+  AUTH_USER = user;
+  CODE = user.code;
+  FR.code = CODE;
+  try { localStorage.setItem("chiz-code", CODE); localStorage.setItem("chiz-name", user.name); } catch {}
+  me.name = user.name;
+  P = { ...P, ...(user.profile || {}) };
+  if (typeof S !== "undefined" && user.settings && typeof user.settings === "object") {
+    const { blocked, ...preferences } = user.settings;
+    S = { ...S, ...preferences };
+  }
+  if (Array.isArray(user.settings && user.settings.blocked)) {
+    BLOCKED = user.settings.blocked.filter(code => /^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)).slice(0, 500);
+    try { localStorage.setItem("chiz-blocked", JSON.stringify(BLOCKED)); } catch {}
+  }
+  renderMe(); syncProfile();
+  if (unlock && user.keyBackup) await unlockDMKeys();
+  else if (unlock && !user.keyBackup) {
+    try { await saveNewDMKeys(); }
+    catch (error) { toast("Hesap eşitlendi ancak şifreleme anahtarı oluşturulamadı: " + error.message); }
+  }
+}
+async function syncAccountState() {
+  if (!AUTH_USER) return;
+  try {
+    const result = await accountApi("/api/account/profile", "PUT", { profile: { ...P, name: me.name }, settings: { ...(typeof S === "undefined" ? {} : S), blocked: BLOCKED } });
+    AUTH_USER = result.user;
+  } catch (error) { toast("Profil eşitlenemedi: " + error.message); }
+}
+function scheduleAccountSync() {
+  if (!AUTH_USER) return;
+  clearTimeout(accountSaveTimer);
+  accountSaveTimer = setTimeout(syncAccountState, 500);
+}
 // Kalıcı istemci kimliği: yeniden bağlanınca da "kendi mesajların" doğru görünür
 const SID = (() => { let s = ""; try { s = localStorage.getItem("chiz-sid") || ""; } catch {} if (!s) { s = Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.setItem("chiz-sid", s); } catch {} } return s; })();
 // Kalıcı Chiz kodun (arkadaş ekleme için)
-const CODE = (() => {
+let CODE = (() => {
   let c = ""; try { c = localStorage.getItem("chiz-code") || ""; } catch {}
   if (!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c)) {
     const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", p = () => Array.from({ length: 4 }, () => A[Math.floor(Math.random() * A.length)]).join("");
@@ -1291,7 +1364,8 @@ document.getElementById("list").addEventListener("contextmenu", e => {
     <li data-act="mute"><svg><path d="M15 11H9v6l5-3z"/><path d="M18 8v8M6 16h12"/></svg><span>${id === me.id ? (muted ? "Mikrofonu aç" : "Mikrofonu kapat") : peerVol[id] === 0 ? "Sesi aç" : "Sustur"}</span></li>
     <li data-act="deaf"><svg><path d="M21 11V8a5 5 0 0 0-5-5H8a3 3 0 0 0 0 6h9v7a2 2 0 0 1-2 2h-2a2 2 0 0 1 0-4h5a3 3 0 0 0 0-6z"/></svg><span>${deaf ? "Sağırlaştırmayı kapat" : "Sağırlaştır"}</span></li>
     ${id !== me.id ? `<li data-act="block"><span>${isBlocked(u.code) ? "Engeli kaldır" : "Bu kişiyi engelle"}</span></li><li data-act="report"><span>Kullanıcıyı raporla</span></li>` : ""}
-    ${id !== me.id && roomOwner && room ? '<li data-act="kick"><span>Oda dışına çıkar</span></li>' : ""}`;
+    ${id !== me.id && (roomOwner || roomRole === "moderator") && room ? '<li data-act="kick"><span>Oda dışına çıkar</span></li>' : ""}
+    ${id !== me.id && roomOwner && u.code && u.role !== "owner" ? '<li data-act="role"><span>' + (u.role === "moderator" ? "Moderatörlüğü kaldır" : "Moderatör yap") + '</span></li>' : ""}`;
   m.dataset.target = id;
   m.style.opacity = "1"; m.style.transform = "scale(1)";
   const bounds = m.getBoundingClientRect();
@@ -1309,6 +1383,7 @@ document.getElementById("list").addEventListener("contextmenu", e => {
       else if (act === "block") toggleBlock(u.code, u.name);
       else if (act === "report") requestReport(uid);
       else if (act === "kick") send({ t: "room-kick", id: uid });
+      else if (act === "role") send({ t: "room-role", id: uid, role: u.role === "moderator" ? "member" : "moderator" });
       m.remove();
     };
   });
@@ -1403,14 +1478,37 @@ function syncAvatarImages(root) {
   });
 }
 function chat() {
-  const own = m => m.sid === SID || m.uid === me.id;
+  const own = m => (AUTH_USER && m.authorId === AUTH_USER.id) || m.sid === SID || m.uid === me.id;
   const q = (($("cSearch") && $("cSearch").value) || "").trim().toLowerCase();
   const list = msgs.map((m, i) => ({ m, i })).filter(({ m }) => !isBlocked(m.code) && (!q || String(m.text || "").toLowerCase().includes(q)));
   const div = (!q && histShown && msgs.length) ? '<div class="hdiv">Yerel geçmiş</div>' : "";
   $("msgs").innerHTML = div + list.map(({ m, i }) =>
     `<div class="m ${own(m) ? "own" : ""} ${pinnedMids.has(String(m.mid)) ? "pinned" : ""}" data-mid="${esc(m.mid || "")}"><div class="ma" ${bg(cu(m))}>${safeImg(cu(m).avatar) ? "" : esc(m.name[0] || "?")}</div><div><b>${esc(m.name)}</b><span>${esc(m.time)}</span>${m.reply ? `<div class="rep"><b>${esc(m.reply.name)}</b><p>${esc(m.reply.text)}</p></div>` : ""}<p>${esc(m.text)}</p><div class="mact"><button data-rep="${i}" title="Yanıtla" aria-label="Yanıtla">↩</button>${m.mid ? `<button data-pin="${esc(m.mid)}" title="${pinnedMids.has(String(m.mid)) ? "Mesajın sabitlemesini kaldır" : "Mesajı sabitle"}" aria-label="${pinnedMids.has(String(m.mid)) ? "Sabitlemeyi kaldır" : "Mesajı sabitle"}">${pinnedMids.has(String(m.mid)) ? "◆" : "📌"}</button>` : ""}${m.mid && own(m) ? `<button data-del="${esc(m.mid)}" title="Mesajı sil" aria-label="Mesajı sil">✕</button>` : ""}${m.mid && !own(m) ? `<button data-report="${esc(m.uid)}" data-mid="${esc(m.mid)}" title="Mesajı raporla" aria-label="Mesajı raporla">⚑</button>` : ""}</div></div></div>`
   ).join("");
-    $("msgs").scrollTop = 1e6;
+  $("msgs").querySelectorAll(".m[data-mid]").forEach(element => {
+    const message = msgs.find(item => String(item.mid) === element.dataset.mid);
+    if (!message) return;
+    const time = element.querySelector("b + span");
+    if (time && message.editedAt) time.textContent += " · düzenlendi";
+    if (message.file && /^[a-f0-9]{32}$/.test(message.file.id || "")) {
+      const paragraph = element.querySelector("p");
+      if (paragraph) {
+        const link = document.createElement("a");
+        link.href = "/api/files/" + message.file.id;
+        link.download = message.file.name;
+        link.textContent = "📎 " + message.file.name + " · " + Math.ceil(message.file.size / 1024) + " KB";
+        paragraph.replaceChildren(link);
+      }
+    } else if (own(message)) {
+      const actions = element.querySelector(".mact");
+      if (actions && message.mid && !actions.querySelector("[data-edit]")) {
+        const button = document.createElement("button");
+        button.dataset.edit = message.mid; button.title = "Mesajı düzenle"; button.setAttribute("aria-label", "Mesajı düzenle"); button.textContent = "✎";
+        actions.insertBefore(button, actions.querySelector("[data-del]"));
+      }
+    }
+  });
+  $("msgs").scrollTop = 1e6;
   applyNameStyle();
 }
 const TALK_RING_CLASSES = ["talk-ring-off", "talk-ring-neon", "talk-ring-wave", "talk-ring-spark", "talk-ring-blur", "talk-ring-pulse", "talk-ring-ripple", "talk-ring-rainbow", "talk-ring-particles"];
@@ -1575,7 +1673,7 @@ async function join(r, token = "") {
   ac.resume();
   applyTx();
   if (!localWatch) { watch(me.id, local); localWatch = true; }
-  room = r; groupToken = token || ""; joiningGroup = !!token; roomOwner = false; talkSent = 0; replyTo = null; $("repbar").hidden = true;
+  room = r; groupToken = token || ""; joiningGroup = !!token; roomOwner = false; roomRole = "member"; talkSent = 0; replyTo = null; $("repbar").hidden = true;
   msgs = loadMsgs(r); histShown = msgs.length > 0; chat();
   send(token ? { t: "group-join", token } : { t: "join", room: r });
   $("callShare").classList.toggle("visible", !!token);
@@ -1585,7 +1683,7 @@ function leave() {
   if (!room) { groupToken = ""; roomOwner = false; $("callShare").classList.remove("visible"); return; }
   stopShare(); send({ t: "leave" });
   Object.keys(peers).forEach(drop);
-  room = null; rejoin = null; roomOwner = false; groupToken = ""; joiningGroup = false; rtcWarning = ""; $("callShare").classList.remove("visible"); msgs = []; histShown = false; typers.clear(); renderTyping();
+  room = null; rejoin = null; roomOwner = false; roomRole = "member"; groupToken = ""; joiningGroup = false; rtcWarning = ""; $("callShare").classList.remove("visible"); msgs = []; histShown = false; typers.clear(); renderTyping();
   replyTo = null; $("repbar").hidden = true;
   chat(); list(); stage();
 }
@@ -1612,7 +1710,7 @@ async function on(m) {
   }
   else if (m.t === "joined") {
     if (joiningGroup) { room = m.room; joiningGroup = false; list(); stage(); }
-    roomOwner = m.owner === true; $("callShare").classList.toggle("visible", !!groupToken);
+    roomOwner = m.owner === true; roomRole = m.role || (roomOwner ? "owner" : "member"); $("callShare").classList.toggle("visible", !!groupToken);
     for (const p of m.peers) { if (p.talking) setTalk(p.id, true, "signal"); await offer(p.id); }
   }
   else if (m.t === "peer-join") { toast(m.name + " odaya katıldı"); addNotification("member", "Odaya katıldı", m.name + " — " + room); if (canBuzz()) beep(520, 720); }
@@ -1628,14 +1726,20 @@ async function on(m) {
     leave();
   }
   else if (m.t === "room-owner" && m.room === room) {
-    roomOwner = true;
+    roomOwner = true; roomRole = "owner";
     toast("Oda yöneticisi artık sensin.");
+  }
+  else if (m.t === "room-role" && m.room === room) {
+    roomRole = m.role; roomOwner = m.role === "owner";
+    list(); stage();
   }
   else if (m.t === "talking") { if (room && m.id !== me.id) setTalk(m.id, !!m.on, "signal"); }
   else if (m.t === "share") { const st = peers[m.id]; if (m.on) kinds[m.id] = m.kind; else delete kinds[m.id]; if (m.on && st && st.vstream) shares[m.id] = st.vstream; else delete shares[m.id]; renderScreens(); }
   else if (m.t === "chat") {
     if (isBlocked(m.code)) return;
-    msgs.push(m); if (room) saveMsgs(room); chat(); if (m.uid !== me.id) bumpUnread();
+    const existing = msgs.findIndex(item => item.mid === m.mid);
+    if (existing >= 0) msgs[existing] = m; else msgs.push(m);
+    if (room) saveMsgs(room); chat(); if (m.uid !== me.id) bumpUnread();
     if (m.uid !== me.id) addNotification("chat", m.name + " mesaj gönderdi", (room ? "#" + room + " · " : "") + m.text);
     if (m.reply && (m.reply.uid === me.id || (m.reply.sid && m.reply.sid === SID))) {
       deskNoti("Chiz — " + m.name, "mesajına yanıt verdi: " + String(m.text).slice(0, 90));
@@ -1646,6 +1750,7 @@ async function on(m) {
   else if (m.t === "friends") { FR = m; renderFr(); }
     else if (m.t === "dm") onDM(m);
   else if (m.t === "dm-hist") onDMHist(m);
+    else if (m.t === "dm-del") { const index = dmMsgs.findIndex(item => item.mid === m.mid); if (index >= 0) { dmMsgs.splice(index, 1); renderDM(); } }
   else if (m.t === "dm-react") onDMReact(m);
   else if (m.t === "dm-typing") onDMTyping(m);
   else if (m.t === "invite") onInvite(m);
@@ -1782,6 +1887,26 @@ $("in").onkeydown = e => {
     e.target.value = ""; replyTo = null; $("repbar").hidden = true;
   }
 };
+$("fileBtn").onclick = () => {
+  if (!AUTH_USER) return toast("Dosya paylaşımı için hesaba giriş yap.");
+  if (!room || groupToken) return toast("Dosyalar yalnızca herkese açık bir odaya katılmışken paylaşılabilir.");
+  $("fileInput").click();
+};
+$("fileInput").onchange = async e => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) return toast("Dosya sınırı 5 MB.");
+  if (!["image/png", "image/jpeg", "image/webp", "application/pdf", "text/plain"].includes(file.type))
+    return toast("Desteklenen türler: PNG, JPEG, WebP, PDF ve TXT.");
+  try {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader(); reader.onerror = () => reject(new Error("Dosya okunamadı."));
+      reader.onload = () => resolve(reader.result); reader.readAsDataURL(file);
+    });
+    const result = await accountApi("/api/files", "POST", { room, name: file.name, type: file.type, data: String(dataUrl).split(",")[1] });
+    send({ t: "chat-file", id: result.id });
+  } catch (error) { toast("Dosya yüklenemedi: " + error.message); }
+};
 // Ctrl+1..9 = odaya geç
 document.addEventListener("keydown", e => {
   const t = e.target;
@@ -1800,6 +1925,14 @@ document.addEventListener("keydown", e => {
 });
 // ===== Sohbet: yanıtla, sil, ara, istatistik =====
 $("msgs").onclick = e => {
+  const edit = e.target.closest("[data-edit]");
+  if (edit) {
+    const message = msgs.find(item => item.mid === edit.dataset.edit);
+    if (!message) return;
+    const text = prompt("Mesajı düzenle:", message.text);
+    if (text && text.trim()) send({ t: "chat-edit", mid: message.mid, text: text.trim() });
+    return;
+  }
   const del = e.target.closest("[data-del]");
   if (del) return send({ t: "chat-del", mid: del.dataset.del });
   const report = e.target.closest("[data-report]");
@@ -1852,9 +1985,10 @@ function renderStats(rows) {
   b.hidden = false;
 }
 $("chatToggle").onclick = () => $("chatP").classList.toggle("open");
-function start() {
-  const n = $("nm").value.trim(); if (!n) return $("nm").focus();
-  me.name = n.slice(0, 20); localStorage.setItem("chiz-name", me.name);
+async function start() {
+  await restoreAccount();
+  const n = $("nm").value.trim(); if (!n && !AUTH_USER) return $("nm").focus();
+  me.name = AUTH_USER ? AUTH_USER.name : n.slice(0, 20); localStorage.setItem("chiz-name", me.name);
   try { ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000, latencyHint: "interactive" }); }
   catch { ac = new (window.AudioContext || window.webkitAudioContext)(); } // 48 kHz desteklenmezse varsayılan
   document.querySelector(".me b").textContent = me.name;
@@ -1864,6 +1998,58 @@ function start() {
 $("go").onclick = start;
 $("nm").onkeydown = e => { if (e.key === "Enter") start(); };
 try { $("nm").value = localStorage.getItem("chiz-name") || ""; } catch {}
+async function restoreAccount() {
+  if (AUTH_USER) return;
+  try {
+    const result = await accountApi("/api/auth/me");
+    await applyAccount(result.user, true);
+    $("accountStatus").textContent = "Giriş yapıldı: " + result.user.username + " · " + result.user.code;
+    $("accountLogout").hidden = false;
+  } catch (error) {
+    if (error.message !== "Oturum açılmamış.") $("accountStatus").textContent = error.message;
+  }
+}
+function refreshAccountSocket() {
+  if (ws && ws.readyState === WebSocket.OPEN) ws.close(1000, "account session changed");
+}
+$("accountBtn").onclick = () => {
+  $("accountBox").hidden = false;
+  $("accountCodeNote").textContent = AUTH_USER
+    ? "Bağlı Chiz kodun: " + AUTH_USER.code
+    : "Mevcut cihaz kodun: " + CODE + " (eski kodlar kimlik kanıtı değildir; yalnızca henüz hesap bağlanmadıysa kullanılabilir).";
+  $("accountStatus").textContent = AUTH_USER ? "Giriş yapıldı: " + AUTH_USER.username + " · " + AUTH_USER.code : "Hesabın profilini ve arkadaşlarını cihazlar arasında eşitler. E-posta/OAuth gerektirmez.";
+  $("accountLogout").hidden = !AUTH_USER;
+};
+$("accountClose").onclick = () => { $("accountBox").hidden = true; };
+$("accountLogin").onclick = async () => {
+  try {
+    const result = await accountApi("/api/auth/login", "POST", { username: $("accountUsername").value.trim(), password: $("accountPassword").value });
+    await applyAccount(result.user, true);
+    $("accountStatus").textContent = "Giriş yapıldı: " + result.user.username + " · " + result.user.code;
+    $("accountLogout").hidden = false; $("accountPassword").value = "";
+    refreshAccountSocket();
+  } catch (error) { $("accountStatus").textContent = error.message; }
+};
+$("accountRegister").onclick = async () => {
+  try {
+    const result = await accountApi("/api/auth/register", "POST", {
+      username: $("accountUsername").value.trim(), name: $("accountName").value.trim() || $("nm").value.trim(),
+      password: $("accountPassword").value, code: CODE
+    });
+    await applyAccount(result.user, true);
+    $("accountStatus").textContent = "Hesap oluşturuldu: " + result.user.username + " · " + result.user.code;
+    $("accountLogout").hidden = false; $("accountPassword").value = "";
+    refreshAccountSocket();
+  } catch (error) { $("accountStatus").textContent = error.message; }
+};
+$("accountLogout").onclick = async () => {
+  try {
+    await accountApi("/api/auth/logout", "POST", {});
+    AUTH_USER = null; DM_PRIVATE_KEY = null;
+    $("accountStatus").textContent = "Oturum kapatıldı. Bu cihazdaki yerel profilin değişmedi.";
+    $("accountLogout").hidden = true; refreshAccountSocket();
+  } catch (error) { $("accountStatus").textContent = error.message; }
+};
 icons();
 
 
@@ -1889,7 +2075,7 @@ try {
   // Eski sürümde kapı kipi yoktu: eşik koymuşsan manuel, koymamışsan otomatik
   if (!("gateMode" in o)) S.gateMode = (o.gate || 0) > 0 ? "manual" : "auto";
 } catch {}
-const saveS = () => { try { localStorage.setItem("chiz-settings", JSON.stringify(S)); } catch {} };
+const saveS = () => { try { localStorage.setItem("chiz-settings", JSON.stringify(S)); } catch {} scheduleAccountSync(); };
 if (dropLegacyView) saveS();
 function applyLook() {
   const r = document.documentElement;
@@ -2544,13 +2730,16 @@ const dmReacts = {};
 let dmTypingT = null;
 function openDM(code, name) {
   if (isBlocked(code)) return toast("Engellediğin kişiye ait sohbet kapalı.");
-  dmPeer = { code, name };
+  const friend = FR.list.find(item => item.code === code) || ONL.find(item => item.code === code) || {};
+  dmPeer = { code, name, publicKey: friend.publicKey || "" };
   dmMsgs.length = 0;
   Object.keys(dmReacts).forEach(k => delete dmReacts[k]);
   $("dmA").textContent = name.slice(0, 2).toUpperCase();
   $("dmA").style.background = col(name);
   $("dmName").textContent = name;
   $("dmSt").textContent = "Çevrimiçi";
+  $("dmPrivacy").hidden = false;
+  $("dmPrivacy").textContent = AUTH_USER ? "Uçtan uca şifreleme etkin değil." : "Hesapsız eski DM'ler şifrelenmez ve geçicidir.";
   if (dmTypingT) clearTimeout(dmTypingT);
   $("dmIn").value = "";
   $("dmMsgs").innerHTML = '<p class="st" style="text-align:center;padding:40px 0">Mesajlar yükleniyor…</p>';
@@ -2559,17 +2748,33 @@ function openDM(code, name) {
   $("dmIn").focus();
 }
 function closeDM() { $("dmBox").hidden = true; dmPeer = null; if (dmTypingT) clearTimeout(dmTypingT); document.querySelectorAll(".react-picker,.emoji-picker,.gif-picker").forEach(p => p.remove()); }
+async function encryptDM(text) {
+  if (!dmPeer || !AUTH_USER || !DM_PRIVATE_KEY || !dmPeer.publicKey) throw new Error("Bu sohbette uçtan uca şifreleme anahtarı kullanılamıyor.");
+  return window.ChizCrypto.encryptText(text, CODE, dmPeer.code, AUTH_USER.publicKey, dmPeer.publicKey);
+}
+async function decryptDM(message) {
+  if (!message.cipher) return String(message.text || "");
+  if (!DM_PRIVATE_KEY) throw new Error("Bu cihazın kurtarma anahtarıyla mesaj açılamadı.");
+  return window.ChizCrypto.decryptText(message.cipher, CODE, DM_PRIVATE_KEY);
+}
 function renderMsg(text) {
   const t = String(text || "");
   const g = t.match(/https?:\/\/\S+\.(gif|gifv)/i) || t.match(/https?:\/\/(?:media\.giphy\.com|media\.tenor\.com|i\.giphy\.com)\/\S+/i);
   if (g) {
-    const url = g[0].replace(/gifv$/i, "gif");
+    let url;
+    try { url = new URL(g[0].replace(/gifv$/i, "gif")); } catch {}
+    if (!url || !["http:", "https:"].includes(url.protocol)) return esc(t);
     const rest = t.replace(g[0], "").trim();
-    return "<img src=\"" + url + "\" class=\"dpgif\" alt=\"GIF\" loading=\"lazy\">" + (rest ? "<br><span style=\"opacity:.7;font-size:12px\">" + esc(rest) + "</span>" : "");
+    return "<a href=\"" + esc(url.href) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + esc(url.href) + "</a>" + (rest ? "<br><span style=\"opacity:.7;font-size:12px\">" + esc(rest) + "</span>" : "");
   }
   return esc(t);
 }
 function renderDM() {
+  const legacyFound = dmMsgs.some(message => message.legacy);
+  $("dmPrivacy").hidden = !legacyFound;
+  $("dmPrivacy").textContent = legacyFound
+    ? "Bu geçmişte eski, şifresiz mesajlar var. Sunucu bu içerikleri görebilirdi."
+    : AUTH_USER && DM_PRIVATE_KEY ? "Uçtan uca şifreli · anahtar yalnızca bu cihazda açık." : "Hesapsız eski DM'ler şifrelenmez ve geçicidir.";
   if (!dmMsgs.length) {
     $("dmMsgs").innerHTML = '<p class="st" style="text-align:center;padding:40px 0;color:var(--mut)">Mesaj yok. İlk mesajı gönder!</p>';
     return;
@@ -2580,10 +2785,10 @@ function renderDM() {
     const reacts = dmReacts[mid] || {};
     const reactSpans = Object.entries(reacts).filter(([e,set]) => set.size > 0).map(([emoji, set]) => {
       const c = set.size, you = set.has(CODE);
-      return '<span class="dm-react ' + (you?"own":"") + '" data-mid="' + mid + '" data-emoji="' + emoji + '" title="'+c+' kişi">'+emoji+'<b>'+c+'</b></span>';
+      return '<span class="dm-react ' + (you?"own":"") + '" data-mid="' + esc(mid) + '" data-emoji="' + esc(emoji) + '" title="'+c+' kişi">'+esc(emoji)+'<b>'+c+'</b></span>';
     }).join("");
     const txt = renderMsg(m.text);
-    return '<div class="dmmsg ' + (own?"own":"") + '" data-mid="' + esc(String(mid)) + '><div class="dmtxt">' + txt + '</div>' + (reactSpans?'<div class="dm-reacts-bar">'+reactSpans+'</div>':"") + '<span class="dmtime">' + esc(m.time||"") + '</span></div>';
+    return '<div class="dmmsg ' + (own?"own":"") + '" data-mid="' + esc(String(mid)) + '><div class="dmtxt">' + txt + '</div>' + (reactSpans?'<div class="dm-reacts-bar">'+reactSpans+'</div>':"") + '<span class="dmtime">' + esc(m.time||"") + (m.editedAt ? " · düzenlendi" : "") + '</span>' + (own && AUTH_USER ? '<div class="mact"><button data-dm-edit="' + esc(String(mid)) + '" title="Düzenle">Düzenle</button><button data-dm-del="' + esc(String(mid)) + '" title="Sil">Sil</button></div>' : "") + '</div>';
   }).join("");
   $("dmMsgs").scrollTop = 1e6;
 }
@@ -2597,6 +2802,17 @@ function toggleReact(mid, emoji) {
 }
 let reactPickerT = null;
 $("dmMsgs").onclick = e => {
+  const edit = e.target.closest("[data-dm-edit]");
+  if (edit) {
+    const message = dmMsgs.find(item => item.mid === edit.dataset.dmEdit);
+    if (!message) return;
+    const text = prompt("Mesajı düzenle:", message.text);
+    if (!text || !text.trim()) return;
+    encryptDM(text.trim()).then(cipher => send({ t: "dm-edit", mid: message.mid, cipher })).catch(error => toast(error.message));
+    return;
+  }
+  const remove = e.target.closest("[data-dm-del]");
+  if (remove) return send({ t: "dm-del", mid: remove.dataset.dmDel });
   const react = e.target.closest(".dm-react");
   if (react) { const mid = react.dataset.mid, em = react.dataset.emoji; toggleReact(mid, em); return; }
   const msg = e.target.closest(".dmmsg");
@@ -2626,41 +2842,60 @@ $("dmIn").oninput = () => {
 $("dmEmojiBtn").onclick = () => toggleEmojiPicker();
 // GIF butonu
 $("dmGifBtn").onclick = () => toggleGifPicker();
-function sendDM() {
+async function sendDM() {
   if (!dmPeer) return;
   const txt = $("dmIn").value.trim();
   if (!txt) return;
-  dmMsgs.push({ from: CODE, text: txt, time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) });
-  $("dmIn").value = "";
-  renderDM();
-  send({ t: "dm", to: dmPeer.code, text: txt });
+  if (AUTH_USER) {
+    if (!DM_PRIVATE_KEY && !await unlockDMKeys()) return;
+    try {
+      const cipher = await encryptDM(txt);
+      dmMsgs.push({ from: CODE, text: txt, mid: "temp_" + Date.now(), time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) });
+      $("dmIn").value = ""; renderDM();
+      send({ t: "dm", to: dmPeer.code, cipher });
+    } catch (error) { toast(error.message); }
+    return;
+  }
+  dmMsgs.push({ from: CODE, text: txt, time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }), legacy: true });
+  $("dmIn").value = ""; renderDM(); send({ t: "dm", to: dmPeer.code, text: txt });
 }
-function onDM(m) {
+async function onDM(m) {
   if (isBlocked(m.from)) return;
+  let text = "";
+  try { text = await decryptDM(m); }
+  catch { text = "[Bu cihazda şifresi açılamadı]"; }
   // Own message echoed back — replace temp
   if (m.from === CODE) {
-    if (dmPeer) {
+    if (dmPeer && dmPeer.code === m.to) {
       const idx = dmMsgs.findIndex(x => x.mid && x.mid.startsWith("temp_"));
       if (idx >= 0) dmMsgs.splice(idx, 1);
-      dmMsgs.push({ from: m.from, text: m.text, time: m.time, mid: m.mid });
+      const existing = dmMsgs.findIndex(item => item.mid === m.mid);
+      const saved = { from: m.from, text, time: m.time, mid: m.mid, cipher: m.cipher, legacy: !m.cipher || !!m.legacy, editedAt: m.editedAt };
+      if (existing >= 0) dmMsgs[existing] = saved; else dmMsgs.push(saved);
       renderDM();
     }
     return;
   }
   if (!dmPeer || m.from !== dmPeer.code) {
-    toast(m.fromName + ": " + String(m.text).slice(0, 40));
+    toast(m.fromName + (m.cipher ? " sana şifreli mesaj gönderdi" : ": " + String(text).slice(0, 40)));
     if (canBuzz()) beep(880, 660);
-    deskNoti("Chiz — DM", m.fromName + ": " + String(m.text).slice(0, 60));
+    deskNoti("Chiz — DM", m.cipher ? "Şifreli mesaj" : m.fromName + ": " + String(text).slice(0, 60));
     return;
   }
-  dmMsgs.push({ from: m.from, text: m.text, time: m.time, mid: m.mid });
+  const existing = dmMsgs.findIndex(item => item.mid === m.mid);
+  const saved = { from: m.from, text, time: m.time, mid: m.mid, cipher: m.cipher, legacy: !m.cipher || !!m.legacy, editedAt: m.editedAt };
+  if (existing >= 0) dmMsgs[existing] = saved; else dmMsgs.push(saved);
   renderDM();
 }
-function onDMHist(m) {
+async function onDMHist(m) {
   if (!dmPeer || m.to !== dmPeer.code) return;
   dmMsgs.length = 0;
   Object.keys(dmReacts).forEach(k => delete dmReacts[k]);
-  (m.msgs || []).filter(x => !isBlocked(x.from)).forEach(x => dmMsgs.push({ from: x.from, text: x.text, time: x.time, mid: x.mid }));
+  for (const message of (m.msgs || []).filter(item => !isBlocked(item.from))) {
+    let text = "";
+    try { text = await decryptDM(message); } catch { text = "[Bu cihazda şifresi açılamadı]"; }
+    dmMsgs.push({ from: message.from, text, time: message.time, mid: message.mid, cipher: message.cipher, legacy: !message.cipher || !!message.legacy, editedAt: message.editedAt });
+  }
   renderDM();
 }
 function onDMReact(m) {
@@ -2807,7 +3042,7 @@ function renderPcard(u, e) {
   $("pcBlock").textContent = isBlocked(u.code) ? "Engeli kaldır" : "Engelle";
   $("pcReport").style.display = u.id === me.id ? "none" : "";
   $("pcReport").disabled = !room || u.id === me.id;
-  $("pcKick").style.display = roomOwner && room && u.id !== me.id ? "" : "none";
+  $("pcKick").style.display = (roomOwner || roomRole === "moderator") && room && u.id !== me.id ? "" : "none";
   //$("pcDm").style.display = (u.id === me.id || !FR.list.some(f => f.online && f.name === u.name)) ? "none" : "";
   $("pcard").hidden = false;
   positionPcard();
@@ -3225,7 +3460,7 @@ function syncProfile() {
 }
 function pushProfile() {
   try { localStorage.setItem("chiz-profile", JSON.stringify(P)); } catch {}
-  renderMe(); syncProfile(); send({ t: "profile", name: me.name, ...P });
+  renderMe(); syncProfile(); send({ t: "profile", name: me.name, ...P }); scheduleAccountSync();
 }
 [["Otomatik", ""], ["Pembe", "#e8336f"], ["Mavi", "#2f7fd1"], ["Mor", "#8a5cf5"], ["Turuncu", "#e08a1e"], ["Yeşil", "#1fa37a"]].forEach(([n, c]) => {
   const b = document.createElement("button"); b.dataset.v = c; b.title = n; b.setAttribute("aria-label", n);

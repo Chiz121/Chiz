@@ -47,7 +47,7 @@ async function stopServer(child) {
 }
 
 function openClient(port, code) {
-  const ws = new WebSocket("ws://127.0.0.1:" + port);
+  const ws = new WebSocket("ws://127.0.0.1:" + port, { origin: "http://127.0.0.1:" + port });
   const messages = [];
   const received = [];
   const waiters = [];
