@@ -60,3 +60,60 @@ test("account authentication outside onboarding does not restart the app", () =>
   vm.runInNewContext(`${finish[0]}; finishWelcomeAfterAccount()`, context);
   assert.equal(started, false);
 });
+
+test("account profile defaults replace guest-only profile fields", () => {
+  const helper = html.match(/function accountProfile\(profile\) \{[\s\S]*?\n\}/);
+  assert.ok(helper, "account profiles should be normalized independently of guest state");
+  const defaults = { status: "online", color: "", avatar: "", title: "", statusMsg: "", banner: "" };
+  const accountProfile = vm.runInNewContext(`${helper[0]}; accountProfile({})`, { DEFAULT_PROFILE: defaults });
+  assert.deepEqual({ ...accountProfile }, defaults);
+  assert.match(html, /P = accountProfile\(user\.profile\)/);
+});
+
+test("account login makes the account code and display name the primary identity", () => {
+  const apply = html.match(/async function applyAccount\(user, unlock = true\) \{([\s\S]*?)\n\}/);
+  assert.ok(apply, "account login and registration should share one identity update path");
+  assert.match(apply[1], /AUTH_USER = user/);
+  assert.match(apply[1], /CODE = user\.code/);
+  assert.match(apply[1], /me\.name = user\.name/);
+  assert.match(apply[1], /renderMe\(\); renderAccountEntry\(\)/);
+});
+
+test("account identity updates the main account label", () => {
+  const helper = html.match(/function renderAccountEntry\(\) \{[\s\S]*?\n\}/);
+  assert.ok(helper, "account entry label should reflect the current session");
+  const label = { textContent: "" };
+  const button = {
+    title: "",
+    querySelector: () => label,
+    setAttribute: (name, value) => { button[name] = value; }
+  };
+  const context = { AUTH_USER: null, me: { name: "Deniz" }, $: () => button };
+  vm.runInNewContext(`${helper[0]}; renderAccountEntry()`, context);
+  assert.equal(label.textContent, "Hesap / Giriş yap");
+  context.AUTH_USER = { name: "Deniz" };
+  vm.runInNewContext("renderAccountEntry()", context);
+  assert.equal(label.textContent, "Hesap · Deniz");
+  assert.equal(button["aria-label"], "Hesap: Deniz");
+});
+
+test("account changes close both open and connecting guest sockets", () => {
+  const helper = html.match(/function refreshAccountSocket\(\) \{[\s\S]*?\n\}/);
+  assert.ok(helper, "account changes should restart the WebSocket identity");
+  for (const readyState of [0, 1]) {
+    let closed = false;
+    const context = {
+      ws: { readyState, close: () => { closed = true; } },
+      WebSocket: { CONNECTING: 0, OPEN: 1 }
+    };
+    vm.runInNewContext(`${helper[0]}; refreshAccountSocket()`, context);
+    assert.equal(closed, true, `WebSocket state ${readyState} should be closed`);
+  }
+  let closed = false;
+  const closedSocket = {
+    ws: { readyState: 3, close: () => { closed = true; } },
+    WebSocket: { CONNECTING: 0, OPEN: 1 }
+  };
+  vm.runInNewContext(`${helper[0]}; refreshAccountSocket()`, closedSocket);
+  assert.equal(closed, false, "closed sockets need no restart");
+});
