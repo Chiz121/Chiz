@@ -917,7 +917,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
     <div style="display:flex;gap:6px;padding:0 12px 12px"><button class="in" id="fileBtn" type="button" style="width:auto;padding:0 12px" title="Dosya paylaş">📎</button><input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain" hidden><input class="in" id="in" placeholder="SOHBET KANALINA MESAJ G&Ouml;NDER" aria-label="Mesaj yaz" style="margin:0"></div>
   </aside>
 </div>
-<div class="ov" id="accountBox" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><h2 id="accountTitle">Chiz hesabı</h2><p class="st" id="accountStatus" aria-live="polite">Hesabın profilini ve arkadaşlarını cihazlar arasında eşitler. E-posta/OAuth gerektirmez.</p><label>Kullanıcı adı<input id="accountUsername" maxlength="24" autocomplete="username"></label><label>Görünen ad<input id="accountName" maxlength="20" autocomplete="nickname"></label><label>Parola<input id="accountPassword" type="password" maxlength="128" autocomplete="current-password"></label><p class="st" id="accountCodeNote"></p><div style="display:flex;gap:8px"><button id="accountLogin" type="button">Giriş yap</button><button id="accountRegister" type="button">Hesap oluştur</button></div><button id="accountLogout" type="button" hidden>Çıkış yap</button><button id="accountClose" type="button">Kapat</button></div></div>
+<div class="ov" id="accountBox" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><h2 id="accountTitle">Chiz hesabı</h2><p class="st" id="accountStatus" aria-live="polite">Hesabın profilini ve arkadaşlarını cihazlar arasında eşitler. E-posta kurtarma isteğe bağlı ve yalnız SMTP yapılandırıldığında çalışır.</p><label>Kullanıcı adı<input id="accountUsername" maxlength="24" autocomplete="username"></label><label>Görünen ad<input id="accountName" maxlength="20" autocomplete="nickname"></label><label>E-posta (isteğe bağlı)<input id="accountEmail" type="email" maxlength="254" autocomplete="email"></label><label>Parola<input id="accountPassword" type="password" maxlength="128" autocomplete="current-password"></label><p class="st" id="accountCodeNote"></p><div style="display:flex;gap:8px"><button id="accountLogin" type="button">Giriş yap</button><button id="accountRegister" type="button">Hesap oluştur</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="accountResetRequest" type="button">Parola sıfırlama iste</button><button id="accountEmailVerify" type="button" hidden>E-postayı doğrula</button><button id="accountSessions" type="button" hidden>Cihaz oturumları</button></div><div id="accountSessionList" class="st" hidden></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="accountExport" type="button" hidden>Verileri dışa aktar</button><button id="accountDelete" type="button" hidden>Hesabı sil</button><button id="accountLogout" type="button" hidden>Çıkış yap</button></div><button id="accountClose" type="button">Kapat</button></div></div>
 <div class="ov set" id="set" hidden><div class="box wide setbox">
 <div class="sh"><h2>Ayarlar</h2><button id="sx" aria-label="Kapat">✕</button></div>
 <div class="setwrap">
@@ -2007,6 +2007,11 @@ $("nm").onkeydown = e => { if (e.key === "Enter") start(); };
 try { $("nm").value = localStorage.getItem("chiz-name") || ""; } catch {}
 function openAccountBox(mode = "login") {
   $("accountBox").hidden = false;
+  if (AUTH_USER) $("accountEmail").value = AUTH_USER.email || "";
+  $("accountEmailVerify").hidden = !AUTH_USER || !AUTH_USER.email || AUTH_USER.emailVerified;
+  $("accountSessions").hidden = !AUTH_USER;
+  $("accountExport").hidden = !AUTH_USER;
+  $("accountDelete").hidden = !AUTH_USER;
   $("accountCodeNote").textContent = AUTH_USER
     ? "Bağlı Chiz kodun: " + AUTH_USER.code
     : "Mevcut cihaz kodun: " + CODE + " (eski kodlar kimlik kanıtı değildir; yalnızca henüz hesap bağlanmadıysa kullanılabilir).";
@@ -2061,7 +2066,7 @@ $("accountRegister").onclick = async () => {
   try {
     const result = await accountApi("/api/auth/register", "POST", {
       username: $("accountUsername").value.trim(), name: $("accountName").value.trim() || $("nm").value.trim(),
-      password: $("accountPassword").value, code: CODE
+      password: $("accountPassword").value, code: CODE, email: $("accountEmail").value.trim()
     });
     await applyAccount(result.user, true);
     $("accountStatus").textContent = "Hesap oluşturuldu: " + result.user.username + " · " + result.user.code;
@@ -2076,6 +2081,67 @@ $("accountLogout").onclick = async () => {
     AUTH_USER = null; DM_PRIVATE_KEY = null;
     $("accountStatus").textContent = "Oturum kapatıldı. Bu cihazdaki yerel profilin değişmedi.";
     $("accountLogout").hidden = true; refreshAccountSocket();
+  } catch (error) { $("accountStatus").textContent = error.message; }
+};
+$("accountResetRequest").onclick = async () => {
+  const email = $("accountEmail").value.trim();
+  if (!email) { $("accountStatus").textContent = "Parola sıfırlama için e-posta adresi gir."; return; }
+  try {
+    await accountApi("/api/auth/reset/request", "POST", { email });
+    $("accountStatus").textContent = "SMTP yapılandırıldıysa sıfırlama bağlantısı gönderildi.";
+  } catch (error) { $("accountStatus").textContent = error.message; }
+};
+$("accountEmailVerify").onclick = async () => {
+  try {
+    await accountApi("/api/account/email", "PUT", { email: $("accountEmail").value.trim() });
+    await accountApi("/api/account/email/verify/request", "POST", {});
+    $("accountStatus").textContent = "Doğrulama e-postası gönderildi.";
+  } catch (error) { $("accountStatus").textContent = error.message; }
+};
+$("accountSessions").onclick = async () => {
+  try {
+    const result = await accountApi("/api/account/sessions");
+    const list = $("accountSessionList");
+    list.hidden = false;
+    list.innerHTML = result.sessions.map(session =>
+      `<div>${session.current ? "<b>Bu cihaz</b>" : "Bağlı cihaz"} · ${esc(session.label)} · ${new Date(session.createdAt).toLocaleString()}`
+      + (!session.current ? ` <button data-revoke-session="${esc(session.id)}">Bu oturumu kapat</button>` : "")
+      + `</div>`
+    ).join("") + `<button id="revokeAllSessions">Diğer oturumları kapat</button>`;
+    list.querySelectorAll("[data-revoke-session]").forEach(button => button.onclick = async () => {
+      await accountApi("/api/account/sessions/revoke", "POST", { id: button.dataset.revokeSession });
+      $("accountSessions").click();
+    });
+    $("revokeAllSessions").onclick = async () => {
+      await accountApi("/api/account/sessions/revoke", "POST", { id: "all" });
+      $("accountSessions").click();
+    };
+  } catch (error) { $("accountStatus").textContent = error.message; }
+};
+$("accountExport").onclick = async () => {
+  try {
+    const response = await fetch("/api/account/export", { credentials: "same-origin", cache: "no-store" });
+    if (!response.ok) throw new Error("Veriler dışa aktarılamadı.");
+    const blob = await response.blob();
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "chiz-account-export.json";
+    link.click();
+    URL.revokeObjectURL(link.href);
+  } catch (error) { $("accountStatus").textContent = error.message; }
+};
+$("accountDelete").onclick = async () => {
+  if (!confirm("Hesabını, oturumlarını, dosyalarını ve hesabına bağlı verileri kalıcı olarak silmek istediğine emin misin?")) return;
+  const password = prompt("Silme işlemini onaylamak için parolanı gir.");
+  if (!password) return;
+  try {
+    await accountApi("/api/account/delete", "POST", { password });
+    AUTH_USER = null; DM_PRIVATE_KEY = null;
+    $("accountStatus").textContent = "Hesap kalıcı olarak silindi.";
+    $("accountLogout").hidden = true;
+    $("accountEmailVerify").hidden = true; $("accountSessions").hidden = true;
+    $("accountExport").hidden = true; $("accountDelete").hidden = true;
+    refreshAccountSocket();
   } catch (error) { $("accountStatus").textContent = error.message; }
 };
 icons();

@@ -1,6 +1,9 @@
 {
-  "title": "Chiz 0.9.0 — Hesaplar, şifreli mesajlar ve paylaşım",
+  "title": "Chiz 0.10.0 — Hesap kurtarma ve güvenlik",
   "highlights": [
+    "E-posta doğrulama ve parola sıfırlama SMTP ortam değişkenleriyle isteğe bağlı yapılandırılır; yapılandırma yoksa açık hata döner.",
+    "Hesap oturumları listelenir ve seçili/diğer cihaz oturumları güvenli biçimde sonlandırılabilir.",
+    "Hesap verileri JSON olarak dışa aktarılır; hesap silme parola yeniden doğrulaması ve bağlı oturum/dosya temizliğiyle yapılır.",
     "Hesap parolaları scrypt ile saklanır; HttpOnly oturumlar ve profil/tercih/arkadaş kodu eşitlemesi eklendi.",
     "Hesaplar arasındaki yeni DM'ler Web Crypto RSA-OAEP ve AES-GCM ile uçtan uca şifrelenir; özel kurtarma parolasıyla şifreli anahtar yedeği kullanılabilir.",
     "Açık odalarda doğrulanan görsel, PDF ve TXT dosyaları 5 MB sınırı, oda erişim denetimi ve 30 günlük saklamayla paylaşılabilir.",

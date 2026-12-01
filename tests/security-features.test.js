@@ -92,6 +92,20 @@ async function closeClient(client) {
 }
 const send = (client, message) => client.ws.send(JSON.stringify(message));
 
+test("account recovery UI and server expose no fake email success", () => {
+  const html = fs.readFileSync(path.join(root, "public", "index.html"), "utf8");
+  const serverSource = fs.readFileSync(path.join(root, "server.js"), "utf8");
+  assert.match(html, /id="accountResetRequest"/);
+  assert.match(html, /id="accountSessions"/);
+  assert.match(html, /id="accountExport"/);
+  assert.match(html, /id="accountDelete"/);
+  assert.match(serverSource, /CHIZ_SMTP_HOST/);
+  assert.match(serverSource, /emailConfigured/);
+  assert.match(serverSource, /if \(!emailConfigured\).*configured: false/);
+  assert.match(serverSource, /\/api\/account\/export/);
+  assert.match(serverSource, /\/api\/account\/delete/);
+});
+
 test("accounts use origin-protected scrypt auth, secure sessions, and durable profile/settings", async t => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "chiz-auth-"));
   let server = await startServer(dataDir);
@@ -129,6 +143,34 @@ test("accounts use origin-protected scrypt auth, secure sessions, and durable pr
   const rejected = await api(server.port, "/api/auth/login", "POST",
     { username: "syncuser", password: "wrong-password-2026" });
   assert.equal(rejected.response.status, 401);
+});
+
+test("account recovery, sessions, export and secure deletion are explicit and reversible only by credentials", async t => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "chiz-account-security-"));
+  const server = await startServer(dataDir);
+  t.after(async () => { await stopServer(server.child); fs.rmSync(dataDir, { recursive: true, force: true }); });
+
+  const account = await register(server.port, "recoveryuser", "EEEE-EEEE");
+  const reset = await api(server.port, "/api/auth/reset/request", "POST", { email: "missing@example.com" });
+  assert.equal(reset.response.status, 503);
+  assert.equal(reset.body.configured, false);
+
+  const sessions = await api(server.port, "/api/account/sessions", "GET", undefined, account.cookie);
+  assert.equal(sessions.response.status, 200);
+  assert.equal(sessions.body.sessions.length, 1);
+  assert.equal(sessions.body.sessions[0].current, true);
+
+  const exported = await api(server.port, "/api/account/export", "GET", undefined, account.cookie);
+  assert.equal(exported.response.status, 200);
+  assert.equal(exported.body.account.username, "recoveryuser");
+  assert.equal("passwordHash" in exported.body.account, false);
+
+  const wrongDelete = await api(server.port, "/api/account/delete", "POST", { password: "wrong-password" }, account.cookie);
+  assert.equal(wrongDelete.response.status, 401);
+  const deleted = await api(server.port, "/api/account/delete", "POST", { password: "A-secure-test-password-2026" }, account.cookie);
+  assert.equal(deleted.response.status, 200);
+  const me = await api(server.port, "/api/auth/me", "GET", undefined, account.cookie);
+  assert.equal(me.response.status, 401);
 });
 
 test("server enforces account roles and authorship; E2EE DM payloads stay opaque; room files are validated and gated", async t => {
