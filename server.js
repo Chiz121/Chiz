@@ -428,6 +428,28 @@ const broadcastRooms = () => {
     send(c.ws, { t: "rooms", rooms, online });
   });
 };
+function unreadCounts(cursors = {}) {
+  const result = {};
+  for (const room of ROOMS) {
+    if (!Object.prototype.hasOwnProperty.call(cursors, room)) continue;
+    const after = Number(cursors[room]) || 0;
+    const count = (hist.get(room) || []).filter(message => message.ts > after).length;
+    if (count) result[room] = count;
+  }
+  return result;
+}
+function reactionActor(c) {
+  const identity = c.account ? "account:" + c.account.id : "guest:" + c.id;
+  return crypto.createHash("sha256").update(identity).digest("hex");
+}
+function presentChat(message, recipient) {
+  const reactions = Object.entries(message.reactions || {}).map(([emoji, actors]) => ({
+    emoji,
+    count: actors.length,
+    mine: actors.includes(reactionActor(recipient))
+  }));
+  return { ...message, reactions };
+}
 const STATUSES = ["online", "busy", "away"];
 const IMG = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
 function applyProfile(c, m) {
@@ -465,7 +487,7 @@ function enterRoom(c, name, kind) {
   if (kind === "group" && !others.length && !roomOwners.has(name)) roomOwners.set(name, c.id);
   c.room = name; c.roomKind = kind;
   send(c.ws, { t: "joined", room: name, owner: roomRole(c, name) === "owner", role: roomRole(c, name), peers: others.map(o => ({ id: o.id, name: o.name, talking: !!o.talkOn })) });
-  send(c.ws, { t: "chat-hist", room: name, msgs: kind === "public" ? (hist.get(name) || []).slice(-50) : [], pins: kind === "public" ? DB.pinned[name] || [] : [] });
+  send(c.ws, { t: "chat-hist", room: name, serverTs: Date.now(), msgs: kind === "public" ? (hist.get(name) || []).slice(-50).map(message => presentChat(message, c)) : [], pins: kind === "public" ? DB.pinned[name] || [] : [] });
   others.forEach(o => send(o.ws, { t: "peer-join", id: c.id, name: c.name }));
   broadcastRooms();
   notifyPresence(c.code);
@@ -550,6 +572,29 @@ function persistChat() {
     return false;
   }
 }
+function makeChatRoomSpace(history, protectedMid = "") {
+  if (history.length < CHAT_LIMIT_PER_ROOM) return { removed: [], updatedThreads: [], restore() {} };
+  let index = history.findIndex(message => message.mid !== protectedMid);
+  if (index < 0) index = 0;
+  const candidate = history[index];
+  const parent = candidate.threadRoot ? history.find(message => message.mid === candidate.threadRoot) : null;
+  const previousThreadCount = parent ? parent.threadCount : 0;
+  const ids = new Set([candidate.mid]);
+  if (!candidate.threadRoot) history.forEach(message => { if (message.threadRoot === candidate.mid) ids.add(message.mid); });
+  const removed = [];
+  for (let cursor = history.length - 1; cursor >= 0; cursor--) {
+    if (ids.has(history[cursor].mid)) removed.unshift({ message: history.splice(cursor, 1)[0], index: cursor });
+  }
+  if (parent) parent.threadCount = history.filter(message => message.threadRoot === parent.mid).length;
+  return {
+    removed: removed.map(item => item.message.mid),
+    updatedThreads: parent ? [{ mid: parent.mid, count: parent.threadCount }] : [],
+    restore() {
+      removed.forEach(item => history.splice(item.index, 0, item.message));
+      if (parent) parent.threadCount = previousThreadCount;
+    }
+  };
+}
 if (fs.existsSync(CHAT_FILE)) persistChat();
 const REPORT_FILE = path.join(DATA_DIR, "chiz-reports.json");
 const REPORT_RETENTION_MS = 30 * 864e5;
@@ -605,6 +650,8 @@ wss.on("connection", (ws, req) => {
   let lastTyping = 0; // "yazıyor" bildirimi en fazla 1,5 sn'de bir
   let addTimes = []; // arkadaş isteği hız sınırı: 1 dk'da en fazla 5
   let reportTimes = [];
+  let searchTimes = [];
+  let reactionTimes = [];
   ws.on("message", raw => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m !== "object") return;
@@ -620,6 +667,14 @@ wss.on("connection", (ws, req) => {
         c.title = profile.title || ""; c.statusMsg = profile.statusMsg || ""; c.banner = profile.banner || "";
       }
       if (typeof m.sid === "string") c.sid = m.sid.slice(0, 40);
+      c.readCursors = {};
+      if (m.readCursors && typeof m.readCursors === "object" && !Array.isArray(m.readCursors)) {
+        for (const [name, value] of Object.entries(m.readCursors)) {
+          const timestamp = Number(value);
+          if (ROOMS.includes(name) && Number.isFinite(timestamp) && timestamp >= 0 && timestamp <= Date.now())
+            c.readCursors[name] = timestamp;
+        }
+      }
       if (c.account) {
         const cd = c.account.code;
         c.code = cd;
@@ -641,7 +696,7 @@ wss.on("connection", (ws, req) => {
           notifyPresence(cd);
         }
       }
-      send(ws, { t: "welcome", id: c.id, rooms: ROOMS, ice: ICE_SERVERS });
+      send(ws, { t: "welcome", id: c.id, rooms: ROOMS, serverTs: Date.now(), ice: ICE_SERVERS, unread: unreadCounts(c.readCursors) });
       broadcastRooms();
     } else if (m.t === "profile") {
       if (c.account) {
@@ -655,6 +710,31 @@ wss.on("connection", (ws, req) => {
       broadcastRooms();
     } else if (m.t === "join" && ROOMS.includes(m.room)) {
       enterRoom(c, m.room, "public");
+    } else if (m.t === "read" && typeof m.room === "string" && ROOMS.includes(m.room)) {
+      const timestamp = Number(m.ts);
+      if (Number.isFinite(timestamp) && timestamp >= 0 && timestamp <= Date.now())
+        c.readCursors[m.room] = Math.max(c.readCursors[m.room] || 0, timestamp);
+    } else if (m.t === "search" && typeof m.query === "string") {
+      const now = Date.now();
+      searchTimes = searchTimes.filter(timestamp => now - timestamp < 10_000);
+      const query = m.query.trim().slice(0, 80).toLocaleLowerCase("tr");
+      if (searchTimes.length >= 12) return send(ws, { t: "search-results", query: m.query.slice(0, 80), error: "Arama hız sınırına ulaştı. Biraz sonra tekrar dene." });
+      searchTimes.push(now);
+      if (query.length < 2) return send(ws, { t: "search-results", query: m.query.slice(0, 80), rooms: [], messages: [] });
+      const rooms = ROOMS.filter(name => name.toLocaleLowerCase("tr").includes(query)).slice(0, 8);
+      const messages = query.length < 2 ? [] : ROOMS.flatMap(name => (hist.get(name) || [])
+        .filter(message => String(message.text || "").toLocaleLowerCase("tr").includes(query))
+        .map(message => ({ mid: message.mid, room: name, name: message.name, text: String(message.text).slice(0, 240), ts: message.ts, time: message.time })))
+        .sort((a, b) => b.ts - a.ts).slice(0, 15);
+      send(ws, { t: "search-results", query: m.query.slice(0, 80), rooms, messages });
+    } else if (m.t === "search-context" && c.roomKind === "public" && m.room === c.room && typeof m.mid === "string") {
+      const message = (hist.get(c.room) || []).find(item => item.mid === m.mid);
+      if (message) send(ws, { t: "search-context", room: c.room, message: presentChat(message, c) });
+    } else if (m.t === "thread-hist" && c.room && typeof m.mid === "string") {
+      const history = hist.get(c.room) || [];
+      const root = history.find(item => item.mid === m.mid && !item.threadRoot);
+      if (!root) return send(ws, { t: "toast", text: "Bu konu artık bulunamıyor." });
+      send(ws, { t: "thread-hist", room: c.room, root: presentChat(root, c), msgs: history.filter(item => item.threadRoot === root.mid).map(item => presentChat(item, c)) });
     } else if (m.t === "group-create") {
       for (const [token, call] of groupCalls) if (call.expiresAt <= Date.now()) groupCalls.delete(token);
       if (groupCalls.size >= 100) return send(ws, { t: "toast", text: "Şu anda yeni grup araması oluşturulamıyor." });
@@ -716,14 +796,17 @@ wss.on("connection", (ws, req) => {
         const time = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
         const msg = { t: "chat", mid: crypto.randomBytes(12).toString("hex"), uid: c.id, authorId: c.account.id, sid: c.sid || "", code: c.code || "", name: c.name, text: meta.name, file: { id: m.id, name: meta.name, type: meta.type, size: meta.size }, time, ts: Date.now() };
         const h = hist.get(c.room) || [];
-        const dropped = h.length >= CHAT_LIMIT_PER_ROOM ? h.shift() : null;
+        const eviction = makeChatRoomSpace(h);
         h.push(msg);
         hist.set(c.room, h);
         if (!persistChat()) {
-          h.pop(); if (dropped) h.unshift(dropped);
+          h.pop(); eviction.restore();
           return send(ws, { t: "toast", text: "Dosya oda geçmişine kaydedilemedi." });
         }
-        members(c.room).forEach(o => send(o.ws, msg));
+        if (eviction.removed.length) members(c.room).forEach(o => send(o.ws, { t: "chat-del", mid: eviction.removed[0], deleted: eviction.removed }));
+        eviction.updatedThreads.forEach(thread => members(c.room).forEach(o => send(o.ws, { t: "chat-thread-count", ...thread })));
+        members(c.room).forEach(o => send(o.ws, presentChat(msg, o)));
+        clients.forEach(o => send(o.ws, { t: "chat-activity", room: c.room, mid: msg.mid, ts: msg.ts, code: c.code || "" }));
       } catch (error) {
         if (error.code !== "ENOENT") console.error("Oda dosyası okunamadı:", error.message);
         send(ws, { t: "toast", text: "Dosya bulunamadı." });
@@ -735,20 +818,54 @@ wss.on("connection", (ws, req) => {
       chatTimes.push(now);
       const time = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
       const mid = crypto.randomBytes(12).toString("hex");
+      const h = hist.get(c.room) || [];
+      const threadRoot = typeof m.threadRoot === "string" ? h.find(message => message.mid === m.threadRoot && !message.threadRoot) : null;
+      if (m.threadRoot && !threadRoot) return send(ws, { t: "toast", text: "Bu konu artık bulunamıyor." });
       const reply = (m.reply && typeof m.reply === "object" && typeof m.reply.text === "string" && m.reply.text.trim())
         ? { name: String(m.reply.name || "Bilinmeyen").slice(0, 20), text: String(m.reply.text).slice(0, 120), uid: String(m.reply.uid || "").slice(0, 12), sid: String(m.reply.sid || "").slice(0, 40) }
         : null;
-      const msg = { t: "chat", mid, uid: c.id, authorId: messageOwner(c), sid: c.sid || "", code: c.code || "", name: c.name, text: String(m.text).slice(0, 500), time, ts: Date.now() };
+      const msg = { t: "chat", mid, uid: c.id, authorId: messageOwner(c), sid: c.sid || "", code: c.code || "", name: c.name, text: String(m.text).slice(0, 500), time, ts: Date.now(), reactions: {} };
       if (reply) msg.reply = reply;
-      const h = hist.get(c.room) || [];
-      const dropped = h.length >= CHAT_LIMIT_PER_ROOM ? h.shift() : null;
+      if (threadRoot) msg.threadRoot = threadRoot.mid;
+      const eviction = makeChatRoomSpace(h, threadRoot ? threadRoot.mid : "");
       h.push(msg);
+      if (threadRoot) threadRoot.threadCount = h.filter(message => message.threadRoot === threadRoot.mid).length;
       hist.set(c.room, h);
       if (c.roomKind === "public" && !persistChat()) {
-        h.pop(); if (dropped) h.unshift(dropped);
+        h.pop(); eviction.restore();
+        if (threadRoot) threadRoot.threadCount = Math.max(0, threadRoot.threadCount - 1);
         return send(ws, { t: "toast", text: "Mesaj oda geçmişine kaydedilemedi." });
       }
-      members(c.room).forEach(o => send(o.ws, msg));
+      if (eviction.removed.length) members(c.room).forEach(o => send(o.ws, { t: "chat-del", mid: eviction.removed[0], deleted: eviction.removed }));
+      eviction.updatedThreads.forEach(thread => members(c.room).forEach(o => send(o.ws, { t: "chat-thread-count", ...thread })));
+      members(c.room).forEach(o => send(o.ws, presentChat(msg, o)));
+      if (threadRoot) members(c.room).forEach(o => send(o.ws, { t: "chat-thread-count", mid: threadRoot.mid, count: threadRoot.threadCount }));
+      if (c.roomKind === "public") clients.forEach(o => send(o.ws, { t: "chat-activity", room: c.room, mid: msg.mid, ts: msg.ts, code: c.code || "" }));
+    } else if (m.t === "chat-react" && c.room && typeof m.mid === "string" && typeof m.emoji === "string") {
+      const allowed = new Set(["👍", "❤️", "😂", "🎉", "😮", "😢", "🔥", "👎"]);
+      if (!allowed.has(m.emoji)) return send(ws, { t: "toast", text: "Bu tepki desteklenmiyor." });
+      const now = Date.now();
+      reactionTimes = reactionTimes.filter(timestamp => now - timestamp < 5000);
+      if (reactionTimes.length >= 20) return send(ws, { t: "toast", text: "Tepki hız sınırına ulaştı." });
+      reactionTimes.push(now);
+      const message = (hist.get(c.room) || []).find(item => item.mid === m.mid);
+      if (!message) return send(ws, { t: "toast", text: "Bu mesaj artık bulunamıyor." });
+      const actor = reactionActor(c);
+      const previous = message.reactions || {};
+      const reactions = { ...previous };
+      const actors = Array.isArray(reactions[m.emoji]) ? reactions[m.emoji].slice() : [];
+      const existing = actors.indexOf(actor);
+      if (existing >= 0) actors.splice(existing, 1);
+      else if (actors.length < 500) actors.push(actor);
+      else return send(ws, { t: "toast", text: "Bu tepki çok fazla kişi tarafından kullanıldı." });
+      if (actors.length) reactions[m.emoji] = actors;
+      else delete reactions[m.emoji];
+      message.reactions = reactions;
+      if (c.roomKind === "public" && !persistChat()) {
+        message.reactions = previous;
+        return send(ws, { t: "toast", text: "Tepki kaydedilemedi." });
+      }
+      members(c.room).forEach(o => send(o.ws, { t: "chat-reactions", mid: message.mid, reactions: presentChat(message, o).reactions }));
     } else if (m.t === "chat-edit" && c.room && typeof m.mid === "string" && typeof m.text === "string" && m.text.trim()) {
       const h = hist.get(c.room) || [];
       const msg = h.find(x => x.mid === m.mid);
@@ -765,16 +882,35 @@ wss.on("connection", (ws, req) => {
       const h = hist.get(c.room) || [];
       const i = h.findIndex(x => x.mid === m.mid && (canModerate(c, c.room) || canEditMessage(c, x, 60 * 60e3)));
       if (i >= 0) {
-        const [removed] = h.splice(i, 1);
+        const removed = h[i];
+        const parent = removed.threadRoot ? h.find(message => message.mid === removed.threadRoot) : null;
+        const previousThreadCount = parent ? parent.threadCount : 0;
+        const removedMessages = [];
+        if (!removed.threadRoot) {
+          for (let index = h.length - 1; index >= 0; index--) {
+            if (h[index].mid === removed.mid || h[index].threadRoot === removed.mid)
+              removedMessages.unshift({ message: h.splice(index, 1)[0], index });
+          }
+        } else {
+          removedMessages.push({ message: h.splice(i, 1)[0], index: i });
+          const root = h.find(message => message.mid === removed.threadRoot);
+          if (root) root.threadCount = h.filter(message => message.threadRoot === root.mid).length;
+        }
         const previousPins = DB.pinned[c.room] || [];
         DB.pinned[c.room] = previousPins.filter(mid => mid !== m.mid);
         if ((c.roomKind === "public" && !persistChat()) || !saveDB()) {
-          h.splice(i, 0, removed); DB.pinned[c.room] = previousPins;
+          removedMessages.forEach(({ message, index }) => h.splice(index, 0, message)); DB.pinned[c.room] = previousPins;
+          if (parent) parent.threadCount = previousThreadCount;
           if (c.roomKind === "public") persistChat();
           saveDB();
           return send(ws, { t: "toast", text: "Mesaj silme işlemi kaydedilemedi." });
         }
-        members(c.room).forEach(o => send(o.ws, { t: "chat-del", mid: m.mid }));
+        const deleted = removedMessages.map(item => item.message.mid);
+        members(c.room).forEach(o => send(o.ws, { t: "chat-del", mid: m.mid, deleted, threadRoot: removed.threadRoot || "" }));
+        if (removed.threadRoot) {
+          const root = h.find(message => message.mid === removed.threadRoot);
+          if (root) members(c.room).forEach(o => send(o.ws, { t: "chat-thread-count", mid: root.mid, count: root.threadCount }));
+        }
       }
       else send(ws, { t: "toast", text: "Bu mesajı silme yetkin yok veya süre doldu." });
     } else if (m.t === "chat-pin" && c.roomKind === "public" && typeof m.mid === "string") {

@@ -1,6 +1,11 @@
 {
-  "title": "Chiz 0.9.0 — Hesaplar, şifreli mesajlar ve paylaşım",
+  "title": "Chiz 0.10.0 — Sohbet deneyimi",
   "highlights": [
+    "Tek arama alanı herkese açık kanalları ve mesaj geçmişini, ayrıca çevrimiçi kişileri bulur; özel grup aramaları ve doğrudan mesajlar aranmaz.",
+    "@kişi, @rol ve @everyone önerileri eklendi; her mesaj, kişi bahsetmesi, rol bahsetmesi ve @everyone bildirimleri ayrı ayrı ayarlanabilir.",
+    "Kanal mesajlarına tepkiler ve konu başlığı altında yanıtlar eklendi; açık oda geçmişi sınırları geçerlidir.",
+    "Kanal başına okunmamış mesaj sayısı cihazda tutulur; mesaj metni diğer kanallar için etkinlik bildirimlerine dahil edilmez.",
+    "Çevrimdışı kanal ve konu taslakları bu cihazda saklanır. Ctrl+K veya / ile arama açılabilir; sonuçlar klavyeyle gezilebilir.",
     "Hesap parolaları scrypt ile saklanır; HttpOnly oturumlar ve profil/tercih/arkadaş kodu eşitlemesi eklendi.",
     "Hesaplar arasındaki yeni DM'ler Web Crypto RSA-OAEP ve AES-GCM ile uçtan uca şifrelenir; özel kurtarma parolasıyla şifreli anahtar yedeği kullanılabilir.",
     "Açık odalarda doğrulanan görsel, PDF ve TXT dosyaları 5 MB sınırı, oda erişim denetimi ve 30 günlük saklamayla paylaşılabilir.",

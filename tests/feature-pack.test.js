@@ -26,6 +26,27 @@ test("server and channel search has empty state and keyboard navigation", () => 
   assert.match(html, /e\.key\s*===\s*"Enter"/);
 });
 
+test("phase one client exposes universal search, mentions, preferences, threads, and local drafts accessibly", () => {
+  assert.match(html, /id="searchResults" role="listbox"/);
+  assert.match(html, /aria-autocomplete="list"/);
+  assert.match(html, /data-search-person=/);
+  assert.match(html, /data-search-mid=/);
+  assert.match(html, /data-mention-token=/);
+  assert.match(html, /id="sNotifyMentions"/);
+  assert.match(html, /id="sNotifyRoles"/);
+  assert.match(html, /id="sNotifyEveryone"/);
+  assert.match(html, /id="threadPanel" role="dialog"/);
+  assert.match(html, /chiz-draft:/);
+  assert.match(html, /chiz-dm-draft:/);
+  assert.match(html, /chiz-read-cursors/);
+  assert.match(html, /id="msgs" role="log"/);
+  assert.match(html, /e\.key\.toLowerCase\(\) === "k"/);
+  assert.match(server, /m\.t === "search"/);
+  assert.match(server, /m\.t === "chat-react"/);
+  assert.match(server, /m\.t === "thread-hist"/);
+  assert.match(server, /t: "chat-activity"/);
+});
+
 test("theme selection persists and supports system preference", () => {
   assert.match(html, /theme:\s*"dark"/);
   assert.match(html, /data-v="light"/);
@@ -54,8 +75,8 @@ test("message pinning has server protocol, panel, search, and renderer actions",
 });
 
 test("feature release metadata is updated", () => {
-  assert.equal(pkg.version, "0.9.0");
-  assert.match(releases.title, /0\.9\.0/);
+  assert.equal(pkg.version, "0.10.0");
+  assert.match(releases.title, /0\.10\.0/);
   assert.ok(releases.highlights.length >= 5);
 });
 

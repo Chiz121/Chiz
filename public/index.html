@@ -780,6 +780,40 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 }
 .nav-search{margin:8px 8px 4px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);font-size:12px}
 .nav-search:focus{outline:2px solid color-mix(in srgb,var(--acc) 55%,transparent)}
+.side{position:relative}
+.search-results{position:absolute;z-index:50;top:78px;left:8px;right:8px;max-height:70vh;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.search-results[hidden]{display:none}
+.search-results h4{margin:8px 8px 4px;color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.search-results button{display:block;width:100%;padding:8px;border:0;border-radius:8px;background:transparent;color:var(--tx);text-align:left;cursor:pointer}
+.search-results button:hover,.search-results button:focus-visible{background:var(--card);outline:2px solid color-mix(in srgb,var(--acc) 55%,transparent)}
+.search-results button small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-empty{padding:10px;color:var(--mut);font-size:12px}
+.ch .unread-badge{margin-left:auto;min-width:18px;padding:1px 5px;border-radius:9px;background:var(--acc);color:#fff;text-align:center;font-size:10px;font-weight:800}
+.reactrow{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.reactrow button,.react-picker summary{min-height:25px;padding:2px 7px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--tx);cursor:pointer}
+.reactrow button[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card))}
+.react-picker{position:relative}
+.react-picker summary{list-style:none}
+.react-picker summary::-webkit-details-marker{display:none}
+.react-picker>div{position:absolute;z-index:12;left:0;bottom:28px;display:grid;grid-template-columns:repeat(4,32px);gap:3px;padding:5px;border:1px solid var(--line);border-radius:9px;background:var(--panel);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.react-picker>div button{padding:3px;background:var(--card)}
+.thread-panel{position:fixed;z-index:80;right:24px;bottom:24px;width:min(410px,calc(100vw - 32px));max-height:72vh;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 18px 60px rgba(0,0,0,.55)}
+.thread-panel[hidden]{display:none}
+.thread-head{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--line)}
+.thread-head h3{margin:0;flex:1}
+.thread-head button,.thread-send button{min-width:36px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--tx);cursor:pointer}
+.thread-msgs{overflow:auto;display:grid;gap:8px;padding:12px}
+.thread-msg{padding:8px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.thread-msg p{margin:4px 0}
+.thread-send{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+.thread-send input{min-width:0;flex:1}
+.thread-send input,.thread-send button{padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--tx)}
+.m.search-focus{outline:2px solid var(--acc);outline-offset:3px}
+.mention-list{position:absolute;z-index:18;left:12px;right:12px;bottom:calc(100% + 6px);max-height:220px;overflow:auto;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.mention-list[hidden]{display:none}
+.mention-list button{display:block;width:100%;padding:8px;border:0;border-radius:7px;background:transparent;color:var(--tx);text-align:left;cursor:pointer}
+.mention-list button:hover,.mention-list button:focus-visible{background:var(--card);outline:2px solid color-mix(in srgb,var(--acc) 55%,transparent)}
+.mention{color:var(--acc2);font-weight:700}
 .rail .notifbtn{position:relative}
 .notification-center{width:min(440px,92vw)!important;height:min(620px,80vh);display:flex;flex-direction:column;padding:0!important}
 .notification-center .sh{height:58px;padding:0 16px;border-bottom:1px solid var(--line)}
@@ -855,7 +889,8 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
   </nav>
   <aside class="side">
 <div class="srvhead"><span>Chiz</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
-    <input class="nav-search" id="navSearch" placeholder="Sunucu / kanal ara..." aria-label="Sunucu ve kanal ara" autocomplete="off">
+    <input class="nav-search" id="navSearch" placeholder="Sunucu, kanal, kişi veya mesaj ara..." aria-label="Sunucu, kanal, kişi ve mesaj ara" autocomplete="off" aria-controls="searchResults" aria-autocomplete="list">
+    <div class="search-results" id="searchResults" role="listbox" aria-label="Arama sonuçları" aria-live="polite" hidden></div>
     <div class="list" id="list"></div>
     <div class="home-side" id="homeSide">
       <input class="hs-search" id="hsSearch" placeholder="Arkada&#351;larda ara..." aria-label="Arkada&#351;larda ara">
@@ -911,10 +946,10 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
       <div class="pinlist" id="pinList"></div>
     </section>
     <input class="in csearch" id="cSearch" placeholder="Mesajlarda ara..." aria-label="Mesajlarda ara" hidden>
-    <div class="msgs" id="msgs"></div>
+    <div class="msgs" id="msgs" role="log" aria-label="Kanal mesajları" aria-live="polite" aria-relevant="additions text"></div>
     <div class="typing" id="typing" aria-live="polite"></div>
     <div class="repbar" id="repbar" hidden><span id="repTxt"></span><button id="repX" aria-label="Yan&#305;t&#305; kald&#305;r">&#10005;</button></div>
-    <div style="display:flex;gap:6px;padding:0 12px 12px"><button class="in" id="fileBtn" type="button" style="width:auto;padding:0 12px" title="Dosya paylaş">📎</button><input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain" hidden><input class="in" id="in" placeholder="SOHBET KANALINA MESAJ G&Ouml;NDER" aria-label="Mesaj yaz" style="margin:0"></div>
+    <div style="display:flex;gap:6px;padding:0 12px 12px;position:relative"><button class="in" id="fileBtn" type="button" style="width:auto;padding:0 12px" title="Dosya paylaş">📎</button><input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain" hidden><input class="in" id="in" placeholder="SOHBET KANALINA MESAJ G&Ouml;NDER" aria-label="Mesaj yaz" aria-controls="mentionList" aria-autocomplete="list" aria-expanded="false" style="margin:0"><div class="mention-list" id="mentionList" role="listbox" aria-label="Bahsetme önerileri" hidden></div></div>
   </aside>
 </div>
 <div class="ov" id="accountBox" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><h2 id="accountTitle">Chiz hesabı</h2><p class="st" id="accountStatus" aria-live="polite">Hesabın profilini ve arkadaşlarını cihazlar arasında eşitler. E-posta/OAuth gerektirmez.</p><label>Kullanıcı adı<input id="accountUsername" maxlength="24" autocomplete="username"></label><label>Görünen ad<input id="accountName" maxlength="20" autocomplete="nickname"></label><label>Parola<input id="accountPassword" type="password" maxlength="128" autocomplete="current-password"></label><p class="st" id="accountCodeNote"></p><div style="display:flex;gap:8px"><button id="accountLogin" type="button">Giriş yap</button><button id="accountRegister" type="button">Hesap oluştur</button></div><button id="accountLogout" type="button" hidden>Çıkış yap</button><button id="accountClose" type="button">Kapat</button></div></div>
@@ -1011,7 +1046,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
   <button data-v="lavanta" style="--swatch:#a68cff">Lavanta</button><button data-v="kara" style="--swatch:#aab0bd">Kara</button><button data-v="acik" style="--swatch:#e8336f">Açık</button>
 </div></label>
 <label>Vurgu rengi<div class="sw" id="sAcc"></div></label>
-<p class="st">Kısayollar: <span class="kbd">Ctrl+1…9</span> odaya geç · <span class="kbd">Esc</span> kapat · <span class="kbd">Sağ tık</span> kişi ses kontrolü</p>
+<p class="st">Kısayollar: <span class="kbd">Ctrl+K</span> arama · <span class="kbd">/</span> arama alanına geç · <span class="kbd">Ctrl+1…9</span> odaya geç · <span class="kbd">Esc</span> kapat · <span class="kbd">Sağ tık</span> kişi ses kontrolü</p>
     </section>
     <section class="pane" data-pane="kisayollar">
 <h3 class="sec">Kısayol özelleştirme</h3>
@@ -1028,6 +1063,10 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 <h3 class="sec">Bildirimler</h3>
 <label class="row"><input type="checkbox" id="sNoti">Sesli bildirimler (katılma/ayrılma)</label>
 <label class="row"><input type="checkbox" id="sDesk">Masaüstü bildirimleri (pencere arkadayken)</label>
+<label class="row"><input type="checkbox" id="sNotifyAllMessages">Kanaldaki her yeni mesaj için bildirim</label>
+<label class="row"><input type="checkbox" id="sNotifyMentions">Bana yapılan @bahsetmeler</label>
+<label class="row"><input type="checkbox" id="sNotifyRoles">Üye olduğum @rol bahsetmeleri</label>
+<label class="row"><input type="checkbox" id="sNotifyEveryone">@everyone bahsetmeleri</label>
 <label class="row"><input type="checkbox" id="sAuto">Windows açılışında başlat (tepside sessiz)</label>
 <p class="st">Masaüstü bildirimleri yalnızca pencere arkada ya da odak dışıyken çıkar. Windows'ta ilk seferde izin istenebilir.</p>
     </section>
@@ -1124,6 +1163,11 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
   <div class="notif-actions"><button id="notifRead">Tümünü okundu işaretle</button><button id="notifClear">Tümünü temizle</button></div>
   <div class="notif-list" id="notifList"></div>
 </div></div>
+<section class="thread-panel" id="threadPanel" role="dialog" aria-modal="false" aria-labelledby="threadTitle" hidden>
+  <div class="thread-head"><h3 id="threadTitle">Konu yanıtları</h3><button id="threadClose" type="button" aria-label="Konu penceresini kapat">✕</button></div>
+  <div class="thread-msgs" id="threadMessages" role="log" aria-live="polite"></div>
+  <div class="thread-send"><input id="threadInput" maxlength="500" aria-label="Konuya yanıt yaz" placeholder="Konuya yanıt yaz…"><button id="threadSend" type="button">Gönder</button></div>
+</section>
 <div class="toasts" id="toasts"></div>
 <!-- Yapay zekâ gürültü temizleme (RNNoise / GTCRN) — Web Audio işçileri -->
 <script type="module">
@@ -1280,19 +1324,53 @@ let CODE = (() => {
   return c;
 })();
 let FR = { code: CODE, list: [], requests: [] };
-let rejoin = null, pttHeld = false, talkSent = 0, replyTo = null;
+let rejoin = null, pttHeld = false, talkSent = 0, replyTo = null, threadRootId = "", threadRootMessage = null, threadMessages = [];
 const pinnedMids = new Set();
 const peerVol = {}; // per-peer volume: { id: 0-200 }
 const KEYNAME = c => c === "Space" ? "Boşluk" : c === "Enter" ? "Enter" : /^Key/.test(c) ? c.slice(3) : /^Digit/.test(c) ? c.slice(5) : c;
-let nrOpen = false, nrVal = "", pendingJoin = null, histShown = false, unread = 0;
+let nrOpen = false, nrVal = "", pendingJoin = null, histShown = false;
 const histKey = r => "chiz-chat-" + r;
 function loadMsgs(r) { if (String(r).startsWith("Grup araması · ")) return []; try { const a = JSON.parse(localStorage.getItem(histKey(r)) || "[]"); return Array.isArray(a) ? a.slice(-50) : []; } catch { return []; } }
 function saveMsgs(r) { if (String(r).startsWith("Grup araması · ")) return; try { localStorage.setItem(histKey(r), JSON.stringify(msgs.slice(-50))); } catch {} }
+const READ_KEY = "chiz-read-cursors";
+const UNREAD_KEY = "chiz-unread";
+let readCursors = {}, unreadByRoom = {};
+try { const stored = JSON.parse(localStorage.getItem(READ_KEY) || "{}"); if (stored && typeof stored === "object" && !Array.isArray(stored)) readCursors = stored; } catch {}
+try { const stored = JSON.parse(localStorage.getItem(UNREAD_KEY) || "{}"); if (stored && typeof stored === "object" && !Array.isArray(stored)) unreadByRoom = stored; } catch {}
+function saveReadState() {
+  try { localStorage.setItem(READ_KEY, JSON.stringify(readCursors)); localStorage.setItem(UNREAD_KEY, JSON.stringify(unreadByRoom)); } catch {}
+}
+function renderUnreadCount() {
+  const total = Object.values(unreadByRoom).reduce((sum, value) => sum + (Number(value) || 0), 0);
+  document.title = total ? "(" + total + ") Chiz" : "Chiz";
+  list();
+}
+function markRoomRead(name, timestamp) {
+  if (!name || !ROOMS.includes(name)) return;
+  const known = msgs.reduce((latest, message) => Math.max(latest, Number(message.ts) || 0), 0);
+  const cursor = Math.max(Number(timestamp) || 0, known, Number(readCursors[name]) || 0);
+  if (!cursor) { unreadByRoom[name] = 0; saveReadState(); renderUnreadCount(); return; }
+  readCursors[name] = cursor;
+  unreadByRoom[name] = 0;
+  saveReadState();
+  send({ t: "read", room: name, ts: cursor });
+  renderUnreadCount();
+}
+function isReadingRoom(name) {
+  return name === room && document.hasFocus() && !document.hidden &&
+    (window.innerWidth > 1100 || $("chatP").classList.contains("open"));
+}
+const draftKey = name => "chiz-draft:" + CODE + ":" + encodeURIComponent(String(name || ""));
+function saveRoomDraft(name = room) {
+  if (!name) return;
+  try { localStorage.setItem(draftKey(name), $("in").value.slice(0, 500)); } catch {}
+}
+function loadRoomDraft(name) {
+  try { return localStorage.getItem(draftKey(name)) || ""; } catch { return ""; }
+}
 const canBuzz = () => S.noti !== false && !deaf && P.status !== "busy";
-function bumpUnread() { if (document.hasFocus() && !document.hidden) return; unread++; document.title = "(" + unread + ") Chiz"; }
-const clearUnread = () => { unread = 0; document.title = "Chiz"; };
-window.addEventListener("focus", clearUnread);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) clearUnread(); });
+window.addEventListener("focus", () => { if (room && isReadingRoom(room)) markRoomRead(room); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && room && isReadingRoom(room)) markRoomRead(room); });
 const NOTIF_KEY = "chiz-notifications";
 let notifications = [];
 try { const n = JSON.parse(localStorage.getItem(NOTIF_KEY) || "[]"); if (Array.isArray(n)) notifications = n.slice(0, 100); } catch {}
@@ -1347,8 +1425,11 @@ const spk = '<svg class="ci" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/
   const q = (($("navSearch") && $("navSearch").value) || "").trim().toLocaleLowerCase("tr");
   const visibleRooms = ROOMS.map((r, i) => ({ r, i })).filter(({ r }) => !q || r.toLocaleLowerCase("tr").includes(q));
   const visibleOnline = onlineOnly.filter(u => !isBlocked(u.code) && (!q || String(u.name || "").toLocaleLowerCase("tr").includes(q)));
-  const roomHtml = visibleRooms.map(({ r, i }) =>
-    '<button class="ch ' + (r === room ? 'on' : '') + '" data-i="' + i + '" title="' + esc(r) + '">' + spk + '<span>' + esc(r) + '</span></button>' + (RS[r] || []).filter(u => !isBlocked(u.code)).map(u => mini(u)).join('')).join('');
+  const roomHtml = visibleRooms.map(({ r, i }) => {
+    const count = Number(unreadByRoom[r]) || 0;
+    const badge = count ? '<span class="unread-badge" aria-label="' + count + ' okunmamış mesaj">' + (count > 99 ? "99+" : count) + '</span>' : "";
+    return '<button class="ch ' + (r === room ? 'on' : '') + '" data-i="' + i + '" title="' + esc(r) + '" aria-current="' + (r === room ? "page" : "false") + '">' + spk + '<span>' + esc(r) + '</span>' + badge + '</button>' + (RS[r] || []).filter(u => !isBlocked(u.code)).map(u => mini(u)).join('');
+  }).join('');
   $("list").innerHTML = grp('SES KANALLARI', '<button class="gtool" data-nr="1" title="Oda olu&#351;tur" aria-label="Oda olu&#351;tur">+</button>')
     + (roomHtml || (q ? '<p class="hempty">Kanal sonucu yok.</p>' : ''))
     + (!q ? nr : '')
@@ -1356,6 +1437,69 @@ const spk = '<svg class="ci" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/
     if (nrOpen) { const el = $("nrIn"); if (el) { el.value = nrVal; el.focus(); } }
   applyNameStyle();
 }
+let serverSearch = { query: "", rooms: [], messages: [], error: "" }, searchTimer = null, pendingSearchMid = "";
+function matchingPeople(query) {
+  const normalized = query.toLocaleLowerCase("tr");
+  const seen = new Set();
+  return [...Object.values(RS).flat(), ...ONL].filter(user => {
+    if (!user || !user.id || user.id === me.id || isBlocked(user.code)) return false;
+    const key = user.code || user.id;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return String(user.name || "").toLocaleLowerCase("tr").includes(normalized);
+  }).slice(0, 8);
+}
+function renderUniversalSearch(query) {
+  const panel = $("searchResults");
+  const normalized = String(query || "").trim();
+  if (normalized.length < 2) {
+    panel.hidden = true;
+    panel.replaceChildren();
+    $("navSearch").setAttribute("aria-expanded", "false");
+    return;
+  }
+  const q = normalized.toLocaleLowerCase("tr");
+  const rooms = ROOMS.filter(name => name.toLocaleLowerCase("tr").includes(q)).slice(0, 8);
+  const people = matchingPeople(normalized);
+  const messages = serverSearch.query.trim().toLocaleLowerCase("tr") === q ? serverSearch.messages : [];
+  const parts = [];
+  if (rooms.length) parts.push('<h4>Kanal</h4>' + rooms.map(name => '<button type="button" role="option" data-search-channel="' + esc(name) + '"># ' + esc(name) + '</button>').join(""));
+  if (people.length) parts.push('<h4>Çevrimiçi kişiler</h4>' + people.map(user => '<button type="button" role="option" data-search-person="' + esc(user.id) + '">@ ' + esc(user.name) + '<small>Profili aç</small></button>').join(""));
+  if (messages.length) parts.push('<h4>Herkese açık mesajlar</h4>' + messages.map(message => '<button type="button" role="option" data-search-mid="' + esc(message.mid) + '" data-search-room="' + esc(message.room) + '"><b># ' + esc(message.room) + ' · ' + esc(message.name) + '</b><small>' + esc(message.text) + '</small></button>').join(""));
+  if (serverSearch.error && serverSearch.query.trim().toLocaleLowerCase("tr") === q)
+    parts.push('<p class="search-empty" role="status">' + esc(serverSearch.error) + '</p>');
+  else if (!parts.length) parts.push('<p class="search-empty" role="status">Eşleşme bulunamadı.</p>');
+  panel.innerHTML = parts.join("");
+  panel.hidden = false;
+  $("navSearch").setAttribute("aria-expanded", "true");
+}
+function hideUniversalSearch() {
+  $("searchResults").hidden = true;
+  $("navSearch").setAttribute("aria-expanded", "false");
+}
+function activateSearchResult(button) {
+  if (!button) return;
+  const selectedRoom = button.dataset.searchChannel || button.dataset.searchRoom;
+  if (selectedRoom) {
+    hideUniversalSearch();
+    $("navSearch").blur();
+    if (button.dataset.searchMid) {
+      pendingSearchMid = button.dataset.searchMid;
+      $("cSearch").hidden = false;
+      $("cSearch").value = serverSearch.query.trim();
+    }
+    join(selectedRoom);
+    if (button.dataset.searchMid) send({ t: "search-context", room: selectedRoom, mid: button.dataset.searchMid });
+    return;
+  }
+  const user = findUser(button.dataset.searchPerson);
+  if (user) {
+    hideUniversalSearch();
+    $("navSearch").blur();
+    openProfile(user.id, null);
+  }
+}
+$("searchResults").onclick = event => activateSearchResult(event.target.closest("button[role=option]"));
 /* Sağ tık üye menüsü */
 document.getElementById("list").addEventListener("contextmenu", e => {
   const mi = e.target.closest(".mini[data-id]");
@@ -1487,7 +1631,7 @@ function syncAvatarImages(root) {
 function chat() {
   const own = m => (AUTH_USER && m.authorId === AUTH_USER.id) || m.sid === SID || m.uid === me.id;
   const q = (($("cSearch") && $("cSearch").value) || "").trim().toLowerCase();
-  const list = msgs.map((m, i) => ({ m, i })).filter(({ m }) => !isBlocked(m.code) && (!q || String(m.text || "").toLowerCase().includes(q)));
+  const list = msgs.map((m, i) => ({ m, i })).filter(({ m }) => !isBlocked(m.code) && (!m.threadRoot || m.mid === pendingSearchMid) && (!q || String(m.text || "").toLowerCase().includes(q)));
   const div = (!q && histShown && msgs.length) ? '<div class="hdiv">Yerel geçmiş</div>' : "";
   $("msgs").innerHTML = div + list.map(({ m, i }) =>
     `<div class="m ${own(m) ? "own" : ""} ${pinnedMids.has(String(m.mid)) ? "pinned" : ""}" data-mid="${esc(m.mid || "")}"><div class="ma" ${bg(cu(m))}>${safeImg(cu(m).avatar) ? "" : esc(m.name[0] || "?")}</div><div><b>${esc(m.name)}</b><span>${esc(m.time)}</span>${m.reply ? `<div class="rep"><b>${esc(m.reply.name)}</b><p>${esc(m.reply.text)}</p></div>` : ""}<p>${esc(m.text)}</p><div class="mact"><button data-rep="${i}" title="Yanıtla" aria-label="Yanıtla">↩</button>${m.mid ? `<button data-pin="${esc(m.mid)}" title="${pinnedMids.has(String(m.mid)) ? "Mesajın sabitlemesini kaldır" : "Mesajı sabitle"}" aria-label="${pinnedMids.has(String(m.mid)) ? "Sabitlemeyi kaldır" : "Mesajı sabitle"}">${pinnedMids.has(String(m.mid)) ? "◆" : "📌"}</button>` : ""}${m.mid && own(m) ? `<button data-del="${esc(m.mid)}" title="Mesajı sil" aria-label="Mesajı sil">✕</button>` : ""}${m.mid && !own(m) ? `<button data-report="${esc(m.uid)}" data-mid="${esc(m.mid)}" title="Mesajı raporla" aria-label="Mesajı raporla">⚑</button>` : ""}</div></div></div>`
@@ -1514,9 +1658,102 @@ function chat() {
         actions.insertBefore(button, actions.querySelector("[data-del]"));
       }
     }
+    const actions = element.querySelector(".mact");
+    if (actions && message.mid) {
+      const paragraph = actions.previousElementSibling;
+      if (paragraph && paragraph.tagName === "P" && !message.file) decorateMentions(paragraph);
+      if (!message.threadRoot) {
+        const threadButton = document.createElement("button");
+        threadButton.dataset.thread = message.mid;
+        threadButton.setAttribute("aria-label", "Konu yanıtlarını aç");
+        threadButton.title = "Konu yanıtları";
+        threadButton.textContent = message.threadCount ? "Yanıtlar " + message.threadCount : "Konu";
+        actions.insertBefore(threadButton, actions.firstChild);
+      }
+      const row = document.createElement("div");
+      row.className = "reactrow";
+      (Array.isArray(message.reactions) ? message.reactions : []).forEach(reaction => {
+        const button = document.createElement("button");
+        button.type = "button"; button.dataset.react = reaction.emoji; button.dataset.mid = message.mid;
+        button.setAttribute("aria-pressed", String(reaction.mine === true));
+        button.setAttribute("aria-label", reaction.emoji + " tepki, " + reaction.count + (reaction.mine ? ", sen de tepki verdin" : ""));
+        button.textContent = reaction.emoji + " " + reaction.count;
+        row.append(button);
+      });
+      const picker = document.createElement("details");
+      picker.className = "react-picker";
+      const summary = document.createElement("summary");
+      summary.textContent = "☺"; summary.setAttribute("aria-label", "Tepki ekle");
+      const options = document.createElement("div");
+      ["👍", "❤️", "😂", "🎉", "😮", "😢", "🔥", "👎"].forEach(emoji => {
+        const button = document.createElement("button");
+        button.type = "button"; button.dataset.react = emoji; button.dataset.mid = message.mid;
+        button.setAttribute("aria-label", emoji + " tepkisi");
+        button.textContent = emoji; options.append(button);
+      });
+      picker.append(summary, options); row.append(picker);
+      actions.before(row);
+    }
   });
   $("msgs").scrollTop = 1e6;
+  if (pendingSearchMid) {
+    const target = [...$("msgs").querySelectorAll(".m[data-mid]")].find(element => element.dataset.mid === pendingSearchMid);
+    if (target) { target.scrollIntoView({ block: "center" }); target.classList.add("search-focus"); pendingSearchMid = ""; }
+  }
   applyNameStyle();
+}
+function decorateMentions(paragraph) {
+  const text = paragraph.textContent;
+  const parts = text.split(/(@[^\s@.,!?;:()[\]{}]+)/g);
+  paragraph.replaceChildren(...parts.map(part => {
+    if (!part.startsWith("@")) return document.createTextNode(part);
+    const mention = document.createElement("span");
+    mention.className = "mention"; mention.textContent = part;
+    return mention;
+  }));
+}
+function threadDraftKey() { return "chiz-draft:" + CODE + ":" + room + ":thread:" + threadRootId; }
+function saveThreadDraft() {
+  if (!threadRootId) return;
+  try { localStorage.setItem(threadDraftKey(), $("threadInput").value.slice(0, 500)); } catch {}
+}
+function renderThread() {
+  if (!threadRootMessage) return;
+  $("threadTitle").textContent = "Konu yanıtları" + (threadRootMessage.threadCount ? " · " + threadRootMessage.threadCount : "");
+  const root = `<article class="thread-msg"><b>${esc(threadRootMessage.name)}</b><p>${esc(threadRootMessage.text)}</p></article>`;
+  const replies = threadMessages.map(message => {
+    const reactions = (Array.isArray(message.reactions) ? message.reactions : []).map(reaction =>
+      `<button type="button" data-thread-react="${esc(reaction.emoji)}" data-mid="${esc(message.mid)}" aria-pressed="${reaction.mine === true}">${esc(reaction.emoji)} ${reaction.count}</button>`
+    ).join("");
+    const picker = `<details class="react-picker"><summary aria-label="Tepki ekle">☺</summary><div>${["👍", "❤️", "😂", "🎉", "😮", "😢", "🔥", "👎"].map(emoji => `<button type="button" data-thread-react="${emoji}" data-mid="${esc(message.mid)}" aria-label="${emoji} tepkisi">${emoji}</button>`).join("")}</div></details>`;
+    return `<article class="thread-msg" data-thread-mid="${esc(message.mid)}"><b>${esc(message.name)}</b><p>${esc(message.text)}</p><div class="reactrow">${reactions}${picker}</div></article>`;
+  }).join("");
+  $("threadMessages").innerHTML = root + replies;
+  $("threadMessages").scrollTop = $("threadMessages").scrollHeight;
+}
+function openThread(message) {
+  if (!message || !message.mid) return;
+  threadRootId = message.threadRoot || message.mid;
+  threadRootMessage = msgs.find(item => item.mid === threadRootId) || (message.threadRoot ? null : message);
+  threadMessages = [];
+  $("threadPanel").hidden = false;
+  try { $("threadInput").value = localStorage.getItem(threadDraftKey()) || ""; } catch { $("threadInput").value = ""; }
+  if (threadRootMessage) renderThread();
+  send({ t: "thread-hist", mid: threadRootId });
+  $("threadInput").focus();
+}
+function sendThreadReply() {
+  const input = $("threadInput");
+  const text = input.value.trim();
+  if (!text || !threadRootId) return;
+  if (!ws || ws.readyState !== WebSocket.OPEN) return toast("Bağlantı gelince yanıt taslağın gönderilebilir.");
+  send({ t: "chat", text, threadRoot: threadRootId });
+  input.value = "";
+  saveThreadDraft();
+}
+function closeThread() {
+  $("threadPanel").hidden = true;
+  threadRootId = ""; threadRootMessage = null; threadMessages = [];
 }
 const TALK_RING_CLASSES = ["talk-ring-off", "talk-ring-neon", "talk-ring-wave", "talk-ring-spark", "talk-ring-blur", "talk-ring-pulse", "talk-ring-ripple", "talk-ring-rainbow", "talk-ring-particles"];
 const TALK_RING_STYLES = new Set(TALK_RING_CLASSES.map(c => c.slice("talk-ring-".length)));
@@ -1673,6 +1910,7 @@ function drop(id) {
 }
 async function join(r, token = "") {
   if (room === r && (!token || token === groupToken)) return;
+  closeThread();
   leave();
   try {
     if (!local) await mic();
@@ -1681,7 +1919,7 @@ async function join(r, token = "") {
   applyTx();
   if (!localWatch) { watch(me.id, local); localWatch = true; }
   room = r; groupToken = token || ""; joiningGroup = !!token; roomOwner = false; roomRole = "member"; talkSent = 0; replyTo = null; $("repbar").hidden = true;
-  msgs = loadMsgs(r); histShown = msgs.length > 0; chat();
+  msgs = loadMsgs(r); histShown = msgs.length > 0; $("in").value = loadRoomDraft(r); chat();
   send(token ? { t: "group-join", token } : { t: "join", room: r });
   $("callShare").classList.toggle("visible", !!token);
   list(); stage();
@@ -1694,9 +1932,24 @@ function leave() {
   replyTo = null; $("repbar").hidden = true;
   chat(); list(); stage();
 }
+function chatMentionKinds(message) {
+  const normalize = value => String(value || "").replace(/[\s_-]+/g, "").toLocaleLowerCase("tr");
+  const tokens = [...String(message.text || "").matchAll(/@([^\s@.,!?;:()[\]{}]+)/g)].map(match => normalize(match[1]));
+  const kinds = new Set();
+  if (tokens.includes("everyone")) kinds.add("everyone");
+  if ((message.reply && (message.reply.uid === me.id || (message.reply.sid && message.reply.sid === SID))) || tokens.includes(normalize(me.name)))
+    kinds.add("user");
+  const roles = { owner: ["owner", "sahip"], moderator: ["moderator", "moderatör"], member: ["member", "üye"] };
+  const myRole = roomRole || ((RS[room] || []).find(user => user.id === me.id) || {}).role;
+  if ((roles[myRole] || []).some(role => tokens.includes(normalize(role)))) kinds.add("role");
+  return [...kinds];
+}
 async function on(m) {
   if (m.t === "welcome") {
-    me.id = m.id; ROOMS = m.rooms; if (m.ice) ICE = { iceServers: m.ice }; list(); stage();
+    me.id = m.id; ROOMS = m.rooms;
+    for (const name of ROOMS) if (!Number.isFinite(Number(readCursors[name]))) readCursors[name] = m.serverTs || Date.now();
+    unreadByRoom = m.unread && typeof m.unread === "object" ? m.unread : {};
+    saveReadState(); renderUnreadCount(); if (m.ice) ICE = { iceServers: m.ice }; list(); stage();
     if (pendingGroupToken) {
       const token = pendingGroupToken; pendingGroupToken = "";
       history.replaceState(null, "", location.pathname + location.search);
@@ -1744,14 +1997,72 @@ async function on(m) {
   else if (m.t === "share") { const st = peers[m.id]; if (m.on) kinds[m.id] = m.kind; else delete kinds[m.id]; if (m.on && st && st.vstream) shares[m.id] = st.vstream; else delete shares[m.id]; renderScreens(); }
   else if (m.t === "chat") {
     if (isBlocked(m.code)) return;
-    const existing = msgs.findIndex(item => item.mid === m.mid);
-    if (existing >= 0) msgs[existing] = m; else msgs.push(m);
-    if (room) saveMsgs(room); chat(); if (m.uid !== me.id) bumpUnread();
-    if (m.uid !== me.id) addNotification("chat", m.name + " mesaj gönderdi", (room ? "#" + room + " · " : "") + m.text);
-    if (m.reply && (m.reply.uid === me.id || (m.reply.sid && m.reply.sid === SID))) {
-      deskNoti("Chiz — " + m.name, "mesajına yanıt verdi: " + String(m.text).slice(0, 90));
-      if (canBuzz()) beep(880, 660);
+    if (m.threadRoot) {
+      if (threadRootId === m.threadRoot) {
+        const existing = threadMessages.findIndex(item => item.mid === m.mid);
+        if (existing >= 0) threadMessages[existing] = m; else threadMessages.push(m);
+        renderThread();
+      }
+    } else {
+      const existing = msgs.findIndex(item => item.mid === m.mid);
+      if (existing >= 0) msgs[existing] = m; else msgs.push(m);
+      if (room) saveMsgs(room);
+      chat();
+      if (isReadingRoom(room)) markRoomRead(room, m.ts);
     }
+    if (m.uid !== me.id) {
+      const mentions = chatMentionKinds(m);
+      const notify = S.notifyAllMessages || (mentions.includes("user") && S.notifyMentions !== false) ||
+        (mentions.includes("role") && S.notifyRoles !== false) || (mentions.includes("everyone") && S.notifyEveryone === true);
+      if (notify) {
+        addNotification("chat", mentions.length ? "Sana bahsedildi · " + m.name : m.name + " mesaj gönderdi", (room ? "#" + room + " · " : "") + m.text);
+        if (mentions.length) {
+          deskNoti("Chiz — " + m.name, "sana bahsetti: " + String(m.text).slice(0, 90));
+          if (canBuzz()) beep(880, 660);
+        }
+      }
+    }
+  }
+  else if (m.t === "chat-activity") {
+    if (isBlocked(m.code)) return;
+    if (isReadingRoom(m.room)) markRoomRead(m.room, m.ts);
+    else { unreadByRoom[m.room] = (Number(unreadByRoom[m.room]) || 0) + 1; saveReadState(); renderUnreadCount(); }
+  }
+  else if (m.t === "search-results") {
+    if (m.query.trim() === $("navSearch").value.trim()) {
+      serverSearch = { query: m.query, rooms: Array.isArray(m.rooms) ? m.rooms : [], messages: Array.isArray(m.messages) ? m.messages : [], error: m.error || "" };
+      renderUniversalSearch(m.query);
+    }
+  }
+  else if (m.t === "search-context") {
+    if (m.room === room && m.message) {
+      const index = msgs.findIndex(item => item.mid === m.message.mid);
+      if (index >= 0) msgs[index] = m.message; else msgs.push(m.message);
+      pendingSearchMid = m.message.mid;
+      saveMsgs(room); chat();
+    }
+  }
+  else if (m.t === "thread-hist") {
+    if (m.room === room && m.root && m.root.mid === threadRootId) {
+      threadRootMessage = m.root;
+      threadMessages = Array.isArray(m.msgs) ? m.msgs : [];
+      const index = msgs.findIndex(item => item.mid === m.root.mid);
+      if (index >= 0) msgs[index] = m.root;
+      renderThread(); chat();
+    }
+  }
+  else if (m.t === "chat-thread-count") {
+    const root = msgs.find(item => item.mid === m.mid);
+    if (root) { root.threadCount = m.count; chat(); }
+    if (threadRootMessage && threadRootMessage.mid === m.mid) { threadRootMessage.threadCount = m.count; renderThread(); }
+  }
+  else if (m.t === "chat-reactions") {
+    const update = message => { if (message && message.mid === m.mid) message.reactions = m.reactions || []; };
+    update(msgs.find(item => item.mid === m.mid));
+    update(threadRootMessage);
+    update(threadMessages.find(item => item.mid === m.mid));
+    if (room) saveMsgs(room);
+    chat(); renderThread();
   }
   else if (m.t === "typing") { if (m.id !== me.id && room) { typers.set(m.id, Date.now()); renderTyping(); } }
   else if (m.t === "friends") { FR = m; renderFr(); }
@@ -1764,8 +2075,13 @@ async function on(m) {
   else if (m.t === "toast") toast(m.text);
   else if (m.t === "friend-req") { toast(m.name + " seni arkadaş olarak eklemek istiyor"); addNotification("friend", "Arkadaşlık isteği", m.name + " seni eklemek istiyor"); if (canBuzz()) beep(760, 1040); renderFr(); deskNoti("Arkadaşlık isteği", m.name + " seni eklemek istiyor"); }
   else if (m.t === "friend-req-done") { toast(m.name + " arkadaşlık isteğini kabul etti"); addNotification("friend", "Arkadaşlık kabul edildi", m.name + " isteğini kabul etti"); if (canBuzz()) beep(600, 940); deskNoti("Arkadaşlık kabul edildi", m.name + " isteğini kabul etti"); }
-  else if (m.t === "chat-hist") { if (m.room === room) { msgs = Array.isArray(m.msgs) ? m.msgs : []; pinnedMids.clear(); (Array.isArray(m.pins) ? m.pins : []).forEach(id => pinnedMids.add(String(id))); histShown = false; saveMsgs(room); chat(); renderPinned(); } }
-  else if (m.t === "chat-del") { msgs = msgs.filter(x => x.mid !== m.mid); pinnedMids.delete(String(m.mid)); if (room) saveMsgs(room); chat(); renderPinned(); }
+  else if (m.t === "chat-hist") { if (m.room === room) { msgs = Array.isArray(m.msgs) ? m.msgs : []; pinnedMids.clear(); (Array.isArray(m.pins) ? m.pins : []).forEach(id => pinnedMids.add(String(id))); histShown = false; saveMsgs(room); chat(); renderPinned(); markRoomRead(room, m.serverTs); } }
+  else if (m.t === "chat-del") {
+    const deleted = new Set(Array.isArray(m.deleted) ? m.deleted : [m.mid]);
+    msgs = msgs.filter(item => !deleted.has(item.mid)); threadMessages = threadMessages.filter(item => !deleted.has(item.mid));
+    if (deleted.has(threadRootId)) closeThread();
+    pinnedMids.delete(String(m.mid)); if (room) saveMsgs(room); chat(); renderThread(); renderPinned();
+  }
   else if (m.t === "chat-pin") { if (m.pinned) pinnedMids.add(String(m.mid)); else pinnedMids.delete(String(m.mid)); chat(); renderPinned(); }
   else if (m.t === "room-stats") { if (m.room === room) renderStats(m.rows || []); }
   else if (m.t === "pong") { lastPing = Date.now() - (m.ts || Date.now()); lastPongAt = Date.now(); updateConn(); }
@@ -1797,7 +2113,7 @@ function connect() {
   ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host);
   ws.onopen = () => {
     clearTimeout(reconnectTimer); reconnectTimer = null;
-    retry = 2000; lastPing = undefined; lastPongAt = Date.now(); $("ping").textContent = "Bağlı"; send({ t: "hello", name: me.name, sid: SID, code: CODE, ...P });
+    retry = 2000; lastPing = undefined; lastPongAt = Date.now(); $("ping").textContent = "Bağlı"; send({ t: "hello", name: me.name, sid: SID, code: CODE, readCursors, ...P });
     clearInterval(hb); hb = setInterval(() => send({ t: "ping", ts: Date.now() }), 5000);
     setTimeout(updateConn, 500); // ilk pong gelene kadar bekle
   };
@@ -1834,21 +2150,41 @@ $("list").onkeydown = e => {
   if (e.key === "Enter") createRoom();
   else if (e.key === "Escape") { nrOpen = false; nrVal = ""; list(); }
 };
-$("navSearch").oninput = list;
+$("navSearch").oninput = e => {
+  const query = e.target.value.trim();
+  list();
+  renderUniversalSearch(query);
+  clearTimeout(searchTimer);
+  serverSearch = { query, rooms: [], messages: [], error: "" };
+  if (query.length >= 2) searchTimer = setTimeout(() => send({ t: "search", query }), 180);
+};
 $("navSearch").onkeydown = e => {
-  const buttons = [...$("list").querySelectorAll(".ch")];
-  if (!buttons.length) return;
+  const buttons = [...$("searchResults").querySelectorAll('button[role="option"]')];
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     e.preventDefault();
     const i = buttons.indexOf(document.activeElement);
     const next = e.key === "ArrowDown" ? Math.min(i + 1, buttons.length - 1) : Math.max(i - 1, 0);
-    buttons[next < 0 ? 0 : next].focus();
+    if (buttons.length) buttons[next < 0 ? 0 : next].focus();
   } else if (e.key === "Enter") {
     e.preventDefault();
-    buttons[0].click();
+    if (buttons.length) activateSearchResult(buttons[0]);
   } else if (e.key === "Escape") {
-    e.target.value = ""; list();
+    e.target.value = ""; serverSearch = { query: "", rooms: [], messages: [], error: "" }; hideUniversalSearch(); list();
   }
+};
+$("searchResults").onkeydown = e => {
+  const buttons = [...$("searchResults").querySelectorAll('button[role="option"]')];
+  const index = buttons.indexOf(e.target.closest("button[role=option]"));
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    const next = e.key === "ArrowDown" ? Math.min(index + 1, buttons.length - 1) : Math.max(index - 1, 0);
+    if (buttons.length) buttons[next].focus();
+  } else if (e.key === "Escape") {
+    e.preventDefault(); hideUniversalSearch(); $("navSearch").focus();
+  }
+};
+$("searchResults").onfocusout = e => {
+  if (!$("searchResults").contains(e.relatedTarget) && e.relatedTarget !== $("navSearch")) hideUniversalSearch();
 };
 function createRoom() {
   const nm = (nrVal || "").trim().replace(/\s+/g, " ").slice(0, 24);
@@ -1881,17 +2217,62 @@ $("mic").onclick = e => {
 };
 $("deaf").onclick = toggleDeaf;
 $("leave").onclick = leave;
-let lastType = 0;
+let lastType = 0, mentionStart = -1;
+function renderMentionSuggestions() {
+  const input = $("in"), cursor = input.selectionStart, before = input.value.slice(0, cursor);
+  const match = before.match(/(?:^|\s)@([^\s@]*)$/);
+  const panel = $("mentionList");
+  if (!match || !room) { panel.hidden = true; input.setAttribute("aria-expanded", "false"); return; }
+  mentionStart = cursor - match[1].length - 1;
+  const term = match[1].toLocaleLowerCase("tr");
+  const normalize = value => String(value).replace(/[\s_-]+/g, "").toLocaleLowerCase("tr");
+  const options = [{ label: "everyone", token: "everyone", detail: "Bu kanaldaki herkes" }];
+  const membersHere = RS[room] || [];
+  [["owner", "Sahip"], ["moderator", "Moderatör"], ["member", "Üye"]].forEach(([token, label]) => {
+    if (membersHere.some(user => user.role === token)) options.push({ label: token, token, detail: "@" + label + " rolü" });
+  });
+  membersHere.filter(user => user.id !== me.id && !isBlocked(user.code)).forEach(user => {
+    const token = String(user.name || "").trim().replace(/\s+/g, "_").slice(0, 24);
+    if (token) options.push({ label: user.name, token, detail: "Kişi" });
+  });
+  const filtered = options.filter(option => normalize(option.token).startsWith(normalize(term))).slice(0, 8);
+  if (!filtered.length) { panel.hidden = true; input.setAttribute("aria-expanded", "false"); return; }
+  panel.innerHTML = filtered.map(option => `<button type="button" role="option" data-mention-token="${esc(option.token)}">@${esc(option.label)} <small>${esc(option.detail)}</small></button>`).join("");
+  panel.hidden = false; input.setAttribute("aria-expanded", "true");
+}
+$("mentionList").onclick = e => {
+  const option = e.target.closest("[data-mention-token]");
+  if (!option) return;
+  const input = $("in"), cursor = input.selectionStart;
+  input.value = input.value.slice(0, mentionStart) + "@" + option.dataset.mentionToken + " " + input.value.slice(cursor);
+  input.setSelectionRange(mentionStart + option.dataset.mentionToken.length + 2, mentionStart + option.dataset.mentionToken.length + 2);
+  $("mentionList").hidden = true; input.setAttribute("aria-expanded", "false"); input.focus(); saveRoomDraft();
+};
+$("mentionList").onkeydown = e => {
+  const options = [...$("mentionList").querySelectorAll("button")], current = options.indexOf(e.target.closest("button"));
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    const next = e.key === "ArrowDown" ? Math.min(current + 1, options.length - 1) : Math.max(current - 1, 0);
+    if (options.length) options[next].focus();
+  } else if (e.key === "Escape") { $("mentionList").hidden = true; $("in").setAttribute("aria-expanded", "false"); $("in").focus(); }
+};
 $("in").oninput = () => {
+  saveRoomDraft();
+  renderMentionSuggestions();
   const n = Date.now();
   if (room && n - lastType > 2500) { lastType = n; send({ t: "typing" }); }
 };
 $("in").onkeydown = e => {
+  const suggestions = [...$("mentionList").querySelectorAll("button")];
+  if (!$("mentionList").hidden && e.key === "ArrowDown" && suggestions.length) { e.preventDefault(); suggestions[0].focus(); return; }
+  if (!$("mentionList").hidden && e.key === "Escape") { $("mentionList").hidden = true; e.target.setAttribute("aria-expanded", "false"); return; }
+  if (e.key === "Enter" && !$("mentionList").hidden && suggestions.length) { e.preventDefault(); suggestions[0].click(); return; }
   if (e.key === "Enter" && e.target.value.trim() && room) {
     const text = e.target.value.trim();
     const rep = replyTo ? { name: replyTo.name, text: String(replyTo.text).slice(0, 120), uid: replyTo.uid || "", sid: replyTo.sid || "" } : null;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return toast("Bağlantı yok; taslağın bu cihazda saklandı.");
     send(rep ? { t: "chat", text, reply: rep } : { t: "chat", text });
-    e.target.value = ""; replyTo = null; $("repbar").hidden = true;
+    e.target.value = ""; saveRoomDraft(); replyTo = null; $("repbar").hidden = true; $("mentionList").hidden = true;
   }
 };
 $("fileBtn").onclick = () => {
@@ -1918,6 +2299,12 @@ $("fileInput").onchange = async e => {
 document.addEventListener("keydown", e => {
   const t = e.target;
   const typing = t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable);
+  if (e.ctrlKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === "k") {
+    e.preventDefault(); hideUniversalSearch(); $("navSearch").focus(); $("navSearch").select(); return;
+  }
+  if (e.key === "/" && !typing && !e.ctrlKey && !e.altKey && !e.metaKey) {
+    e.preventDefault(); $("navSearch").focus(); return;
+  }
   if (e.ctrlKey && !e.altKey && !e.metaKey && /^Digit[1-9]$/.test(e.code) && !typing) {
     const r = ROOMS[+e.code.slice(5) - 1];
     if (r) { e.preventDefault(); join(r); }
@@ -1932,6 +2319,15 @@ document.addEventListener("keydown", e => {
 });
 // ===== Sohbet: yanıtla, sil, ara, istatistik =====
 $("msgs").onclick = e => {
+  const thread = e.target.closest("[data-thread]");
+  if (thread) { openThread(msgs.find(item => item.mid === thread.dataset.thread)); return; }
+  const reaction = e.target.closest("[data-react]");
+  if (reaction) {
+    send({ t: "chat-react", mid: reaction.dataset.mid, emoji: reaction.dataset.react });
+    const picker = reaction.closest("details");
+    if (picker) picker.open = false;
+    return;
+  }
   const edit = e.target.closest("[data-edit]");
   if (edit) {
     const message = msgs.find(item => item.mid === edit.dataset.edit);
@@ -1954,6 +2350,21 @@ $("msgs").onclick = e => {
   if (rep) {
     const m = msgs[+rep.dataset.rep];
     if (m) { replyTo = m; $("repTxt").textContent = m.name + ": " + String(m.text).slice(0, 70); $("repbar").hidden = false; $("in").focus(); }
+  }
+};
+$("threadClose").onclick = closeThread;
+$("threadSend").onclick = sendThreadReply;
+$("threadInput").oninput = saveThreadDraft;
+$("threadInput").onkeydown = e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendThreadReply(); }
+  else if (e.key === "Escape") closeThread();
+};
+$("threadMessages").onclick = e => {
+  const reaction = e.target.closest("[data-thread-react]");
+  if (reaction) {
+    send({ t: "chat-react", mid: reaction.dataset.mid, emoji: reaction.dataset.threadReact });
+    const picker = reaction.closest("details");
+    if (picker) picker.open = false;
   }
 };
 $("repX").onclick = () => { replyTo = null; $("repbar").hidden = true; };
@@ -1991,7 +2402,10 @@ function renderStats(rows) {
   }
   b.hidden = false;
 }
-$("chatToggle").onclick = () => $("chatP").classList.toggle("open");
+$("chatToggle").onclick = () => {
+  $("chatP").classList.toggle("open");
+  if (room && isReadingRoom(room)) markRoomRead(room);
+};
 async function start() {
   await restoreAccount();
   const n = $("nm").value.trim(); if (!n && !AUTH_USER) return $("nm").focus();
@@ -2082,7 +2496,7 @@ icons();
 
 
 // ===== Ayarlar, mikrofon hattı, sesler =====
-const DEF = { mic: "", spk: "", ns: true, echo: true, agc: false, gate: 0, gateMode: "auto", hp: "", remote: false, vol: 100, ptt: false, pttKey: "Space", pttLock: false, cam: "", music: false, pttCode: null, pttLabel: "", afk: false, noti: true, deskNoti: false, preset: "", theme: "dark", accent: "#ff5c93",
+const DEF = { mic: "", spk: "", ns: true, echo: true, agc: false, gate: 0, gateMode: "auto", hp: "", remote: false, vol: 100, ptt: false, pttKey: "Space", pttLock: false, cam: "", music: false, pttCode: null, pttLabel: "", afk: false, noti: true, deskNoti: false, notifyAllMessages: false, notifyMentions: true, notifyRoles: true, notifyEveryone: false, preset: "", theme: "dark", accent: "#ff5c93",
   shortcuts: { mute: "", chat: "Control+KeyM", settings: "Control+Comma", notifications: "Control+KeyN" },
   // Arka plan
   bgType: "none", bgImage: "", bgBlur: 0, bgDark: 0, bgPerf: false,
@@ -2495,6 +2909,10 @@ function syncSet() {
   const pl = $("sPttLock"); if (pl) pl.checked = !!S.pttLock;
   $("sAfk").checked = !!S.afk;
   $("sDesk").checked = !!S.deskNoti;
+  $("sNotifyAllMessages").checked = !!S.notifyAllMessages;
+  $("sNotifyMentions").checked = S.notifyMentions !== false;
+  $("sNotifyRoles").checked = S.notifyRoles !== false;
+  $("sNotifyEveryone").checked = !!S.notifyEveryone;
   const syncChoice = (id, value) => $(id).querySelectorAll("button").forEach(b => {
     const selected = b.dataset.v === value;
     b.classList.toggle("on", selected);
@@ -2536,7 +2954,7 @@ const closeSet = () => { $("set").hidden = true; };
 document.querySelectorAll(".gear").forEach(b => b.onclick = openSet);
 $("sx").onclick = closeSet;
 $("set").onclick = e => { if (e.target.id === "set") closeSet(); };
-document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSet(); $("fr").hidden = true; $("chatP").classList.remove("open"); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSet(); $("fr").hidden = true; $("chatP").classList.remove("open"); hideUniversalSearch(); closeThread(); } });
 $("sMic").onchange = async e => { S.mic = e.target.value; saveS(); try { await mic(); } catch (error) { toast("Mikrofon başlatılamadı: " + error.message); } };
 $("sSpk").onchange = e => { S.spk = e.target.value; saveS(); Object.values(peers).forEach(p => p.a.setSinkId && p.a.setSinkId(S.spk).catch(error => toast("Hoparlör değiştirilemedi: " + error.message))); };
 [["sNs", "ns"], ["sEcho", "echo"], ["sAgc", "agc"]].forEach(([id, k]) => $(id).onchange = async e => { S[k] = e.target.checked; saveS(); if (k === "agc" && S.agc) toast("AGC açıkken Windows mikrofonunu kısabilir. Discord gibi çalışmaz. Kapatmanı öneririm."); try { await mic(); } catch (error) { toast("Ses ayarı uygulanamadı: " + error.message); } });
@@ -2554,6 +2972,8 @@ $("sDesk").onchange = async e => {
     try { await Notification.requestPermission(); } catch {}
   }
 };
+[["sNotifyAllMessages", "notifyAllMessages"], ["sNotifyMentions", "notifyMentions"], ["sNotifyRoles", "notifyRoles"], ["sNotifyEveryone", "notifyEveryone"]]
+  .forEach(([id, key]) => $(id).onchange = event => { S[key] = event.target.checked; saveS(); });
 // ===== Windows açılışında başlat (yalnızca masaüstü uygulaması) =====
 (function () {
   const a = $("sAuto");
@@ -2769,13 +3189,21 @@ function openDM(code, name) {
   $("dmPrivacy").hidden = false;
   $("dmPrivacy").textContent = AUTH_USER ? "Uçtan uca şifreleme etkin değil." : "Hesapsız eski DM'ler şifrelenmez ve geçicidir.";
   if (dmTypingT) clearTimeout(dmTypingT);
-  $("dmIn").value = "";
+  $("dmIn").value = loadDMDraft(code);
   $("dmMsgs").innerHTML = '<p class="st" style="text-align:center;padding:40px 0">Mesajlar yükleniyor…</p>';
   $("dmBox").hidden = false;
   send({ t: "dm-hist", to: code });
   $("dmIn").focus();
 }
 function closeDM() { $("dmBox").hidden = true; dmPeer = null; if (dmTypingT) clearTimeout(dmTypingT); document.querySelectorAll(".react-picker,.emoji-picker,.gif-picker").forEach(p => p.remove()); }
+const dmDraftKey = code => "chiz-dm-draft:" + CODE + ":" + encodeURIComponent(String(code || ""));
+function saveDMDraft() {
+  if (!dmPeer) return;
+  try { localStorage.setItem(dmDraftKey(dmPeer.code), $("dmIn").value.slice(0, 500)); } catch {}
+}
+function loadDMDraft(code) {
+  try { return localStorage.getItem(dmDraftKey(code)) || ""; } catch { return ""; }
+}
 async function encryptDM(text) {
   if (!dmPeer || !AUTH_USER || !DM_PRIVATE_KEY || !dmPeer.publicKey) throw new Error("Bu sohbette uçtan uca şifreleme anahtarı kullanılamıyor.");
   return window.ChizCrypto.encryptText(text, CODE, dmPeer.code, AUTH_USER.publicKey, dmPeer.publicKey);
@@ -2864,6 +3292,7 @@ $("dmSend").onclick = sendDM;
 $("dmIn").onkeydown = e => { if (e.key === "Enter" && e.target.value.trim()) sendDM(); };
 $("dmIn").oninput = () => {
   if (!dmPeer) return;
+  saveDMDraft();
   send({ t: "dm-typing", to: dmPeer.code });
 };
 // Emoji picker butonu
@@ -2879,13 +3308,13 @@ async function sendDM() {
     try {
       const cipher = await encryptDM(txt);
       dmMsgs.push({ from: CODE, text: txt, mid: "temp_" + Date.now(), time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) });
-      $("dmIn").value = ""; renderDM();
+      $("dmIn").value = ""; saveDMDraft(); renderDM();
       send({ t: "dm", to: dmPeer.code, cipher });
     } catch (error) { toast(error.message); }
     return;
   }
   dmMsgs.push({ from: CODE, text: txt, time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }), legacy: true });
-  $("dmIn").value = ""; renderDM(); send({ t: "dm", to: dmPeer.code, text: txt });
+  $("dmIn").value = ""; saveDMDraft(); renderDM(); send({ t: "dm", to: dmPeer.code, text: txt });
 }
 async function onDM(m) {
   if (isBlocked(m.from)) return;
