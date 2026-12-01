@@ -54,8 +54,8 @@ test("message pinning has server protocol, panel, search, and renderer actions",
 });
 
 test("feature release metadata is updated", () => {
-  assert.equal(pkg.version, "0.8.0");
-  assert.match(releases.title, /0\.8\.0/);
+  assert.equal(pkg.version, "0.9.0");
+  assert.match(releases.title, /0\.9\.0/);
   assert.ok(releases.highlights.length >= 5);
 });
 
@@ -67,11 +67,12 @@ test("public chat persistence is bounded and direct messages remain memory-only"
   assert.doesNotMatch(server, /persistDM|persistDm/);
 });
 
-test("private group calls use unguessable expiring bearer links and owner-only kick", () => {
+test("private group calls use unguessable expiring bearer links and room-role kick authorization", () => {
   assert.match(server, /randomBytes\(24\)\.toString\("hex"\)/);
   assert.match(server, /expiresAt: Date\.now\(\) \+ 24 \* 3600e3/);
   assert.match(server, /members\(call\.room\)\.length >= 8/);
-  assert.match(server, /roomOwners\.get\(c\.room\) === c\.id/);
+  assert.match(server, /roomOwners\.get\(room\) === c\.id/);
+  assert.match(server, /m\.t === "room-kick" && c\.room && canModerate\(c, c\.room\)/);
   assert.match(html, /#call\\\/\(\[a-f0-9\]\{48\}\)/);
   assert.match(html, /groupCallBtn/);
 });
@@ -80,8 +81,14 @@ test("PWA caches only its static shell and offers install on supported browsers"
   const sw = fs.readFileSync(path.join(root, "public", "sw.js"), "utf8");
   assert.match(html, /beforeinstallprompt/);
   assert.match(html, /window\.isSecureContext/);
+  assert.match(sw, /"\/crypto\.js"/);
   assert.match(sw, /url\.pathname\.startsWith\("\/api\/"\)/);
   assert.match(sw, /!SHELL\.has\(url\.pathname\)/);
+});
+
+test("user-provided chat text and attachment names render as text, not markup", () => {
+  assert.match(html, /function renderMsg\(text\)[\s\S]*return esc\(t\)/);
+  assert.match(html, /link\.textContent = "📎 " \+ message\.file\.name/);
 });
 
 test("reports are message-bound, capped, retained, and never exposed through an API", () => {

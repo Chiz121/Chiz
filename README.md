@@ -21,6 +21,10 @@ Chiz, arkadaşlarınla sesli odalarda buluşmanı sağlayan bir web ve Windows m
 - **Ses odaları:** Oda listesi, üye ve konuşma göstergeleri, mikrofonu kapatma ve dinlemeyi kesme. Sunucuda Genel sohbet, Oyun sesi, Sessiz çalışma ve Film gecesi odaları tanımlıdır; kullanıcılar geçici odalar da oluşturabilir.
 - **Oda sohbeti:** Mesaj gönderme, yanıtlama, silme, yazıyor göstergesi, geçmişte arama ve oda konuşma istatistikleri. Herkese açık oda geçmişi sunucuda en fazla 100 mesaj/oda ve 30 gün sınırıyla saklanır.
 - **Arkadaşlar ve doğrudan mesajlar:** Chiz koduyla arkadaş ekleme, istekleri yönetme, çevrimiçi durumunu ve bulunduğu odayı görme, davet gönderme ve bire bir mesajlaşma. Doğrudan mesajlarda emoji tepkileri bulunur.
+- **Hesaplar ve eşitleme:** İsteğe bağlı yerel kullanıcı adı/parola hesabı; arkadaş kodu, profil ve ayarlar oturum açılan cihazlar arasında eşitlenir. Parolalar scrypt ile hash'lenir; e-posta teslimatı veya harici OAuth yoktur.
+- **Şifreli DM ve kurtarma:** Oturum açmış, birbirini arkadaş olarak eklemiş hesaplar arasındaki yeni DM'ler Web Crypto RSA-OAEP/AES-GCM ile istemcide şifrelenir. Özel kurtarma parolası, dışa aktarılabilir anahtar yedeğini açar; bu parola sunucuya gönderilmez.
+- **Oda dosyaları:** Açık odalarda oturum açmış kullanıcılar en fazla 5 MB PNG/JPEG/WebP, PDF veya TXT paylaşabilir. Dosya adı ve içerik imzası doğrulanır; indirme aynı odaya katılmış oturum ister.
+- **Oda rolleri ve mesaj yönetimi:** Kullanıcı tarafından oluşturulan odalarda sahip/moderatör/üye rolleri ve sunucu tarafı yetki denetimi; oda ve DM mesajları için süre sınırı içinde düzenleme/silme.
 - **Grup aramaları:** 24 saat geçerli, tahmin edilmesi güç davet bağlantılarıyla en fazla 8 kişilik özel WebRTC araması. Bağlantıya sahip olan herkes katılabilir.
 - **Güvenlik araçları:** Kullanıcıyı bu cihazda engelleme, oda mesajı/kullanıcısı raporlama ve özel oda oluşturucusunun katılımcı çıkarabilmesi.
 - **Mobil ve PWA:** Mobil uyumlu arayüz ve HTTPS/localhost üzerinde yüklenebilir uygulama kabuğu. Çevrimdışıyken arayüz açılabilir; sohbet ve aramalar için ağ bağlantısı gerekir.
@@ -37,7 +41,7 @@ Chiz, arkadaşlarınla sesli odalarda buluşmanı sağlayan bir web ve Windows m
 1. `server.js`, `public/` içindeki istemci dosyalarını HTTP üzerinden sunar ve WebSocket bağlantılarını yönetir.
 2. İstemci WebSocket üzerinden oda durumunu, sohbeti, arkadaş etkinliklerini ve WebRTC bağlantısı için sinyalleşme iletilerini taşır.
 3. Oda sesleri, kamera ve ekran akışları WebRTC ile eşler arasında aktarılır. Sunucu bağlantı kurulumuna aracılık eder; uygun bir doğrudan bağlantı kurulamayan ağlarda TURN aktarıcısı gerekebilir.
-4. Herkese açık oda geçmişi ve raporlar Node sunucusunun veri dizinine JSON dosyaları olarak yazılır. Electron kabuğu (`main.js`), yapılandırılmış bir web sunucusunu açar. Yerel geliştirme seçeneği etkinleştirildiğinde aynı süreçte `server.js`'i başlatır.
+4. Hesaplar, oturumlar, arkadaş/profil verileri, genel oda geçmişi, raporlar ve yerel dosya paylaşımı `CHIZ_DATA_DIR` altına yazılır. Electron kabuğu (`main.js`), yapılandırılmış bir web sunucusunu açar. Yerel geliştirme seçeneği etkinleştirildiğinde aynı süreçte `server.js`'i başlatır.
 
 Bu mimari merkezi bir medya sunucusu veya veritabanı kullanmaz; medya eşler arasıdır, metin ve sinyalleşme uygulama sunucusundan geçer.
 
@@ -87,7 +91,7 @@ CHIZ_LOCAL=1 npm run desktop
 | `CHIZ_LOCAL=1` | Electron'u yapılandırılmış uzak adres yerine yerel sunucuyla başlatır. |
 | `ICE_SERVERS` | Sunucunun WebRTC istemcilerine ilettiği ICE sunucularının JSON dizisi; TURN eklemek için kullanılır. |
 | `CHIZ_NO_BROWSER=1` | Windows'ta `npm start` sırasında tarayıcının otomatik açılmasını kapatır. |
-| `CHIZ_DATA_DIR` | Arkadaş/istatistik, herkese açık sohbet geçmişi ve rapor dosyaları için veri dizini; varsayılan proje dizinidir. Kalıcılık için bu yolu sağlayıcının kalıcı diskine yönlendirin. |
+| `CHIZ_DATA_DIR` | Hesap/oturum, arkadaş/istatistik, herkese açık sohbet geçmişi, rapor ve dosyalar için veri dizini; varsayılan proje dizinidir. Kalıcılık için bu yolu sağlayıcının kalıcı ve erişimi korunan diskine yönlendirin. |
 | `app-config.json` | Masaüstü uygulamasının varsayılan `serverUrl` adresi. Kendi sunucunuza bağlanmak için bu adresi değiştirin veya `CHIZ_URL` kullanın. |
 
 Örnek TURN ayarı (değerleri kendi TURN sağlayıcınızdan alın):
@@ -111,13 +115,17 @@ TURN kimlik bilgilerini herkese açık depoya veya istemci koduna koymayın. `IC
 
 - Genel ve kullanıcıların oluşturduğu açık oda mesajları `chiz-chat.json` dosyasında oda başına son 100 mesaj ve 30 günle sınırlı tutulur. Bu odalar herkese açıktır; odaya katılabilen herkes geçmişi okuyabilir. İstemci ayrıca son 50 mesajı `localStorage`'da önbelleğe alır.
 - Bire bir mesaj geçmişi sunucu belleğinde kalır; kalıcı dosyaya veya PWA önbelleğine yazılmaz. Özel grup çağrısı mesajları yalnızca çağrı süresince bellekte tutulur; davetler `chiz-groups.json` içinde en fazla 24 saat saklanan taşıyıcı sırlardır. Sunucu yeniden başlatılsa da bağlantı süresi dolana dek geçerlidir; bağlantıya sahip olan herkes katılabilir.
+- Hesaplar, scrypt parola hash'leri ve hash'lenmiş oturum belirteçleri `chiz-accounts.json` içinde tutulur. Oturum çerezi HttpOnly/SameSite=Lax'tır; HTTPS'de Secure olur. Yazma API'leri aynı kaynak ve özel istek başlığını, WebSocket de Origin başlığını doğrular. Profil ayarları 300 KB ile sınırlıdır. İnternet dağıtımında HTTPS ve özgün Host/`X-Forwarded-Proto` başlıklarını koruyan bir ters vekil gerekir. Hesap parolası sıfırlama, e-posta, OAuth ve hesap silme MVP'de yoktur.
+- Yeni E2EE DM'ler yalnızca iki hesabın arkadaş olduğu ve şifreleme anahtarlarının kurulduğu durumda gönderilir. Özel anahtar, kullanıcı kurtarma parolasından PBKDF2 ile türetilen anahtarla AES-GCM kullanılarak istemcide şifrelenir; mesaj anahtarı AES-GCM, anahtar zarfları RSA-OAEP kullanır. Sunucu mesaj içeriğini veya özel anahtarı görmez ancak hesap/kod, alıcı, zaman ve trafik metaverisini görür. Bu MVP'de anahtar parmak izi karşılaştırması/şeffaflık yoktur; sunucu işletmecisi veya ele geçirilmiş web sunucusu açık anahtarı ya da istemci kodunu değiştirebilir. Bu nedenle aktif sunucu saldırılarına karşı koruma sağlamaz. Kurtarma parolasını kaybedersen özel anahtar yedeği açılamaz; sunucu tarafından sıfırlama ya da parola kurtarma yoktur. Yedek sunucuda şifreli saklanır; yedek/parola için ayrıca çevrimdışı güvenli kopya tut.
+- Eski anonim/şifresiz DM'ler E2EE'ye dönüştürülemez. Uygulama bunları geçmişte şifresiz olarak uyarır; mevcut DM geçmişi sunucu belleğindedir ve yeniden başlatmada kaybolur. Anonim, E2EE anahtarı olmayan veya hesap kullanmayan kişilerle yeni mesajlar da eski şifresiz ve geçici yolu kullanır.
+- `chiz-files/` altındaki dosyalar hesap başına 200, sunucu başına 1000 dosya ve dosya başına 5 MB sınırına tabidir; hesap başına dakikada en fazla 10 dosya yüklenebilir ve dosyalar 30 gün sonra temizlenir. İzin verilen türler PNG/JPEG/WebP/PDF/TXT'tir; içerik yapısı doğrulanır, indirme yalnızca oturum açmış ve ilgili açık odaya bağlı istemciye verilir. Bu yerel disk MVP'sinde virüs tarama, nesne depolama, yedekleme ve çoklu sunucu paylaşımı yoktur; saklama için kalıcı disk gereklidir.
 - Raporlar `chiz-reports.json` dosyasında en fazla 30 gün/1000 kayıtla tutulur; rapor edilen mesaj metni rapor kaydına eklenir ve uygulamada bir moderatör paneli yoktur. Raporlara yalnızca sunucu dosya sistemine erişen sunucu işletmecisi ulaşabilir. Rapor gönderen kodu bağlantıdaki istemciden gelir ve doğrulanmış hesap kimliği değildir.
 - Engelleme listesi yalnızca o tarayıcı/cihazın `localStorage` alanındadır; engellenen kişinin oda metni, DM'i, arkadaş kartı ve sesi bu cihazda gizlenir. Başka cihazlara eşitlenmez.
-- Mevcut Chiz kodları parola veya kimlik doğrulama değildir; kullanıcı adı/kod istemci tarafından seçilebilir. Bu nedenle kodu özel veri erişimini yetkilendirmek için kullanmayın. Özel grup davetindeki rastgele sır taşıyıcı yetkisidir; gizli tutun ve istemediğiniz kişilerle paylaşmayın.
+- Henüz hesaba bağlanmamış eski Chiz kodları parola veya kimlik doğrulama değildir; istemcide seçilebilir ve ilk hesap kaydı bunları bağlayabilir. Eski kod sahipliği doğrulanamaz; kodu özel veri erişimi için kimlik kanıtı saymayın. Hesap kodu bir kez hesaba bağlandıktan sonra sunucu tarafından doğrulanır. Özel grup davetindeki rastgele sır taşıyıcı yetkisidir; gizli tutun ve istemediğiniz kişilerle paylaşmayın.
 - Arkadaş listeleri, istekler, ad/profil önbelleği ve konuşma istatistikleri veri dizinindeki `chiz-friends.json` dosyasına yazılır. Bu dosya kullanıcıya özel/duyarlı bilgi içerebilir; erişimini koruyun ve depolama yedeklemesi/sürekliliğini barındırma sağlayıcınızla ayrıca doğrulayın. Geçici dosya sistemli barındırmada `CHIZ_DATA_DIR` kalıcı diske yönlendirilmezse dosyaların kalıcılığı garanti edilmez.
-- Geçici odalarda oluşturucu, bağlı kaldığı sürece katılımcı çıkarabilir; oluşturucu ayrılırsa yetki bağlı bir katılımcıya geçer. Sabit odalarda sunucu tarafı yönetici/rol sistemi yoktur. Rapor sınırı bağlantı başınadır.
+- Kullanıcıların oluşturduğu odalarda sahibi, hesapla oturum açmış oda üyelerine moderatör rolü verebilir; sahibi/moderatör sunucu tarafında katılımcı çıkarabilir. Üyeler yalnızca kendi mesajlarını düzenleyebilir (15 dakika) veya silebilir (1 saat); moderatörler mesaj silebilir ve pin yönetebilir. Sabit sistem odalarında önceden atanmış bir sahip/moderatör yoktur; mesaj sahibi kendi mesajını pinleyebilir.
 - Ses ve canlı yayınlar varsayılan olarak WebRTC eşler arası bağlantısıyla taşınır; başarısız/uygunsuz doğrudan bağlantılarda TURN trafiği aktarabilir. Oda metinleri, arkadaş işlemleri ve bağlantı sinyalleşmesi uygulama sunucusundan geçer.
-- Uygulama uçtan uca şifreleme veya sunucuya karşı mahremiyet garantisi sunmaz. Sunucuya ve TURN sağlayıcısına güven varsayımlarını göz önünde bulundurun; hassas bilgi paylaşmayın.
+- E2EE yalnızca yukarıda belirtilen, anahtarları kurulmuş hesap DM'leri içindir; oda sohbeti, dosyalar, ses/video ve eski anonim DM'ler uçtan uca şifrelenmez. Sunucu ve TURN sağlayıcısına ilişkin güven varsayımlarını göz önünde bulundurun.
 - Tarayıcıdaki bazı ayarlar ve kimlik/arkadaş kodu `localStorage`'da tutulur; tarayıcı verilerini temizlemek bu istemci tarafı verileri sıfırlayabilir.
 - `npm start` ile çalıştırılan yerel Node sunucusu HTTPS'i kendisi yapılandırmaz. İnternet erişimi için HTTPS sonlandıran bir ters vekil veya bunu sağlayan bir barındırma hizmeti gerekir.
 
@@ -127,7 +135,7 @@ TURN kimlik bilgilerini herkese açık depoya veya istemci koduna koymayın. `IC
 npm test
 ```
 
-Test komutu Node.js yerleşik test çalıştırıcısıyla (`node --test`) `tests/` altındaki testleri çalıştırır. Regresyon testleri ekran paylaşımını, profil fotoğrafı yedeğini, sunucu yeniden başlatıldığında herkese açık sohbet geçmişini, grup davetlerini, raporlamayı ve oda yöneticisi davranışını kapsar; tüm tarayıcı ve ağ kombinasyonları için uçtan uca test değildir.
+Test komutu Node.js yerleşik test çalıştırıcısıyla (`node --test`) `tests/` altındaki testleri çalıştırır. Regresyon kapsamı scrypt/CSRF/origin oturumlarını, hesap ve profil kalıcılığını, E2EE anahtar yedeği ve mesaj gidiş-dönüşünü, sunucu tarafı oda yetkilerini, dosya türü/erişim kontrollerini, XSS güvenli metin gösterimini ve mevcut sohbet/arama özelliklerini içerir; tüm tarayıcı ve ağ kombinasyonları için uçtan uca test değildir.
 
 ## Windows masaüstü paketi ve sürüm
 
@@ -149,13 +157,14 @@ Uygulamadaki sürüm bilgisi `package.json`'dan, sürüm notları `public/releas
 | `main.js` | Electron ana süreci: pencere, tepsi, izinler, ekran kaynağı seçimi ve güncelleyici. |
 | `public/index.html` | Web arayüzü, istemci mantığı, WebRTC, sohbet ve ayarlar. |
 | `public/preload.js` | Electron arayüzüyle sınırlı ve güvenli IPC köprüsü. |
+| `public/crypto.js` | Web Crypto tabanlı DM şifreleme ve kullanıcı denetimli kurtarma yedeği. |
 | `public/picker.html` | Electron'daki ekran/pencere kaynağı seçicisi. |
 | `public/sw.js`, `public/manifest.json` | PWA uygulama kabuğu önbelleği ve yükleme metadata'sı. |
 | `public/rnnoise/` | RNNoise/GTCRN ses işleme modülleri ve WASM dosyaları. |
 | `public/releases.json` | Arayüzde gösterilen sürüm notları. |
 | `app-config.json` | Electron istemcisi için varsayılan sunucu URL'si. |
 | `render.yaml` | Render Node web hizmeti yapılandırma tarifi. |
-| `tests/` | Node.js yerleşik test çalıştırıcısıyla çalışan regresyon testleri. |
+| `tests/` | Node.js yerleşik test çalıştırıcısıyla çalışan özellik ve güvenlik regresyon testleri. |
 | `scripts/fix-mic.ps1` | Electron'da sunulan Windows mikrofon sorun giderme betiği. |
 
 ## Lisans
