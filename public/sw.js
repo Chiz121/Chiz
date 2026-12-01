@@ -1,22 +1,27 @@
-/* Chiz Service Worker — basit cache stratejisi */
-const CACHE = "chiz-v3";
-const ASSETS = ["/", "/manifest.json", "/icon.png", "/icon-192.png", "/picker.html", "/rnnoise/index.js", "/rnnoise/workletProcessor.js", "/rnnoise/rnnoise.wasm", "/rnnoise/rnnoise_simd.wasm", "/rnnoise/gtcrn.wasm", "/rnnoise/gtcrn/workletProcessor.js"];
+/* Chiz service worker: cache only the offline app shell and static assets. */
+const CACHE = "chiz-v4";
+const ASSETS = [
+  "/", "/index.html", "/manifest.json", "/icon.png", "/icon-192.png", "/picker.html",
+  "/rnnoise/index.js", "/rnnoise/workletProcessor.js", "/rnnoise/rnnoise.wasm",
+  "/rnnoise/rnnoise_simd.wasm", "/rnnoise/gtcrn.wasm", "/rnnoise/gtcrn/workletProcessor.js"
+];
+const SHELL = new Set(ASSETS);
 
-self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
-self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+self.addEventListener("activate", event => {
+  event.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+    .then(() => self.clients.claim()));
 });
-self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
-  const url = new URL(e.request.url);
-  if (url.origin !== location.origin) return; // sadece lokal cache
-  e.respondWith(
-    fetch(e.request).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy));
-      return res;
-    }).catch(() => caches.match(e.request).then(r => r || Response.error()))
-  );
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== location.origin || url.pathname.startsWith("/api/") || !SHELL.has(url.pathname)) return;
+  event.respondWith(fetch(request).then(response => {
+    if (response.ok) caches.open(CACHE).then(cache => cache.put(request, response.clone()));
+    return response;
+  }).catch(async () => (await caches.match(request)) || Response.error()));
 });

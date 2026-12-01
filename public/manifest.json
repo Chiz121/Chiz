@@ -1,7 +1,8 @@
 {
   "name": "Chiz — Sesli Sohbet",
   "short_name": "Chiz",
-  "description": "Merkezsiz WebRTC sesli sohbet ve ekran paylaşımı",
+  "id": "/",
+  "description": "Arkadaşlarla WebRTC sesli sohbet, grup araması ve ekran paylaşımı",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#000000",

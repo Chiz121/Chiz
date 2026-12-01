@@ -349,8 +349,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .pcard h3{font-size:17px;font-weight:800;margin:0}
 .pcard .pcst{font-size:13px;color:var(--mut)}
 .pcard .pcroom{font-size:12px;padding:3px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
-.pcard .pcbtns{display:flex;gap:6px;margin-top:8px;width:100%}
-.pcard .pcbtns button{flex:1;padding:8px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--tx);font-size:12px;font-weight:700;transition:background .15s}
+.pcard .pcbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;width:100%}
+.pcard .pcbtns button{flex:1 1 36%;min-width:60px;padding:8px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--tx);font-size:12px;font-weight:700;transition:background .15s}
+.pcard .pcbtns #pcClose{flex:0 0 40px;min-width:40px}
 .pcard .pcbtns button:hover{background:var(--line)}
 .pcard .pcbtns button.prim{background:var(--acc);color:#fff;border-color:var(--acc)}
 .chd{display:flex;align-items:center;gap:6px;padding:14px 14px 6px}
@@ -804,6 +805,24 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 .shortcut-row>span{font-size:13px;font-weight:600}
 .shortcut-key{min-width:110px;padding:7px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:700;text-align:center}
 .shortcut-key.capturing{outline:2px solid var(--acc);color:var(--acc)}
+.hm-top .group-call{margin-left:auto;padding:8px 12px;border-radius:9px;background:var(--acc);color:#fff;font-weight:700}
+.about-links button{min-height:40px;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700}
+.about-links button:hover{border-color:var(--acc);color:var(--acc)}
+.call-share{display:none;padding:7px 10px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:700}
+.call-share.visible{display:block}
+@media (max-width:760px){
+  .app{height:100dvh;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .side{min-height:58px;max-height:30vh}
+  .main{min-height:0}
+  .top,.hm-top{padding:10px 12px;gap:4px;flex-wrap:wrap}
+  .stage{gap:10px;padding:8px 10px 100px}
+  .dock{bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px)}
+  .dock button{width:44px;height:44px}
+  .chat{padding-bottom:env(safe-area-inset-bottom,0px)}
+  .dmrow{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  .hm-top .group-call{margin-left:0}
+}
+@media (hover:none){.mact{opacity:1}}
 </style>
 </head>
 <body>
@@ -844,6 +863,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
     <div class="vpanel" id="vpanel">
       <div class="vcstat"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><div><b id="vcTitle">Ses kanal&#305;na kat&#305;l</b><span id="vcRoom">Ba&#287;l&#305; de&#287;ilsin</span></div></div>
       <div class="vctl">
+        <button class="call-share" id="callShare" title="Grup davet bağlantısını kopyala">Davet bağlantısı</button>
         <button id="snap" title="Ekran g&ouml;r&uuml;nt&uuml;s&uuml;" aria-label="Ekran g&ouml;r&uuml;nt&uuml;s&uuml;">&#128247;</button>
         <button id="cam" aria-pressed="false" aria-label="Kamera" title="Kamera"></button>
         <button id="share" aria-pressed="false" aria-label="Ekran payla&#351;" title="Ekran payla&#351;"></button>
@@ -860,7 +880,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
       <div class="hm-top"><h1>Arkada&#351;lar</h1>
         <button class="ht on" data-t="online">&#199;evrimi&#231;i</button><button class="ht" data-t="all">T&uuml;m&uuml;</button>
         <button class="ht" data-t="pending">Bekleyen<span class="cnt" id="htCnt" hidden>0</span></button>
-        <button class="ht add" data-t="add">Arkada&#351; ekle</button></div>
+        <button class="ht add" data-t="add">Arkada&#351; ekle</button><button class="group-call" id="groupCallBtn">Grup araması başlat</button></div>
       <div class="hm-body">
         <div id="hmList"></div>
         <div class="hadd" id="hmAdd" hidden>
@@ -1035,6 +1055,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
         <div><span>Sürüm</span><b>v<span id="aboutVersion" aria-live="polite">—</span></b></div>
       </div>
       <div class="about-links" aria-label="Proje bağlantıları">
+        <button id="installApp" hidden>Uygulamayı yükle</button>
         <a href="https://github.com/Chiz121/Chiz" target="_blank" rel="noopener noreferrer">GitHub projesi <span aria-hidden="true">↗</span></a>
         <a href="https://github.com/Chiz121/Chiz/issues" target="_blank" rel="noopener noreferrer">Geri bildirim gönder <span aria-hidden="true">↗</span></a>
       </div>
@@ -1076,6 +1097,9 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
     <div class="pcbtns">
       <button id="pcDm">💬 DM</button>
       <button id="pcInvite">📣 Davet et</button>
+      <button id="pcBlock">Engelle</button>
+      <button id="pcReport">Raporla</button>
+      <button id="pcKick">Odadan çıkar</button>
       <button id="pcClose">✕</button>
     </div>
   </div>
@@ -1101,8 +1125,8 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
   } catch (e) { console.warn("[Chiz] gürültü modülü yüklenemedi:", e); }
 </script>
 <script>
-// PWA: Service Worker registration
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
+// PWA: installable offline shell, only in secure contexts (HTTPS or localhost).
+if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(error => console.warn("[Chiz] service worker kaydedilemedi:", error));
 // Eski masaüstü sürümü (Node erişimli) için uyumluluk: köprü yoksa doğrudan IPC kullan
 if (!window.chizDesktop && window.require) {
   try {
@@ -1118,6 +1142,19 @@ if (!window.chizDesktop && window.require) {
   } catch {}
 }
 const $ = id => document.getElementById(id);
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPrompt = event;
+  $("installApp").hidden = false;
+});
+$("installApp").onclick = async () => {
+  if (!installPrompt) return;
+  try { await installPrompt.prompt(); }
+  catch (error) { console.warn("[Chiz] yükleme istemi açılamadı:", error); }
+  finally { installPrompt = null; $("installApp").hidden = true; }
+};
+window.addEventListener("appinstalled", () => { installPrompt = null; $("installApp").hidden = true; });
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const cols = ["#e8336f", "#2f7fd1", "#8a5cf5", "#e08a1e", "#1fa37a"];
 const col = n => cols[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % 5];
@@ -1129,6 +1166,27 @@ const I = {
 };
 let ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
 let ws, ac, me = { id: null, name: "" }, ROOMS = [], RS = {}, ONL = [], room = null, local = null, peers = {}, muted = false, deaf = false, msgs = [], localWatch = false;
+let groupToken = "", roomOwner = false, joiningGroup = false;
+let pendingGroupToken = (location.hash.match(/^#call\/([a-f0-9]{48})$/) || [])[1] || "";
+let rtcWarning = "";
+let BLOCKED = [];
+try { const stored = JSON.parse(localStorage.getItem("chiz-blocked") || "[]"); if (Array.isArray(stored)) BLOCKED = stored.filter(x => /^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(x)).slice(0, 500); } catch {}
+const isBlocked = code => !!code && BLOCKED.includes(code);
+function toggleBlock(code, name) {
+  if (!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code || "")) return toast("Bu kullanıcının engeli kod olmadan saklanamıyor.");
+  if (isBlocked(code)) BLOCKED = BLOCKED.filter(x => x !== code);
+  else BLOCKED = [...BLOCKED, code].slice(-500);
+  try { localStorage.setItem("chiz-blocked", JSON.stringify(BLOCKED)); } catch {}
+  if (dmPeer && dmPeer.code === code && isBlocked(code)) closeDM();
+  for (const user of Object.values(RS[room] || [])) {
+    if (user.code !== code) continue;
+    if (isBlocked(code)) peerVol[user.id] = 0;
+    else delete peerVol[user.id];
+  }
+  applyVol();
+  chat(); stage();
+  toast(isBlocked(code) ? name + " bu cihazda engellendi" : name + " engeli kaldırıldı");
+}
 const send = o => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
 // Kalıcı istemci kimliği: yeniden bağlanınca da "kendi mesajların" doğru görünür
 const SID = (() => { let s = ""; try { s = localStorage.getItem("chiz-sid") || ""; } catch {} if (!s) { s = Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.setItem("chiz-sid", s); } catch {} } return s; })();
@@ -1148,8 +1206,8 @@ const peerVol = {}; // per-peer volume: { id: 0-200 }
 const KEYNAME = c => c === "Space" ? "Boşluk" : c === "Enter" ? "Enter" : /^Key/.test(c) ? c.slice(3) : /^Digit/.test(c) ? c.slice(5) : c;
 let nrOpen = false, nrVal = "", pendingJoin = null, histShown = false, unread = 0;
 const histKey = r => "chiz-chat-" + r;
-function loadMsgs(r) { try { const a = JSON.parse(localStorage.getItem(histKey(r)) || "[]"); return Array.isArray(a) ? a.slice(-50) : []; } catch { return []; } }
-function saveMsgs(r) { try { localStorage.setItem(histKey(r), JSON.stringify(msgs.slice(-50))); } catch {} }
+function loadMsgs(r) { if (String(r).startsWith("Grup araması · ")) return []; try { const a = JSON.parse(localStorage.getItem(histKey(r)) || "[]"); return Array.isArray(a) ? a.slice(-50) : []; } catch { return []; } }
+function saveMsgs(r) { if (String(r).startsWith("Grup araması · ")) return; try { localStorage.setItem(histKey(r), JSON.stringify(msgs.slice(-50))); } catch {} }
 const canBuzz = () => S.noti !== false && !deaf && P.status !== "busy";
 function bumpUnread() { if (document.hasFocus() && !document.hidden) return; unread++; document.title = "(" + unread + ") Chiz"; }
 const clearUnread = () => { unread = 0; document.title = "Chiz"; };
@@ -1208,9 +1266,9 @@ const spk = '<svg class="ci" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/
   const onlineOnly = ONL.filter(u => !inVoice.has(u.id));
   const q = (($("navSearch") && $("navSearch").value) || "").trim().toLocaleLowerCase("tr");
   const visibleRooms = ROOMS.map((r, i) => ({ r, i })).filter(({ r }) => !q || r.toLocaleLowerCase("tr").includes(q));
-  const visibleOnline = onlineOnly.filter(u => !q || String(u.name || "").toLocaleLowerCase("tr").includes(q));
+  const visibleOnline = onlineOnly.filter(u => !isBlocked(u.code) && (!q || String(u.name || "").toLocaleLowerCase("tr").includes(q)));
   const roomHtml = visibleRooms.map(({ r, i }) =>
-    '<button class="ch ' + (r === room ? 'on' : '') + '" data-i="' + i + '" title="' + esc(r) + '">' + spk + '<span>' + esc(r) + '</span></button>' + (RS[r] || []).map(u => mini(u)).join('')).join('')
+    '<button class="ch ' + (r === room ? 'on' : '') + '" data-i="' + i + '" title="' + esc(r) + '">' + spk + '<span>' + esc(r) + '</span></button>' + (RS[r] || []).filter(u => !isBlocked(u.code)).map(u => mini(u)).join('')).join('');
   $("list").innerHTML = grp('SES KANALLARI', '<button class="gtool" data-nr="1" title="Oda olu&#351;tur" aria-label="Oda olu&#351;tur">+</button>')
     + (roomHtml || (q ? '<p class="hempty">Kanal sonucu yok.</p>' : ''))
     + (!q ? nr : '')
@@ -1231,7 +1289,9 @@ document.getElementById("list").addEventListener("contextmenu", e => {
   m.innerHTML = `<li data-act="prof"><svg><path d="M17 11h.01M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/></svg><span>Profil</span></li>
     <li data-act="mention"><svg><path d="M12 7v6h6"/><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span>Bahset</span></li>
     <li data-act="mute"><svg><path d="M15 11H9v6l5-3z"/><path d="M18 8v8M6 16h12"/></svg><span>${id === me.id ? (muted ? "Mikrofonu aç" : "Mikrofonu kapat") : peerVol[id] === 0 ? "Sesi aç" : "Sustur"}</span></li>
-    <li data-act="deaf"><svg><path d="M21 11V8a5 5 0 0 0-5-5H8a3 3 0 0 0 0 6h9v7a2 2 0 0 1-2 2h-2a2 2 0 0 1 0-4h5a3 3 0 0 0 0-6z"/></svg><span>${deaf ? "Sağırlaştırmayı kapat" : "Sağırlaştır"}</span></li>`;
+    <li data-act="deaf"><svg><path d="M21 11V8a5 5 0 0 0-5-5H8a3 3 0 0 0 0 6h9v7a2 2 0 0 1-2 2h-2a2 2 0 0 1 0-4h5a3 3 0 0 0 0-6z"/></svg><span>${deaf ? "Sağırlaştırmayı kapat" : "Sağırlaştır"}</span></li>
+    ${id !== me.id ? `<li data-act="block"><span>${isBlocked(u.code) ? "Engeli kaldır" : "Bu kişiyi engelle"}</span></li><li data-act="report"><span>Kullanıcıyı raporla</span></li>` : ""}
+    ${id !== me.id && roomOwner && room ? '<li data-act="kick"><span>Oda dışına çıkar</span></li>' : ""}`;
   m.dataset.target = id;
   m.style.opacity = "1"; m.style.transform = "scale(1)";
   const bounds = m.getBoundingClientRect();
@@ -1246,10 +1306,21 @@ document.getElementById("list").addEventListener("contextmenu", e => {
       else if (act === "mention") insertMention(uid);
       else if (act === "mute") toggleMute(uid);
       else if (act === "deaf") toggleDeaf(uid);
+      else if (act === "block") toggleBlock(u.code, u.name);
+      else if (act === "report") requestReport(uid);
+      else if (act === "kick") send({ t: "room-kick", id: uid });
       m.remove();
     };
   });
 });
+function requestReport(targetId, mid) {
+  if (!room) return toast("Kullanıcıyı raporlamak için önce aynı odaya katıl.");
+  const choice = prompt("Rapor nedeni seç:\n1 — Spam\n2 — Taciz\n3 — Uygunsuz içerik\n4 — Diğer", "1");
+  if (choice === null) return;
+  const reason = ({ "1": "spam", "2": "harassment", "3": "inappropriate", "4": "other" })[choice.trim()];
+  if (!reason) return toast("1–4 arasında bir neden seç.");
+  send({ t: "report", targetId, mid, reason });
+}
 window.addEventListener("click", e => { if (!e.target.closest(".cmenu")) { const m = document.querySelector(".cmenu"); if (m) m.remove(); } });
 function findUser(uid) {
   for (const members of Object.values(RS)) {
@@ -1316,7 +1387,7 @@ const vp = $("vpanel"), mc = $("memCount");
     const name = `<div class="member-info"><div class="nm">${userName}</div><span class="member-status">${STXT[stc(u)]}</span></div>`;
     return `<div class="member-row ${you && (muted || deaf) ? "muted" : ""}" data-id="${u.id}" style="--c:${ucol(u)}" title="${u.title ? esc(u.title) : ""}${u.statusMsg ? (u.title ? " · " : "") + esc(u.statusMsg) : ""}"><div class="av"><i data-tr="${trCls}"><span class="avatar-fallback">${initials}</span>${avatar ? `<img class="avatar-photo" src="${esc(avatar)}" alt="">` : ""}</i><b class="dot ${stc(u)}"></b></div>${name}${kinds[u.id] ? '<small class="stream-badge">YAYINDA</small>' : ""}</div>`;
   };
-  $("stage").innerHTML = m.map(card).join("");
+  $("stage").innerHTML = m.filter(u => !isBlocked(u.code)).map(card).join("");
   $("stage").querySelectorAll(".member-row").forEach(member => member.classList.toggle("talk", talkNow.has(member.dataset.id)));
   syncAvatarImages($("stage"));
   applyNameStyle(); applyTalkRing();
@@ -1334,10 +1405,10 @@ function syncAvatarImages(root) {
 function chat() {
   const own = m => m.sid === SID || m.uid === me.id;
   const q = (($("cSearch") && $("cSearch").value) || "").trim().toLowerCase();
-  const list = msgs.map((m, i) => ({ m, i })).filter(({ m }) => !q || String(m.text || "").toLowerCase().includes(q));
+  const list = msgs.map((m, i) => ({ m, i })).filter(({ m }) => !isBlocked(m.code) && (!q || String(m.text || "").toLowerCase().includes(q)));
   const div = (!q && histShown && msgs.length) ? '<div class="hdiv">Yerel geçmiş</div>' : "";
   $("msgs").innerHTML = div + list.map(({ m, i }) =>
-    `<div class="m ${own(m) ? "own" : ""} ${pinnedMids.has(String(m.mid)) ? "pinned" : ""}" data-mid="${esc(m.mid || "")}"><div class="ma" ${bg(cu(m))}>${safeImg(cu(m).avatar) ? "" : esc(m.name[0] || "?")}</div><div><b>${esc(m.name)}</b><span>${esc(m.time)}</span>${m.reply ? `<div class="rep"><b>${esc(m.reply.name)}</b><p>${esc(m.reply.text)}</p></div>` : ""}<p>${esc(m.text)}</p><div class="mact"><button data-rep="${i}" title="Yanıtla" aria-label="Yanıtla">↩</button>${m.mid ? `<button data-pin="${esc(m.mid)}" title="${pinnedMids.has(String(m.mid)) ? "Mesajın sabitlemesini kaldır" : "Mesajı sabitle"}" aria-label="${pinnedMids.has(String(m.mid)) ? "Sabitlemeyi kaldır" : "Mesajı sabitle"}">${pinnedMids.has(String(m.mid)) ? "◆" : "📌"}</button>` : ""}${m.mid && own(m) ? `<button data-del="${esc(m.mid)}" title="Mesajı sil" aria-label="Mesajı sil">✕</button>` : ""}</div></div></div>`
+    `<div class="m ${own(m) ? "own" : ""} ${pinnedMids.has(String(m.mid)) ? "pinned" : ""}" data-mid="${esc(m.mid || "")}"><div class="ma" ${bg(cu(m))}>${safeImg(cu(m).avatar) ? "" : esc(m.name[0] || "?")}</div><div><b>${esc(m.name)}</b><span>${esc(m.time)}</span>${m.reply ? `<div class="rep"><b>${esc(m.reply.name)}</b><p>${esc(m.reply.text)}</p></div>` : ""}<p>${esc(m.text)}</p><div class="mact"><button data-rep="${i}" title="Yanıtla" aria-label="Yanıtla">↩</button>${m.mid ? `<button data-pin="${esc(m.mid)}" title="${pinnedMids.has(String(m.mid)) ? "Mesajın sabitlemesini kaldır" : "Mesajı sabitle"}" aria-label="${pinnedMids.has(String(m.mid)) ? "Sabitlemeyi kaldır" : "Mesajı sabitle"}">${pinnedMids.has(String(m.mid)) ? "◆" : "📌"}</button>` : ""}${m.mid && own(m) ? `<button data-del="${esc(m.mid)}" title="Mesajı sil" aria-label="Mesajı sil">✕</button>` : ""}${m.mid && !own(m) ? `<button data-report="${esc(m.uid)}" data-mid="${esc(m.mid)}" title="Mesajı raporla" aria-label="Mesajı raporla">⚑</button>` : ""}</div></div></div>`
   ).join("");
     $("msgs").scrollTop = 1e6;
   applyNameStyle();
@@ -1395,6 +1466,25 @@ function pc(id) {
   const p = new RTCPeerConnection(ICE), a = new Audio(); a.autoplay = true; a.muted = deaf; a.volume = (S.vol ?? 100) / 100;
   if (S.spk && a.setSinkId) a.setSinkId(S.spk).catch(() => {});
   const st = peers[id] = { pc: p, a, polite: Number(me.id) > Number(id), making: false, ignore: false, vs: null, vstream: null };
+  p.oniceconnectionstatechange = () => {
+    if (p.iceConnectionState === "connected" || p.iceConnectionState === "completed") {
+      rtcWarning = Object.values(peers).some(peer => peer.pc !== p && ["failed", "disconnected"].includes(peer.pc.iceConnectionState))
+        ? "Başka bir ses bağlantısı yeniden deneniyor…"
+        : "";
+    }
+    else if (p.iceConnectionState === "failed") {
+      rtcWarning = "Ses yeniden bağlanıyor…";
+      try { p.restartIce(); offer(id); } catch (error) { console.warn("[Chiz] ICE yeniden başlatılamadı:", error); }
+    } else if (p.iceConnectionState === "disconnected") {
+      rtcWarning = "Ses bağlantısı kesildi, yeniden deneniyor…";
+      setTimeout(() => {
+        if (p.iceConnectionState === "disconnected") {
+          try { p.restartIce(); offer(id); } catch (error) { console.warn("[Chiz] ICE yeniden başlatılamadı:", error); }
+        }
+      }, 5000);
+    }
+    updateConn();
+  };
   applyVol();
   local.getTracks().forEach(t => { st.as = p.addTrack(t, local); }); setTimeout(tuneAudio, 0);
   if (screen) {
@@ -1474,9 +1564,10 @@ function drop(id) {
   if (p.sa) { try { p.sa.srcObject = null; } catch {} }
   delete peers[id]; delete kinds[id];
   if (shares[id]) { delete shares[id]; renderScreens(); }
+  if (!Object.values(peers).some(peer => ["failed", "disconnected"].includes(peer.pc.iceConnectionState))) rtcWarning = "";
 }
-async function join(r) {
-  if (room === r) return;
+async function join(r, token = "") {
+  if (room === r && (!token || token === groupToken)) return;
   leave();
   try {
     if (!local) await mic();
@@ -1484,39 +1575,66 @@ async function join(r) {
   ac.resume();
   applyTx();
   if (!localWatch) { watch(me.id, local); localWatch = true; }
-  room = r; talkSent = 0; replyTo = null; $("repbar").hidden = true;
+  room = r; groupToken = token || ""; joiningGroup = !!token; roomOwner = false; talkSent = 0; replyTo = null; $("repbar").hidden = true;
   msgs = loadMsgs(r); histShown = msgs.length > 0; chat();
-  send({ t: "join", room: r });
+  send(token ? { t: "group-join", token } : { t: "join", room: r });
+  $("callShare").classList.toggle("visible", !!token);
   list(); stage();
 }
 function leave() {
-  if (!room) return;
+  if (!room) { groupToken = ""; roomOwner = false; $("callShare").classList.remove("visible"); return; }
   stopShare(); send({ t: "leave" });
   Object.keys(peers).forEach(drop);
-  room = null; rejoin = null; msgs = []; histShown = false; typers.clear(); renderTyping();
+  room = null; rejoin = null; roomOwner = false; groupToken = ""; joiningGroup = false; rtcWarning = ""; $("callShare").classList.remove("visible"); msgs = []; histShown = false; typers.clear(); renderTyping();
   replyTo = null; $("repbar").hidden = true;
   chat(); list(); stage();
 }
 async function on(m) {
   if (m.t === "welcome") {
     me.id = m.id; ROOMS = m.rooms; if (m.ice) ICE = { iceServers: m.ice }; list(); stage();
-    if (rejoin && ROOMS.includes(rejoin)) { const rr = rejoin; rejoin = null; join(rr); } // otomatik odaya dönüş
+    if (pendingGroupToken) {
+      const token = pendingGroupToken; pendingGroupToken = "";
+      history.replaceState(null, "", location.pathname + location.search);
+      join("Grup araması", token);
+    } else if (rejoin && (ROOMS.includes(rejoin) || groupToken)) { const rr = rejoin; rejoin = null; join(rr, groupToken); } // kopunca aynı odaya dönüş
   }
   else if (m.t === "rooms") {
     RS = m.rooms; ROOMS = Object.keys(m.rooms); ONL = m.online || [];
+    for (const user of Object.values(RS).flat()) {
+      if (isBlocked(user.code)) peerVol[user.id] = 0;
+    }
+    applyVol();
     if (pendingJoin) {
       if (ROOMS.includes(pendingJoin)) { const r = pendingJoin; pendingJoin = null; list(); stage(); return join(r); }
       pendingJoin = null;
     }
     list(); stage();
   }
-  else if (m.t === "joined") { for (const p of m.peers) { if (p.talking) setTalk(p.id, true, "signal"); await offer(p.id); } }
+  else if (m.t === "joined") {
+    if (joiningGroup) { room = m.room; joiningGroup = false; list(); stage(); }
+    roomOwner = m.owner === true; $("callShare").classList.toggle("visible", !!groupToken);
+    for (const p of m.peers) { if (p.talking) setTalk(p.id, true, "signal"); await offer(p.id); }
+  }
   else if (m.t === "peer-join") { toast(m.name + " odaya katıldı"); addNotification("member", "Odaya katıldı", m.name + " — " + room); if (canBuzz()) beep(520, 720); }
   else if (m.t === "peer-leave") { const n = ((RS[room] || []).find(u => u.id === m.id) || {}).name; if (n) { toast(n + " ayrıldı"); if (canBuzz()) beep(720, 480); } drop(m.id); }
   else if (m.t === "signal") await onSignal(m.from, m.data);
+  else if (m.t === "group-created") {
+    groupToken = m.token;
+    join(m.name, m.token);
+    shareGroupLink();
+  }
+  else if (m.t === "room-kicked") {
+    toast("Oda yöneticisi seni odadan çıkardı.");
+    leave();
+  }
+  else if (m.t === "room-owner" && m.room === room) {
+    roomOwner = true;
+    toast("Oda yöneticisi artık sensin.");
+  }
   else if (m.t === "talking") { if (room && m.id !== me.id) setTalk(m.id, !!m.on, "signal"); }
   else if (m.t === "share") { const st = peers[m.id]; if (m.on) kinds[m.id] = m.kind; else delete kinds[m.id]; if (m.on && st && st.vstream) shares[m.id] = st.vstream; else delete shares[m.id]; renderScreens(); }
   else if (m.t === "chat") {
+    if (isBlocked(m.code)) return;
     msgs.push(m); if (room) saveMsgs(room); chat(); if (m.uid !== me.id) bumpUnread();
     if (m.uid !== me.id) addNotification("chat", m.name + " mesaj gönderdi", (room ? "#" + room + " · " : "") + m.text);
     if (m.reply && (m.reply.uid === me.id || (m.reply.sid && m.reply.sid === SID))) {
@@ -1538,7 +1656,7 @@ async function on(m) {
   else if (m.t === "chat-del") { msgs = msgs.filter(x => x.mid !== m.mid); pinnedMids.delete(String(m.mid)); if (room) saveMsgs(room); chat(); renderPinned(); }
   else if (m.t === "chat-pin") { if (m.pinned) pinnedMids.add(String(m.mid)); else pinnedMids.delete(String(m.mid)); chat(); renderPinned(); }
   else if (m.t === "room-stats") { if (m.room === room) renderStats(m.rows || []); }
-  else if (m.t === "pong") { lastPing = Date.now() - (m.ts || Date.now()); updateConn(); }
+  else if (m.t === "pong") { lastPing = Date.now() - (m.ts || Date.now()); lastPongAt = Date.now(); updateConn(); }
 }
 // Bağlantı durumu göstergesi
 function setConn(status, good, ms) {
@@ -1550,37 +1668,50 @@ function setConn(status, good, ms) {
   el.style.display = "flex";
 }
 function updateConn() {
-  if (!ws || ws.readyState !== 1) { setConn("Bağlanıyor…", false); return; }
+  if (!navigator.onLine) { setConn("İnternet bağlantısı yok", "bad"); return; }
+  if (!ws || ws.readyState !== 1) { setConn("Sunucuya bağlanılıyor…", false); return; }
+  if (rtcWarning) { setConn(rtcWarning, "bad"); return; }
+  if (lastPongAt && Date.now() - lastPongAt > 15000) { setConn("Sunucu yanıt vermiyor", "bad"); return; }
   if (lastPing === undefined) { setConn("Bağlı", true); return; }
   const ms = Math.round(lastPing);
   const good = ms < 80;
   const warn = ms < 200;
   setConn("Bağlı", good ? true : warn ? false : "bad", ms);
 }
-let hb, retry = 2000, lastPing = undefined;
+let hb, retry = 2000, lastPing = undefined, lastPongAt = undefined, reconnectTimer = null;
 function connect() {
+  if (!navigator.onLine) { setConn("İnternet bağlantısı yok", "bad"); return; }
+  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
   ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host);
   ws.onopen = () => {
-    retry = 2000; $("ping").textContent = "Bağlı"; send({ t: "hello", name: me.name, sid: SID, code: CODE, ...P });
+    clearTimeout(reconnectTimer); reconnectTimer = null;
+    retry = 2000; lastPing = undefined; lastPongAt = Date.now(); $("ping").textContent = "Bağlı"; send({ t: "hello", name: me.name, sid: SID, code: CODE, ...P });
     clearInterval(hb); hb = setInterval(() => send({ t: "ping", ts: Date.now() }), 5000);
     setTimeout(updateConn, 500); // ilk pong gelene kadar bekle
   };
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } on(m); };
   ws.onclose = () => {
     clearInterval(hb); stopShare(); $("ping").textContent = "Yeniden bağlanıyor";
-    setConn("Bağlantı kesildi", false);
+    setConn(navigator.onLine ? "Sunucu bağlantısı kesildi; yeniden deneniyor" : "İnternet bağlantısı yok", "bad");
     Object.keys(peers).forEach(drop);
     if (room) rejoin = room; // kopunca aynı odaya geri dön
     room = null; RS = {}; list(); stage();
-    retry = Math.min(retry * 1.5, 15000); // 2 sn'den başlayıp en fazla 15 sn'ye çıkar
-    setTimeout(connect, retry);
+    retry = Math.min(retry * 1.5, 15000);
+    reconnectTimer = setTimeout(connect, retry * (0.8 + Math.random() * 0.4));
   };
 }
+window.addEventListener("offline", () => { setConn("İnternet bağlantısı yok", "bad"); });
+window.addEventListener("online", () => {
+  retry = 2000;
+  clearTimeout(reconnectTimer); reconnectTimer = null;
+  if (!ws || ws.readyState === WebSocket.CLOSED) connect();
+  else updateConn();
+});
 // Bağlantı göstergesini periyodik kontrol et
 setInterval(updateConn, 2000);
 $("list").onclick = e => {
   const b = e.target.closest(".ch");
-  if (b) return join(ROOMS[+b.dataset.i]);
+  if (b) { const r = ROOMS[+b.dataset.i]; return join(r, r === room ? groupToken : ""); }
   if (e.target.closest("[data-nr]")) { nrOpen = true; nrVal = ""; list(); return; }
   if (e.target.closest("[data-nrx]")) { nrOpen = false; nrVal = ""; list(); return; }
   if (e.target.closest("[data-nrok]")) createRoom();
@@ -1617,6 +1748,21 @@ function createRoom() {
   send({ t: "create-room", name: nm });
   list();
 }
+$("groupCallBtn").onclick = () => {
+  if (!ws || ws.readyState !== WebSocket.OPEN) return toast("Sunucuya bağlanınca grup araması oluşturabilirsin.");
+  send({ t: "group-create" });
+};
+async function shareGroupLink() {
+  if (!groupToken) return;
+  const link = location.origin + location.pathname + location.search + "#call/" + groupToken;
+  try {
+    await navigator.clipboard.writeText(link);
+    toast("Grup davet bağlantısı kopyalandı; bağlantıya sahip olan herkes katılabilir.");
+  } catch {
+    prompt("Bu bağlantıyı arkadaşlarınla paylaş:", link);
+  }
+}
+$("callShare").onclick = shareGroupLink;
 $("mic").onclick = e => {
   muted = !muted;
   applyTx(); icons(); stage();
@@ -1656,6 +1802,8 @@ document.addEventListener("keydown", e => {
 $("msgs").onclick = e => {
   const del = e.target.closest("[data-del]");
   if (del) return send({ t: "chat-del", mid: del.dataset.del });
+  const report = e.target.closest("[data-report]");
+  if (report) return requestReport(report.dataset.report, report.dataset.mid);
   const pin = e.target.closest("[data-pin]");
   if (pin) {
     const id = pin.dataset.pin;
@@ -2377,8 +2525,9 @@ function renderFr() {
     ? '<div class="flab">Arkadaşlık istekleri</div>' + FR.requests.map(r =>
         `<div class="frow"><div class="fa" style="background:${col(r.name)}">${esc(r.name[0] || "?")}</div><div class="fi"><b>${esc(r.name)}</b><span>${esc(r.code)}</span></div><button class="fok" data-ac="${esc(r.code)}">Kabul</button><button class="fno" data-de="${esc(r.code)}">Reddet</button></div>`).join("")
     : "";
-  $("frlist").innerHTML = FR.list.length
-    ? `<div class="flab">Arkadaşların — ${FR.list.filter(f => f.online).length} çevrimiçi</div>` + FR.list.map(f =>
+  const visibleFriends = FR.list.filter(f => !isBlocked(f.code));
+  $("frlist").innerHTML = visibleFriends.length
+    ? `<div class="flab">Arkadaşların — ${visibleFriends.filter(f => f.online).length} çevrimiçi</div>` + visibleFriends.map(f =>
         `<div class="frow ${f.online ? "on" : ""}"${f.online && f.room ? ` data-jump="${esc(f.room)}"` : ""}><div class="fa" style="background:${col(f.name)}">${esc(f.name[0] || "?")}<b class="sdot ${f.online?"on":""}"></b></div><div class="fi"><b>${esc(f.name)}</b><span>${f.online ? (f.room ? esc(f.room) + " odasında · tıkla ve katıl" : "Çevrimiçi") : "Çevrimdışı"}</span></div><button class="fok" data-dm="${esc(f.code)}" title="Mesaj gönder" aria-label="Mesaj gönder">💬</button><button class="fdel" data-rm="${esc(f.code)}" title="Arkadaşlıktan çıkar" aria-label="Arkadaşlıktan çıkar">✕</button></div>`).join("")
         : '<p class="st">Henüz arkadaşın yok. Kodunu sağdaki alandan kopyalayıp ver ya da arkadaşının kodunu yazıp ekle.</p>';
   applyNameStyle();
@@ -2394,6 +2543,7 @@ const dmMsgs = [];
 const dmReacts = {};
 let dmTypingT = null;
 function openDM(code, name) {
+  if (isBlocked(code)) return toast("Engellediğin kişiye ait sohbet kapalı.");
   dmPeer = { code, name };
   dmMsgs.length = 0;
   Object.keys(dmReacts).forEach(k => delete dmReacts[k]);
@@ -2486,6 +2636,7 @@ function sendDM() {
   send({ t: "dm", to: dmPeer.code, text: txt });
 }
 function onDM(m) {
+  if (isBlocked(m.from)) return;
   // Own message echoed back — replace temp
   if (m.from === CODE) {
     if (dmPeer) {
@@ -2509,7 +2660,7 @@ function onDMHist(m) {
   if (!dmPeer || m.to !== dmPeer.code) return;
   dmMsgs.length = 0;
   Object.keys(dmReacts).forEach(k => delete dmReacts[k]);
-  (m.msgs || []).forEach(x => dmMsgs.push({ from: x.from, text: x.text, time: x.time, mid: x.mid }));
+  (m.msgs || []).filter(x => !isBlocked(x.from)).forEach(x => dmMsgs.push({ from: x.from, text: x.text, time: x.time, mid: x.mid }));
   renderDM();
 }
 function onDMReact(m) {
@@ -2652,6 +2803,11 @@ function renderPcard(u, e) {
   $("pcRoom").textContent = u.id === me.id ? "Senin profilin" : userRoom || "Çevrimiçi";
   $("pcInvite").style.display = u.id === me.id ? "none" : "";
   $("pcInvite").disabled = !room || u.id === me.id;
+  $("pcBlock").style.display = u.id === me.id ? "none" : "";
+  $("pcBlock").textContent = isBlocked(u.code) ? "Engeli kaldır" : "Engelle";
+  $("pcReport").style.display = u.id === me.id ? "none" : "";
+  $("pcReport").disabled = !room || u.id === me.id;
+  $("pcKick").style.display = roomOwner && room && u.id !== me.id ? "" : "none";
   //$("pcDm").style.display = (u.id === me.id || !FR.list.some(f => f.online && f.name === u.name)) ? "none" : "";
   $("pcard").hidden = false;
   positionPcard();
@@ -2709,6 +2865,20 @@ $("pcInvite").onclick = () => {
   const fr = FR.list.find(f => f.name === u.name);
   if (fr) { send({ t: "invite", to: fr.code }); toast(u.name + " odaya davet edildi"); }
   else toast("Önce arkadaş ekleyin, sonra davet edebilirsiniz.");
+};
+$("pcBlock").onclick = () => {
+  const u = pcId && findUser(pcId);
+  if (u) toggleBlock(u.code, u.name);
+  $("pcard").hidden = true; pcId = null;
+};
+$("pcReport").onclick = () => {
+  const id = pcId, u = id && findUser(id);
+  if (u) requestReport(id);
+  $("pcard").hidden = true; pcId = null;
+};
+$("pcKick").onclick = () => {
+  if (pcId && roomOwner) send({ t: "room-kick", id: pcId });
+  $("pcard").hidden = true; pcId = null;
 };
 document.addEventListener("click", e => { if (!e.target.closest("#pcard") && !$("pcard").hidden) { $("pcard").hidden = true; pcId = null; } });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { $("pcard").hidden = true; pcId = null; closeDM(); } });
@@ -3134,7 +3304,7 @@ function hRow(f, big) {
 }
 function renderHome() {
   const tab = hTab || "online", q = (hQuery || "").trim().toLowerCase();
-  const L = (FR.list || []).slice().sort((a, b) => (b.online - a.online) || String(a.name).localeCompare(String(b.name), "tr"));
+  const L = (FR.list || []).filter(f => !isBlocked(f.code)).slice().sort((a, b) => (b.online - a.online) || String(a.name).localeCompare(String(b.name), "tr"));
   const vis = q ? L.filter(f => String(f.name).toLowerCase().includes(q)) : L;
   const reqs = FR.requests || [], n = reqs.length;
   $("hsCnt").textContent = L.length;

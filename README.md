@@ -19,8 +19,12 @@ Chiz, arkadaşlarınla sesli odalarda buluşmanı sağlayan bir web ve Windows m
 ## Özellikler
 
 - **Ses odaları:** Oda listesi, üye ve konuşma göstergeleri, mikrofonu kapatma ve dinlemeyi kesme. Sunucuda Genel sohbet, Oyun sesi, Sessiz çalışma ve Film gecesi odaları tanımlıdır; kullanıcılar geçici odalar da oluşturabilir.
-- **Oda sohbeti:** Mesaj gönderme, yanıtlama, silme, yazıyor göstergesi, geçmişte arama ve oda konuşma istatistikleri.
+- **Oda sohbeti:** Mesaj gönderme, yanıtlama, silme, yazıyor göstergesi, geçmişte arama ve oda konuşma istatistikleri. Herkese açık oda geçmişi sunucuda en fazla 100 mesaj/oda ve 30 gün sınırıyla saklanır.
 - **Arkadaşlar ve doğrudan mesajlar:** Chiz koduyla arkadaş ekleme, istekleri yönetme, çevrimiçi durumunu ve bulunduğu odayı görme, davet gönderme ve bire bir mesajlaşma. Doğrudan mesajlarda emoji tepkileri bulunur.
+- **Grup aramaları:** 24 saat geçerli, tahmin edilmesi güç davet bağlantılarıyla en fazla 8 kişilik özel WebRTC araması. Bağlantıya sahip olan herkes katılabilir.
+- **Güvenlik araçları:** Kullanıcıyı bu cihazda engelleme, oda mesajı/kullanıcısı raporlama ve özel oda oluşturucusunun katılımcı çıkarabilmesi.
+- **Mobil ve PWA:** Mobil uyumlu arayüz ve HTTPS/localhost üzerinde yüklenebilir uygulama kabuğu. Çevrimdışıyken arayüz açılabilir; sohbet ve aramalar için ağ bağlantısı gerekir.
+- **Bağlantı durumu:** Sunucu/ağ durumunu görünür kılma, WebSocket yeniden bağlanması ve WebRTC ICE bağlantısını yeniden başlatma denemeleri.
 - **Ses ve cihaz ayarları:** Mikrofon ve hoparlör seçimi, ses düzeyi, kişi bazında ses ayarı, yankı/gürültü engelleme, gürültü kapısı, alçak kesme, RNNoise ve GTCRN filtreleri, müzik modu, bas-konuş ve AFK mikrofon kapatma.
 - **Kamera ve ekran paylaşımı:** Kamera veya ekran yayını, yayın kalitesi ayarları ve yerel/uzak yayınları görüntüleme. Yayınlar tam ekrana alınabilir; `Escape` ile çıkılır. Electron'da kaynak seçici ve yerel önizlemeyi ekran yakalamasından ayıran korumalı pencere kullanılır.
 - **Profil ve görünüm:** Durum, profil rengi, fotoğraf, banner ve unvan; tema, vurgu rengi, arka plan, isim ve konuşma halkası stilleri.
@@ -33,9 +37,9 @@ Chiz, arkadaşlarınla sesli odalarda buluşmanı sağlayan bir web ve Windows m
 1. `server.js`, `public/` içindeki istemci dosyalarını HTTP üzerinden sunar ve WebSocket bağlantılarını yönetir.
 2. İstemci WebSocket üzerinden oda durumunu, sohbeti, arkadaş etkinliklerini ve WebRTC bağlantısı için sinyalleşme iletilerini taşır.
 3. Oda sesleri, kamera ve ekran akışları WebRTC ile eşler arasında aktarılır. Sunucu bağlantı kurulumuna aracılık eder; uygun bir doğrudan bağlantı kurulamayan ağlarda TURN aktarıcısı gerekebilir.
-4. Electron kabuğu (`main.js`), yapılandırılmış bir web sunucusunu açar. Yerel geliştirme seçeneği etkinleştirildiğinde aynı süreçte `server.js`'i başlatır.
+4. Herkese açık oda geçmişi ve raporlar Node sunucusunun veri dizinine JSON dosyaları olarak yazılır. Electron kabuğu (`main.js`), yapılandırılmış bir web sunucusunu açar. Yerel geliştirme seçeneği etkinleştirildiğinde aynı süreçte `server.js`'i başlatır.
 
-Bu, merkezi bir medya sunucusu veya kalıcı sohbet veritabanı kullanan bir mimari değildir.
+Bu mimari merkezi bir medya sunucusu veya veritabanı kullanmaz; medya eşler arasıdır, metin ve sinyalleşme uygulama sunucusundan geçer.
 
 ## Gereksinimler
 
@@ -83,6 +87,7 @@ CHIZ_LOCAL=1 npm run desktop
 | `CHIZ_LOCAL=1` | Electron'u yapılandırılmış uzak adres yerine yerel sunucuyla başlatır. |
 | `ICE_SERVERS` | Sunucunun WebRTC istemcilerine ilettiği ICE sunucularının JSON dizisi; TURN eklemek için kullanılır. |
 | `CHIZ_NO_BROWSER=1` | Windows'ta `npm start` sırasında tarayıcının otomatik açılmasını kapatır. |
+| `CHIZ_DATA_DIR` | Arkadaş/istatistik, herkese açık sohbet geçmişi ve rapor dosyaları için veri dizini; varsayılan proje dizinidir. Kalıcılık için bu yolu sağlayıcının kalıcı diskine yönlendirin. |
 | `app-config.json` | Masaüstü uygulamasının varsayılan `serverUrl` adresi. Kendi sunucunuza bağlanmak için bu adresi değiştirin veya `CHIZ_URL` kullanın. |
 
 Örnek TURN ayarı (değerleri kendi TURN sağlayıcınızdan alın):
@@ -100,12 +105,17 @@ TURN kimlik bilgilerini herkese açık depoya veya istemci koduna koymayın. `IC
 - HTTPS ters vekil sunucusu WebSocket yükseltmesini de desteklemelidir; istemci HTTPS sayfasında `wss://`, HTTP sayfasında `ws://` bağlantısı açar.
 - Varsayılan ICE yapılandırması STUN kullanır. Bazı NAT, güvenlik duvarı veya kurumsal ağlarda ses/yayın bağlantısı kurulamıyorsa TURN hizmeti kurup `ICE_SERVERS` ile yapılandırın.
 - Render tanımı (`render.yaml`) Node web hizmeti için `npm install --omit=dev` ve `npm start` komutlarını belirtir. Bu dosya bir dağıtım tarifidir; tek başına çalışan veya kullanılabilir bir canlı dağıtımın varlığını doğrulamaz. Başka bir barındırma ortamında da Node sürecini ve WebSocket desteğini sağlamanız gerekir.
-- Ağ kalitesi ve eş sayısı arttıkça eşler arası medya bağlantılarının bant genişliği/CPU maliyeti artar; uygulama oda başına sabit bir katılımcı sınırı uygulamaz.
+- Ağ kalitesi ve eş sayısı arttıkça eşler arası medya bağlantılarının bant genişliği/CPU maliyeti artar; grup aramaları 8 katılımcıyla sınırlıdır.
 
 ## Verilerin saklanması ve sınırlar
 
-- Oda mesajlarının sunucudaki geçmişi ve doğrudan mesaj geçmişi yalnızca sunucu sürecinin belleğinde tutulur; uygulama yeniden başladığında bu geçmiş kalıcı değildir. İstemci ayrıca tarayıcı `localStorage` alanında oda başına en fazla 50 mesaj saklar.
-- Arkadaş listeleri, istekler, ad/profil önbelleği ve konuşma istatistikleri sunucu çalışma dizinindeki `chiz-friends.json` dosyasına yazılır. Bu dosya kullanıcıya özel/duyarlı bilgi içerebilir; erişimini koruyun ve depolama yedeklemesi/sürekliliğini barındırma sağlayıcınızla ayrıca doğrulayın. Geçici dosya sistemli barındırmada bu verilerin kalıcı olacağı garanti edilmez.
+- Genel ve kullanıcıların oluşturduğu açık oda mesajları `chiz-chat.json` dosyasında oda başına son 100 mesaj ve 30 günle sınırlı tutulur. Bu odalar herkese açıktır; odaya katılabilen herkes geçmişi okuyabilir. İstemci ayrıca son 50 mesajı `localStorage`'da önbelleğe alır.
+- Bire bir mesaj geçmişi sunucu belleğinde kalır; kalıcı dosyaya veya PWA önbelleğine yazılmaz. Özel grup çağrısı mesajları yalnızca çağrı süresince bellekte tutulur; davetler `chiz-groups.json` içinde en fazla 24 saat saklanan taşıyıcı sırlardır. Sunucu yeniden başlatılsa da bağlantı süresi dolana dek geçerlidir; bağlantıya sahip olan herkes katılabilir.
+- Raporlar `chiz-reports.json` dosyasında en fazla 30 gün/1000 kayıtla tutulur; rapor edilen mesaj metni rapor kaydına eklenir ve uygulamada bir moderatör paneli yoktur. Raporlara yalnızca sunucu dosya sistemine erişen sunucu işletmecisi ulaşabilir. Rapor gönderen kodu bağlantıdaki istemciden gelir ve doğrulanmış hesap kimliği değildir.
+- Engelleme listesi yalnızca o tarayıcı/cihazın `localStorage` alanındadır; engellenen kişinin oda metni, DM'i, arkadaş kartı ve sesi bu cihazda gizlenir. Başka cihazlara eşitlenmez.
+- Mevcut Chiz kodları parola veya kimlik doğrulama değildir; kullanıcı adı/kod istemci tarafından seçilebilir. Bu nedenle kodu özel veri erişimini yetkilendirmek için kullanmayın. Özel grup davetindeki rastgele sır taşıyıcı yetkisidir; gizli tutun ve istemediğiniz kişilerle paylaşmayın.
+- Arkadaş listeleri, istekler, ad/profil önbelleği ve konuşma istatistikleri veri dizinindeki `chiz-friends.json` dosyasına yazılır. Bu dosya kullanıcıya özel/duyarlı bilgi içerebilir; erişimini koruyun ve depolama yedeklemesi/sürekliliğini barındırma sağlayıcınızla ayrıca doğrulayın. Geçici dosya sistemli barındırmada `CHIZ_DATA_DIR` kalıcı diske yönlendirilmezse dosyaların kalıcılığı garanti edilmez.
+- Geçici odalarda oluşturucu, bağlı kaldığı sürece katılımcı çıkarabilir; oluşturucu ayrılırsa yetki bağlı bir katılımcıya geçer. Sabit odalarda sunucu tarafı yönetici/rol sistemi yoktur. Rapor sınırı bağlantı başınadır.
 - Ses ve canlı yayınlar varsayılan olarak WebRTC eşler arası bağlantısıyla taşınır; başarısız/uygunsuz doğrudan bağlantılarda TURN trafiği aktarabilir. Oda metinleri, arkadaş işlemleri ve bağlantı sinyalleşmesi uygulama sunucusundan geçer.
 - Uygulama uçtan uca şifreleme veya sunucuya karşı mahremiyet garantisi sunmaz. Sunucuya ve TURN sağlayıcısına güven varsayımlarını göz önünde bulundurun; hassas bilgi paylaşmayın.
 - Tarayıcıdaki bazı ayarlar ve kimlik/arkadaş kodu `localStorage`'da tutulur; tarayıcı verilerini temizlemek bu istemci tarafı verileri sıfırlayabilir.
@@ -117,7 +127,7 @@ TURN kimlik bilgilerini herkese açık depoya veya istemci koduna koymayın. `IC
 npm test
 ```
 
-Test komutu Node.js yerleşik test çalıştırıcısıyla (`node --test`) `tests/` altındaki testleri çalıştırır. Mevcut regresyon testleri özellikle ekran/kamera paylaşım önizlemelerini, tam ekran davranışını ve profil fotoğrafı yedek görünümünü kapsar; tüm tarayıcı ve ağ kombinasyonları için uçtan uca test değildir.
+Test komutu Node.js yerleşik test çalıştırıcısıyla (`node --test`) `tests/` altındaki testleri çalıştırır. Regresyon testleri ekran paylaşımını, profil fotoğrafı yedeğini, sunucu yeniden başlatıldığında herkese açık sohbet geçmişini, grup davetlerini, raporlamayı ve oda yöneticisi davranışını kapsar; tüm tarayıcı ve ağ kombinasyonları için uçtan uca test değildir.
 
 ## Windows masaüstü paketi ve sürüm
 
@@ -140,6 +150,7 @@ Uygulamadaki sürüm bilgisi `package.json`'dan, sürüm notları `public/releas
 | `public/index.html` | Web arayüzü, istemci mantığı, WebRTC, sohbet ve ayarlar. |
 | `public/preload.js` | Electron arayüzüyle sınırlı ve güvenli IPC köprüsü. |
 | `public/picker.html` | Electron'daki ekran/pencere kaynağı seçicisi. |
+| `public/sw.js`, `public/manifest.json` | PWA uygulama kabuğu önbelleği ve yükleme metadata'sı. |
 | `public/rnnoise/` | RNNoise/GTCRN ses işleme modülleri ve WASM dosyaları. |
 | `public/releases.json` | Arayüzde gösterilen sürüm notları. |
 | `app-config.json` | Electron istemcisi için varsayılan sunucu URL'si. |
