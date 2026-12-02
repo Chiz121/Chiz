@@ -75,9 +75,21 @@ test("message pinning has server protocol, panel, search, and renderer actions",
 });
 
 test("feature release metadata is updated", () => {
-  assert.equal(pkg.version, "0.11.0");
-  assert.match(releases.title, /0\.11\.0/);
+  assert.equal(pkg.version, "0.12.0");
+  assert.match(releases.title, /0\.12\.0/);
+  assert.match(releases.title, /Ortak oda aktiviteleri/);
   assert.ok(releases.highlights.length >= 5);
+});
+
+test("room activity UI uses the bounded native video player and shared activity controls", () => {
+  const activities = fs.readFileSync(path.join(root, "public", "room-activities.js"), "utf8");
+  assert.match(html, /id="activityBoard"/);
+  assert.match(html, /id="activityNoteForm"/);
+  assert.match(html, /id="activityPlanForm"/);
+  assert.match(activities, /document\.createElement\("video"\)/);
+  assert.doesNotMatch(activities, /createElement\(["']iframe["']\)/i);
+  assert.match(activities, /watch-consent/);
+  assert.match(activities, /activity-poll-vote/);
 });
 
 test("voice room captions, stage, effects, and audio profiles expose safe user controls", () => {
@@ -120,6 +132,7 @@ test("PWA caches only its static shell and offers install on supported browsers"
   assert.match(html, /beforeinstallprompt/);
   assert.match(html, /window\.isSecureContext/);
   assert.match(sw, /"\/crypto\.js"/);
+  assert.match(sw, /"\/room-activities\.js"/);
   assert.match(sw, /url\.pathname\.startsWith\("\/api\/"\)/);
   assert.match(sw, /!SHELL\.has\(url\.pathname\)/);
 });
