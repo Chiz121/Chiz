@@ -1345,6 +1345,10 @@ function toggleBlock(code, name) {
 const send = o => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
 const roomActivities = window.createRoomActivities({ send, getRoom: () => room, getMe: () => me, getRole: () => roomRole, toast });
 let AUTH_USER = null, DM_PRIVATE_KEY = null, accountSaveTimer = null;
+const DEFAULT_PROFILE = { status: "online", color: "", avatar: "", title: "", statusMsg: "", banner: "" };
+function accountProfile(profile) {
+  return { ...DEFAULT_PROFILE, ...(profile || {}) };
+}
 async function accountApi(url, method = "GET", body) {
   const response = await fetch(url, {
     method, credentials: "same-origin", cache: "no-store",
@@ -1386,7 +1390,7 @@ async function applyAccount(user, unlock = true) {
   FR.code = CODE;
   try { localStorage.setItem("chiz-code", CODE); localStorage.setItem("chiz-name", user.name); } catch {}
   me.name = user.name;
-  P = { ...P, ...(user.profile || {}) };
+  P = accountProfile(user.profile);
   if (typeof S !== "undefined" && user.settings && typeof user.settings === "object") {
     const { blocked, ...preferences } = user.settings;
     S = { ...S, ...preferences };
@@ -1395,7 +1399,7 @@ async function applyAccount(user, unlock = true) {
     BLOCKED = user.settings.blocked.filter(code => /^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)).slice(0, 500);
     try { localStorage.setItem("chiz-blocked", JSON.stringify(BLOCKED)); } catch {}
   }
-  renderMe(); syncProfile();
+  renderMe(); renderAccountEntry(); syncProfile();
   if (unlock && user.keyBackup) await unlockDMKeys();
   else if (unlock && !user.keyBackup) {
     try { await saveNewDMKeys(); }
@@ -2682,6 +2686,13 @@ function openAccountBox(mode = "login") {
   $("accountPassword").autocomplete = mode === "register" ? "new-password" : "current-password";
   $("accountUsername").focus();
 }
+function renderAccountEntry() {
+  const button = $("accountBtn");
+  const label = AUTH_USER ? "Hesap · " + me.name : "Hesap / Giriş yap";
+  button.querySelector("span").textContent = label;
+  button.title = AUTH_USER ? "Hesap: " + me.name : "Hesap / Giriş yap";
+  button.setAttribute("aria-label", button.title);
+}
 function finishWelcomeAfterAccount() {
   if (!$("ov")) return;
   $("accountBox").hidden = true;
@@ -2701,7 +2712,8 @@ async function restoreAccount() {
   }
 }
 function refreshAccountSocket() {
-  if (ws && ws.readyState === WebSocket.OPEN) ws.close(1000, "account session changed");
+  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING))
+    ws.close(1000, "account session changed");
 }
 $("accountBtn").onclick = () => openAccountBox("login");
 $("accountClose").onclick = () => {
@@ -2736,6 +2748,7 @@ $("accountLogout").onclick = async () => {
   try {
     await accountApi("/api/auth/logout", "POST", {});
     AUTH_USER = null; DM_PRIVATE_KEY = null;
+    renderAccountEntry();
     $("accountStatus").textContent = "Oturum kapatıldı. Bu cihazdaki yerel profilin değişmedi.";
     $("accountLogout").hidden = true; refreshAccountSocket();
   } catch (error) { $("accountStatus").textContent = error.message; }
@@ -4232,7 +4245,7 @@ $("cam").innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" heig
 
 
 // ===== Profil, durum, açılış =====
-let P = { status: "online", color: "", avatar: "", title: "", statusMsg: "", banner: "" };
+let P = { ...DEFAULT_PROFILE };
 try { P = { ...P, ...JSON.parse(localStorage.getItem("chiz-profile") || "{}") }; } catch {}
 const STXT = { online: "Çevrimiçi", busy: "Meşgul", away: "Dışarıda" }, SCOL = { online: "#2fd08a", busy: "#e5484d", away: "#f5a623" };
 function safeImg(a) { return /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(a || "") ? a : ""; }
@@ -4271,7 +4284,7 @@ function syncProfile() {
 }
 function pushProfile() {
   try { localStorage.setItem("chiz-profile", JSON.stringify(P)); } catch {}
-  renderMe(); syncProfile(); send({ t: "profile", name: me.name, ...P }); scheduleAccountSync();
+  renderMe(); renderAccountEntry(); syncProfile(); send({ t: "profile", name: me.name, ...P }); scheduleAccountSync();
 }
 [["Otomatik", ""], ["Pembe", "#e8336f"], ["Mavi", "#2f7fd1"], ["Mor", "#8a5cf5"], ["Turuncu", "#e08a1e"], ["Yeşil", "#1fa37a"]].forEach(([n, c]) => {
   const b = document.createElement("button"); b.dataset.v = c; b.title = n; b.setAttribute("aria-label", n);
