@@ -20,6 +20,8 @@ Chiz, arkadaşlarınla sesli odalarda buluşmanı sağlayan bir web ve Windows m
 
 - **Ses odaları:** Oda listesi, üye ve konuşma göstergeleri, mikrofonu kapatma ve dinlemeyi kesme. Sunucuda Genel sohbet, Oyun sesi, Sessiz çalışma ve Film gecesi odaları tanımlıdır; kullanıcılar geçici odalar da oluşturabilir.
 - **Sesli oda sahnesi:** Konuşanlar erişilebilir biçimde vurgulanır; dinleyici/oda rolü bilgisi ve el kaldırma akışı vardır. Mikrofon tepkisi animasyonu kapatılabilir. Oyun, sohbet ve film ses profilleri önceki ayarları geri alma seçeneğiyle uygulanır; kişi bazlı ses seviyeleri değişmez.
+- **Ortak oda aktiviteleri:** Oda üyeleri paylaşılan çizim tahtası, hızlı anket/quiz, duyurulup sabitlenen plan kartı ve ortak kısa not kullanabilir. Not başlığı 80, metni 2000 karakterle sınırlıdır; açık oda notları sunucu diskine yazılır, özel grup notları grup araması sürerken bellekte tutulur. Çizimler/anketler/plan kartları geçicidir.
+- **Birlikte izleme:** Oda sahibi olmayan katılımcılar da izinli HTTPS MP4/WebM/OGV bağlantısı paylaşarak izleme başlatabilir; fakat oynatmayı yalnızca başlatan kişi kontrol eder ve diğer katılımcılar videoyu açmadan önce onay verir. Yalnız `interactive-examples.mdn.mozilla.net`, `media.w3.org` ve `videos.pexels.com` hostları kabul edilir; iframe ya da kullanıcı HTML'i çalıştırılmaz. Video Chiz'de barındırılmaz ve ağ akışı Chiz sunucusundan geçmez.
 - **Yerel altyazı ve efektler:** Altyazı yalnızca tarayıcının varsayılan mikrofonunu, SpeechRecognition cihaz-üzeri işlemi zorunlu kılabiliyorsa yazıya döker; uzaktaki katılımcıları kapsamaz ve harici tanımaya geri düşmez. Çeviri yapılandırılmış bir sağlayıcı olmadığı için desteklenmez. Kısa efektler kullanıcı tıklamasıyla sadece bu cihazda çalar; mikrofona eklenmez veya odaya yayınlanmaz. Sesli mesaj kaydı/paylaşımı bu sürümde yoktur.
 - **Oda sohbeti:** Mesaj gönderme, alıntıyla yanıtlama, konu başlığı altında yanıtlar, mesaj tepkileri, silme, yazıyor göstergesi ve oda konuşma istatistikleri. Herkese açık oda geçmişi sunucuda en fazla 100 mesaj/oda ve 30 gün sınırıyla saklanır.
 - **Evrensel arama:** Tek arama alanı kanalları, o an çevrimiçi olan kişileri ve herkese açık mesajları bulur. Chiz'de ayrı sunucu nesnesi bulunmadığından arama mevcut açık odalarla sınırlıdır; özel grup aramaları ve doğrudan mesajlar aranmaz.
@@ -46,7 +48,8 @@ Chiz, arkadaşlarınla sesli odalarda buluşmanı sağlayan bir web ve Windows m
 1. `server.js`, `public/` içindeki istemci dosyalarını HTTP üzerinden sunar ve WebSocket bağlantılarını yönetir.
 2. İstemci WebSocket üzerinden oda durumunu, sohbeti, arkadaş etkinliklerini ve WebRTC bağlantısı için sinyalleşme iletilerini taşır.
 3. Oda sesleri, kamera ve ekran akışları WebRTC ile eşler arasında aktarılır. Sunucu bağlantı kurulumuna aracılık eder; uygun bir doğrudan bağlantı kurulamayan ağlarda TURN aktarıcısı gerekebilir.
-4. Hesaplar, oturumlar, arkadaş/profil verileri, genel oda geçmişi, raporlar ve yerel dosya paylaşımı `CHIZ_DATA_DIR` altına yazılır. Electron kabuğu (`main.js`), yapılandırılmış bir web sunucusunu açar. Yerel geliştirme seçeneği etkinleştirildiğinde aynı süreçte `server.js`'i başlatır.
+4. Birlikte izleme yalnızca allowlist içindeki harici video URL'sini oda katılımcılarına yollar; medya dosyası uygulamanın depolamasına alınmaz. Tarayıcı oynatması kaynak sunucunun CORS, hotlink ve erişim politikasına bağlıdır; bu koşullar sağlanmadığında Chiz bunları aşmaz.
+5. Hesaplar, oturumlar, arkadaş/profil verileri, genel oda geçmişi, raporlar, oda notları ve yerel dosya paylaşımı `CHIZ_DATA_DIR` altına yazılır. Electron kabuğu (`main.js`), yapılandırılmış bir web sunucusunu açar. Yerel geliştirme seçeneği etkinleştirildiğinde aynı süreçte `server.js`'i başlatır.
 
 Bu mimari merkezi bir medya sunucusu veya veritabanı kullanmaz; medya eşler arasıdır, metin ve sinyalleşme uygulama sunucusundan geçer.
 
@@ -96,7 +99,7 @@ CHIZ_LOCAL=1 npm run desktop
 | `CHIZ_LOCAL=1` | Electron'u yapılandırılmış uzak adres yerine yerel sunucuyla başlatır. |
 | `ICE_SERVERS` | Sunucunun WebRTC istemcilerine ilettiği ICE sunucularının JSON dizisi; TURN eklemek için kullanılır. |
 | `CHIZ_NO_BROWSER=1` | Windows'ta `npm start` sırasında tarayıcının otomatik açılmasını kapatır. |
-| `CHIZ_DATA_DIR` | Hesap/oturum, arkadaş/istatistik, herkese açık sohbet geçmişi, rapor ve dosyalar için veri dizini; varsayılan proje dizinidir. Kalıcılık için bu yolu sağlayıcının kalıcı ve erişimi korunan diskine yönlendirin. |
+| `CHIZ_DATA_DIR` | Hesap/oturum, arkadaş/istatistik, herkese açık sohbet geçmişi, oda notları, rapor ve dosyalar için veri dizini; varsayılan proje dizinidir. Kalıcılık için bu yolu sağlayıcının kalıcı ve erişimi korunan diskine yönlendirin. |
 | `app-config.json` | Masaüstü uygulamasının varsayılan `serverUrl` adresi. Kendi sunucunuza bağlanmak için bu adresi değiştirin veya `CHIZ_URL` kullanın. |
 
 Örnek TURN ayarı (değerleri kendi TURN sağlayıcınızdan alın):
@@ -134,6 +137,9 @@ TURN kimlik bilgilerini herkese açık depoya veya istemci koduna koymayın. `IC
 - E2EE yalnızca yukarıda belirtilen, anahtarları kurulmuş hesap DM'leri içindir; oda sohbeti, dosyalar, ses/video ve eski anonim DM'ler uçtan uca şifrelenmez. Sunucu ve TURN sağlayıcısına ilişkin güven varsayımlarını göz önünde bulundurun.
 - Okunmamış kanal imleçleri ve çevrimdışı taslaklar `localStorage`'da bu cihaz için tutulur; hesaplar arasında veya sunucuyla eşitlenmez. Tarayıcı verilerini temizlemek bunları silebilir. Özel grup araması taslakları grup arama adını kullanır ve yalnız istemcide kalır.
 - `chat-activity` WebSocket olayı yalnız açık kanal adı, mesaj kimliği, zaman damgası ve gönderen kodunu taşır; başka bir kanaldaki mesaj metnini aktarmaz. Okunmamış imleçleri istemcinin sağladığı zaman damgalarıdır ve güvenlik/erişim denetimi olarak kullanılmaz.
+- Oda notları `chiz-room-activities.json` dosyasında saklanır; açık odalarda sonradan tekrar katılan üyeler notu görür. Dosya boyutu oda başına 80 karakterlik başlık ve 2000 karakterlik metinle sınırlıdır, otomatik saklama süresi yoktur; sunucu operatörünün disk yedekleme/erişim kuralları geçerlidir. Özel grup odalarındaki not ve tüm anket, çizim ve plan kartları sunucu belleğinde geçicidir; grup araması kapanınca veya sunucu yeniden başlayınca kaybolur ve sohbet araması/geçmişine eklenmez.
+- Birlikte izleme URL doğrulaması sunucuda HTTPS şeması, tam host allowlist'i ve doğrudan video uzantısıyla yapılır. Oturum sahibi tek kontrol yetkilisidir; her katılımcının açık rızası olmadan playback durumu o kişiye iletilmez. Kaynak sunucu erişimi reddedebilir veya CORS/yayın politikası nedeniyle oynatmayı engelleyebilir; medya içeriği sunucuda barındırılmaz ya da proxy edilmez.
+- Çizim noktaları 0–1 aralığında ve çizgi başına 120 noktayla, oda tahtası 100 çizgiyle; anket soruları 140, seçenek sayısı 2–6, seçenek metni 60 karakter ve toplam katılımcı oyu 500 ile sınırlıdır. Oda üyesi başına tek oy tutulur; sunucu oda üyeliği/oda rolünü kendi bağlantı durumundan doğrular, istemcinin rol iddiasına güvenmez.
 - `npm start` ile çalıştırılan yerel Node sunucusu HTTPS'i kendisi yapılandırmaz. İnternet erişimi için HTTPS sonlandıran bir ters vekil veya bunu sağlayan bir barındırma hizmeti gerekir.
 
 ## Testler
@@ -142,7 +148,7 @@ TURN kimlik bilgilerini herkese açık depoya veya istemci koduna koymayın. `IC
 npm test
 ```
 
-Test komutu Node.js yerleşik test çalıştırıcısıyla (`node --test`) `tests/` altındaki testleri çalıştırır. Regresyon kapsamı scrypt/CSRF/origin oturumlarını, hesap ve profil kalıcılığını, E2EE anahtar yedeği ve mesaj gidiş-dönüşünü, sunucu tarafı oda yetkilerini, dosya türü/erişim kontrollerini, XSS güvenli metin gösterimini ve mevcut sohbet/arama özelliklerini içerir; tüm tarayıcı ve ağ kombinasyonları için uçtan uca test değildir.
+Test komutu Node.js yerleşik test çalıştırıcısıyla (`node --test`) `tests/` altındaki testleri çalıştırır. Regresyon kapsamı scrypt/CSRF/origin oturumlarını, hesap ve profil kalıcılığını, E2EE anahtar yedeği ve mesaj gidiş-dönüşünü, sunucu tarafı oda yetkilerini, dosya türü/erişim kontrollerini, oda etkinliği URL/consent/payload sınırlarını, özel oda yalıtımını, XSS güvenli metin gösterimini ve mevcut sohbet/arama özelliklerini içerir; tüm tarayıcı ve ağ kombinasyonları için uçtan uca test değildir.
 
 ## Windows masaüstü paketi ve sürüm
 
@@ -165,6 +171,7 @@ Uygulamadaki sürüm bilgisi `package.json`'dan, sürüm notları `public/releas
 | `public/index.html` | Web arayüzü, istemci mantığı, WebRTC, sohbet ve ayarlar. |
 | `public/preload.js` | Electron arayüzüyle sınırlı ve güvenli IPC köprüsü. |
 | `public/crypto.js` | Web Crypto tabanlı DM şifreleme ve kullanıcı denetimli kurtarma yedeği. |
+| `public/room-activities.js` | Oda çizim tahtası, anket, plan kartı, not ve birlikte izleme arayüzü. |
 | `public/picker.html` | Electron'daki ekran/pencere kaynağı seçicisi. |
 | `public/sw.js`, `public/manifest.json` | PWA uygulama kabuğu önbelleği ve yükleme metadata'sı. |
 | `public/rnnoise/` | RNNoise/GTCRN ses işleme modülleri ve WASM dosyaları. |
