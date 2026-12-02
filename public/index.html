@@ -527,10 +527,21 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .pcard .pcColorRow{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;margin:10px 0}
 .pcard .pcColorRow[hidden]{display:none}
 .pcard .pcroom{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--card) 76%,transparent);text-align:center;overflow-wrap:anywhere}
+.pcard .pcShowcase{margin-top:12px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--card) 76%,transparent);overflow-wrap:anywhere}
+.pcard .pcShowcase[hidden]{display:none}
+.pcard .pcShowcase h4{font-size:12px;color:var(--mut);margin:0 0 4px}
+.pcard .pcShowcase p{font-size:13px;margin:0 0 10px;white-space:pre-wrap}
+.pcard .pcShowcase p:last-child{margin-bottom:0}
 .pcard .pcbtns{display:flex;width:100%;box-sizing:border-box;gap:8px;margin-top:16px}
 .pcard .pcbtns button{min-height:40px;flex:1;white-space:nowrap;padding-left:8px;padding-right:8px}
 .pcard .pcbtns #pcClose{flex:0 0 40px}
 .home .pcard{width:min(420px,calc(100vw - 24px))}
+.room-greeting-card{margin:8px 12px;padding:12px 42px 12px 14px;position:relative;border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));border-radius:14px;background:linear-gradient(120deg,color-mix(in srgb,var(--acc) 14%,var(--panel)),var(--panel));animation:greeting-enter .28s ease-out}
+.room-greeting-card[hidden]{display:none}
+.room-greeting-card p{overflow-wrap:anywhere;white-space:pre-wrap}
+.room-greeting-card button{position:absolute;right:8px;top:8px}
+@keyframes greeting-enter{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.room-greeting-card{animation:none}}
 /* ===================== Chiz: DISCORD GORUNUMU ===================== */
 :root{--bg:#ffffff;--rail:#e3e5e8;--panel:#f2f3f5;--card:#e6e8eb;--line:#dcdee1;--tx:#060607;--mut:#5c5e66;--acc:#e8336f;--acc2:#5865f2;--glow:rgba(232,51,111,.25)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#313338;--rail:#1e1f22;--panel:#2b2d31;--card:#383a40;--line:#232428;--tx:#f2f3f5;--mut:#949ba4;--acc:#ff5c93;--acc2:#5865f2;--glow:rgba(255,92,147,.35)}}
@@ -1007,9 +1018,20 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
           <button type="submit">Notu kaydet</button>
         </form>
         <div id="activityNote" class="activity-note" aria-live="polite"></div>
+        <form id="roomGreetingForm" hidden>
+          <label for="roomGreetingText" class="activity-help">Oda karşılama mesajı · yalnız yeni katılana gösterilir, en fazla 160 karakter</label>
+          <textarea id="roomGreetingText" maxlength="160" placeholder="Odaya hoş geldin!"></textarea>
+          <button type="submit">Selamı kaydet</button>
+          <button type="button" id="roomGreetingClear">Selamı kapat</button>
+          <p class="activity-help">Yalnızca oda sahibi ayarlayabilir. Selam yalnızca bu odada gösterilir; ses veya takip içermez.</p>
+        </form>
         <p class="activity-help">Açık odaların notu sunucu diskinde kalır; yedekleme ve saklama süresi barındırana bağlıdır. Özel grup notları yalnız grup araması sürerken bellekte kalır. Çizimler, anketler ve plan kartları geçicidir; oda/sunucu oturumu bittiğinde silinir.</p>
       </div>
     </details>
+    <section class="room-greeting-card" id="roomGreetingCard" aria-live="polite" hidden>
+      <button type="button" id="roomGreetingDismiss" aria-label="Karşılama mesajını kapat">✕</button>
+      <b>Odaya hoş geldin</b><p id="roomGreetingMessage"></p>
+    </section>
     <section class="pinpanel" id="pinPanel" hidden aria-label="Sabitlenmiş mesajlar">
       <div class="pinhead"><b>Sabitlenmiş mesajlar</b><button id="pinClose" aria-label="Sabitli mesajları kapat">✕</button></div>
       <input class="in pinsearch" id="pinSearch" placeholder="Sabitli mesajlarda ara..." aria-label="Sabitli mesajlarda ara">
@@ -1046,6 +1068,12 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 <label>Durum<div class="seg" id="pStatus"><button data-v="online">Çevrimiçi</button><button data-v="busy">Meşgul</button><button data-v="away">Dışarıda</button></div></label>
 <label>Durum mesajı<input id="pStatusMsg" maxlength="60" placeholder=" emoji 🌙 · Uyuyor..."></label>
 <label>Profil rengi<div class="sw" id="pCol"></div></label>
+<h3 class="sec">Profil vitrini</h3>
+<label>Favori oyunlar <span class="activity-help">En fazla 3 · virgülle ayır</span><input id="pGames" maxlength="125" placeholder="Stardew Valley, Hades"></label>
+<label>İlgi alanları <span class="activity-help">En fazla 5 · virgülle ayır</span><input id="pInterests" maxlength="155" placeholder="Müzik, çizim"></label>
+<label>Kısa kişisel kart<input id="pCard" maxlength="160" placeholder="Kendinle ilgili kısa bir not"></label>
+<label>Vitrini kimler görebilir<select id="pVisibility"><option value="closed">Kapalı</option><option value="friends">Yalnızca arkadaşlar</option><option value="public">Herkes</option></select></label>
+<p class="st">Varsayılan kapalıdır. Misafir profilleri bu cihazda saklanır; hesapla giriş yaptığında vitrinin ve görünürlük seçimin eşitlenir.</p>
 <label>Banner<input id="pBanner" type="file" accept="image/*" hidden><div class="seg"><button id="pBannerPick">Resim seç</button><button id="pBannerClear">Kaldır</button></div><div id="pBannerPreview" style="margin:8px 0 0;max-width:280px;height:64px;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,var(--acc),var(--acc2));display:none"></div></label>
 <label>Profil resmi<div class="seg"><button id="pPick">Resim seç</button><button id="pClear">Kaldır</button></div><input type="file" id="pFile" accept="image/*" hidden></label>
 
@@ -1237,6 +1265,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
     <h3 id="pcName">İsim</h3>
     <div class="pcTitle" id="pcTitle"></div>
     <div class="pcStatusMsg" id="pcStatusMsg"></div>
+    <section class="pcShowcase" id="pcShowcase" hidden></section>
     <div class="pcst" id="pcSt"><span style="color:var(--acc)">●</span> Çevrimiçi</div>
     <div class="pcColorRow" id="pcColorRow" hidden><span>Profil rengi:</span><span class="pcColor" id="pcColorDot" style="background:var(--acc)"></span></div>
     <div class="pcroom" id="pcRoom">Oda</div>
@@ -1344,6 +1373,34 @@ function toggleBlock(code, name) {
 }
 const send = o => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
 const roomActivities = window.createRoomActivities({ send, getRoom: () => room, getMe: () => me, getRole: () => roomRole, toast });
+let roomGreetingTimer = null;
+function clearRoomGreeting() {
+  clearTimeout(roomGreetingTimer);
+  $("roomGreetingCard").hidden = true;
+  $("roomGreetingMessage").textContent = "";
+}
+function showRoomGreeting(message) {
+  if (!message || message.room !== room || typeof message.text !== "string" || !message.text) return;
+  clearTimeout(roomGreetingTimer);
+  $("roomGreetingMessage").textContent = message.text;
+  $("roomGreetingCard").hidden = false;
+  roomGreetingTimer = setTimeout(clearRoomGreeting, 10000);
+}
+function updateRoomGreetingForm() {
+  $("roomGreetingForm").hidden = !room || !roomOwner;
+  if (!room || !roomOwner) $("roomGreetingText").value = "";
+}
+$("roomGreetingForm").addEventListener("submit", event => {
+  event.preventDefault();
+  if (!roomOwner || !room) return toast("Oda selamını yalnızca oda sahibi ayarlayabilir.");
+  send({ t: "room-greeting-set", text: $("roomGreetingText").value });
+});
+$("roomGreetingClear").onclick = () => {
+  if (!roomOwner || !room) return toast("Oda selamını yalnızca oda sahibi ayarlayabilir.");
+  $("roomGreetingText").value = "";
+  send({ t: "room-greeting-set", text: "" });
+};
+$("roomGreetingDismiss").onclick = clearRoomGreeting;
 let AUTH_USER = null, DM_PRIVATE_KEY = null, accountSaveTimer = null;
 async function accountApi(url, method = "GET", body) {
   const response = await fetch(url, {
@@ -2144,6 +2201,7 @@ async function join(r, token = "") {
   if (!localWatch) { watch(me.id, local); localWatch = true; }
   raisedHands.clear();
   room = r; groupToken = token || ""; joiningGroup = !!token; roomOwner = false; roomRole = "member"; talkSent = 0; replyTo = null; $("repbar").hidden = true;
+  updateRoomGreetingForm(); clearRoomGreeting();
   roomActivities.setRoom(room);
   msgs = loadMsgs(r); histShown = msgs.length > 0; $("in").value = loadRoomDraft(r); chat();
   send(token ? { t: "group-join", token } : { t: "join", room: r });
@@ -2152,12 +2210,13 @@ async function join(r, token = "") {
 }
 function leave() {
   roomActivities.setRoom(null);
-  if (!room) { groupToken = ""; roomOwner = false; $("callShare").classList.remove("visible"); return; }
+  clearRoomGreeting();
+  if (!room) { groupToken = ""; roomOwner = false; roomRole = "member"; updateRoomGreetingForm(); $("callShare").classList.remove("visible"); return; }
   if (captionEnabled || captionRecognition) stopLocalCaptions();
   stopShare(); send({ t: "leave" });
   Object.keys(peers).forEach(drop);
   raisedHands.clear();
-  room = null; rejoin = null; roomOwner = false; roomRole = "member"; groupToken = ""; joiningGroup = false; rtcWarning = ""; $("callShare").classList.remove("visible"); msgs = []; histShown = false; typers.clear(); renderTyping();
+  room = null; rejoin = null; roomOwner = false; roomRole = "member"; groupToken = ""; joiningGroup = false; rtcWarning = ""; updateRoomGreetingForm(); $("callShare").classList.remove("visible"); msgs = []; histShown = false; typers.clear(); renderTyping();
   replyTo = null; $("repbar").hidden = true;
   chat(); list(); stage();
 }
@@ -2203,6 +2262,7 @@ async function on(m) {
   else if (m.t === "joined") {
     if (joiningGroup) { room = m.room; roomActivities.setRoom(room); joiningGroup = false; list(); stage(); }
     roomOwner = m.owner === true; roomRole = m.role || (roomOwner ? "owner" : "member"); $("callShare").classList.toggle("visible", !!groupToken);
+    updateRoomGreetingForm();
     for (const p of m.peers) {
       if (p.raisedHand) raisedHands.add(p.id);
       if (p.talking) setTalk(p.id, true, "signal");
@@ -2224,12 +2284,19 @@ async function on(m) {
   }
   else if (m.t === "room-owner" && m.room === room) {
     roomOwner = true; roomRole = "owner";
+    updateRoomGreetingForm(); send({ t: "room-greeting-get" });
     toast("Oda yöneticisi artık sensin.");
   }
   else if (m.t === "room-role" && m.room === room) {
     roomRole = m.role; roomOwner = m.role === "owner";
+    updateRoomGreetingForm();
+    if (roomOwner) send({ t: "room-greeting-get" });
     list(); stage();
   }
+  else if (m.t === "room-greeting-config" && m.room === room) {
+    if (roomOwner) $("roomGreetingText").value = typeof m.greeting === "string" ? m.greeting : "";
+  }
+  else if (m.t === "room-greeting") showRoomGreeting(m);
   else if (m.t === "talking") { if (room && m.id !== me.id) setTalk(m.id, !!m.on, "signal"); }
   else if (m.t === "hand-raised") {
     if (!room) return;
@@ -3837,6 +3904,25 @@ function renderPcard(u, e) {
   const smEl = $("pcStatusMsg");
   if (u.statusMsg) { smEl.textContent = u.statusMsg; smEl.style.display = "block"; }
   else { smEl.style.display = "none"; }
+  const showcase = u.id === me.id
+    ? { games: P.games || [], interests: P.interests || [], card: P.card || "" }
+    : u.showcase;
+  const showcaseEl = $("pcShowcase");
+  showcaseEl.replaceChildren();
+  const addShowcaseSection = (title, value) => {
+    if (!value || !value.length) return;
+    const heading = document.createElement("h4");
+    heading.textContent = title;
+    const text = document.createElement("p");
+    text.textContent = Array.isArray(value) ? value.join(", ") : value;
+    showcaseEl.append(heading, text);
+  };
+  if (showcase) {
+    addShowcaseSection("Favori oyunlar", showcase.games);
+    addShowcaseSection("İlgi alanları", showcase.interests);
+    addShowcaseSection("Kişisel kart", showcase.card);
+  }
+  showcaseEl.hidden = !showcaseEl.childElementCount;
   // Status
   const st = stc(u);
   $("pcSt").innerHTML = `<span style="color:${SCOL[st] || SCOL.online}">●</span> ${STXT[st] || "Çevrimiçi"}`;
@@ -4232,7 +4318,7 @@ $("cam").innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" heig
 
 
 // ===== Profil, durum, açılış =====
-let P = { status: "online", color: "", avatar: "", title: "", statusMsg: "", banner: "" };
+let P = { status: "online", color: "", avatar: "", title: "", statusMsg: "", banner: "", games: [], interests: [], card: "", visibility: "closed" };
 try { P = { ...P, ...JSON.parse(localStorage.getItem("chiz-profile") || "{}") }; } catch {}
 const STXT = { online: "Çevrimiçi", busy: "Meşgul", away: "Dışarıda" }, SCOL = { online: "#2fd08a", busy: "#e5484d", away: "#f5a623" };
 function safeImg(a) { return /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(a || "") ? a : ""; }
@@ -4261,6 +4347,10 @@ function syncProfile() {
   $("pName").value = me.name;
   $("pTitle").value = P.title || "";
   $("pStatusMsg").value = P.statusMsg || "";
+  $("pGames").value = Array.isArray(P.games) ? P.games.join(", ") : "";
+  $("pInterests").value = Array.isArray(P.interests) ? P.interests.join(", ") : "";
+  $("pCard").value = P.card || "";
+  $("pVisibility").value = ["public", "friends", "closed"].includes(P.visibility) ? P.visibility : "closed";
   $("pStatus").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === P.status));
   $("pCol").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === P.color));
   const prev = $("pBannerPreview");
@@ -4283,6 +4373,21 @@ $("pCol").onclick = e => { const b = e.target.closest("button"); if (b) { P.colo
 $("pName").onchange = () => { const n = $("pName").value.trim().slice(0, 20); if (n) { me.name = n; try { localStorage.setItem("chiz-name", n); } catch {} pushProfile(); } };
 $("pTitle").onchange = () => { P.title = $("pTitle").value.trim().slice(0, 40); pushProfile(); };
 $("pStatusMsg").onchange = () => { P.statusMsg = $("pStatusMsg").value.trim().slice(0, 60); pushProfile(); };
+$("pGames").onchange = () => {
+  P.games = $("pGames").value.split(",").map(value => value.trim()).filter(Boolean).slice(0, 3).map(value => value.slice(0, 40));
+  $("pGames").value = P.games.join(", ");
+  pushProfile();
+};
+$("pInterests").onchange = () => {
+  P.interests = $("pInterests").value.split(",").map(value => value.trim()).filter(Boolean).slice(0, 5).map(value => value.slice(0, 30));
+  $("pInterests").value = P.interests.join(", ");
+  pushProfile();
+};
+$("pCard").onchange = () => { P.card = $("pCard").value.trim().slice(0, 160); pushProfile(); };
+$("pVisibility").onchange = () => {
+  P.visibility = ["public", "friends", "closed"].includes($("pVisibility").value) ? $("pVisibility").value : "closed";
+  pushProfile();
+};
 $("pBannerPick").onclick = () => $("pBanner").click();
 $("pBannerClear").onclick = () => { P.banner = ""; pushProfile(); };
 $("pBanner").onchange = e => {

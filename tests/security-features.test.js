@@ -131,6 +131,110 @@ test("accounts use origin-protected scrypt auth, secure sessions, and durable pr
   assert.equal(rejected.response.status, 401);
 });
 
+test("profile showcases respect visibility and room greetings are owner-only, bounded, and room-scoped", async t => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "chiz-showcase-greeting-"));
+  let server = await startServer(dataDir);
+  const clients = [];
+  t.after(async () => {
+    await Promise.all(clients.map(closeClient));
+    await stopServer(server.child);
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  });
+
+  const owner = await register(server.port, "showcaseowner", "SH01-OWNR");
+  const friend = await register(server.port, "showcasefriend", "SH02-FRND");
+  const outsider = await register(server.port, "showcaseguest", "SH03-GEST");
+  const profile = await api(server.port, "/api/account/profile", "PUT", {
+    profile: {
+      games: ["Hades", "Stardew Valley"], interests: ["Müzik", "Çizim"],
+      card: "<script>not executable</script>", visibility: "friends"
+    }
+  }, owner.cookie);
+  assert.equal(profile.response.status, 200);
+  const invalidProfile = await api(server.port, "/api/account/profile", "PUT", {
+    profile: { games: ["G".repeat(41)], visibility: "public" }
+  }, owner.cookie);
+  assert.equal(invalidProfile.response.status, 400);
+
+  const ownerClient = openClient(server.port, owner.cookie, "FFFF-FFFF", "forged");
+  const friendClient = openClient(server.port, friend.cookie, "EEEE-EEEE", "also-forged");
+  const outsiderClient = openClient(server.port, outsider.cookie, "DDDD-DDDD", "outsider");
+  clients.push(ownerClient, friendClient, outsiderClient);
+  const [ownerWelcome] = await Promise.all([ownerClient.ready, friendClient.ready, outsiderClient.ready]);
+
+  const friendRequest = friendClient.waitFor(message => message.t === "friend-req" && message.code === owner.user.code);
+  send(ownerClient, { t: "friend-add", code: friend.user.code });
+  await friendRequest;
+  send(friendClient, { t: "friend-accept", code: owner.user.code });
+
+  async function joinRoom(client, name) {
+    const joined = client.waitFor(message => message.t === "joined" && message.room === name);
+    send(client, { t: "join", room: name });
+    await joined;
+  }
+  const publicRoom = "Genel sohbet";
+  await Promise.all([joinRoom(ownerClient, publicRoom), joinRoom(friendClient, publicRoom), joinRoom(outsiderClient, publicRoom)]);
+  const ownerRoomView = await friendClient.waitFor(message => message.t === "rooms" &&
+    message.online.some(user => user.id === ownerWelcome.id && user.showcase && user.showcase.card === "<script>not executable</script>"));
+  assert.deepEqual(ownerRoomView.online.find(user => user.id === ownerWelcome.id).showcase.games, ["Hades", "Stardew Valley"]);
+  const outsiderView = await outsiderClient.waitFor(message => message.t === "rooms" &&
+    message.online.some(user => user.id === ownerWelcome.id && !user.showcase));
+  assert.equal(outsiderView.online.find(user => user.id === ownerWelcome.id).showcase, undefined);
+
+  const guestClient = openClient(server.port, null, "AN04-ONLY", "guest");
+  clients.push(guestClient);
+  const guestWelcome = await guestClient.ready;
+  const guestShowcase = outsiderClient.waitFor(message => message.t === "rooms" &&
+    message.online.some(user => user.id === guestWelcome.id && user.showcase && user.showcase.card === "guest-only-card"));
+  send(guestClient, { t: "profile", name: "guest", visibility: "public", card: "guest-only-card" });
+  await guestShowcase;
+  assert.equal(fs.readFileSync(path.join(dataDir, "chiz-friends.json"), "utf8").includes("guest-only-card"), false);
+
+  const roomName = "Greeting test room";
+  const roomAppeared = ownerClient.waitFor(message => message.t === "rooms" && message.rooms[roomName]);
+  send(ownerClient, { t: "create-room", name: roomName });
+  await roomAppeared;
+  const ownerJoined = ownerClient.waitFor(message => message.t === "joined" && message.room === roomName);
+  send(ownerClient, { t: "join", room: roomName });
+  await ownerJoined;
+  const invalidGreeting = ownerClient.waitFor(message => message.t === "toast" && message.text.includes("160"));
+  send(ownerClient, { t: "room-greeting-set", text: "G".repeat(161) });
+  await invalidGreeting;
+
+  const greeting = "<b>Odaya hoş geldin</b>";
+  const clientHtml = fs.readFileSync(path.join(root, "public", "index.html"), "utf8");
+  assert.match(clientHtml, /\$\("roomGreetingMessage"\)\.textContent = message\.text/);
+  assert.match(clientHtml, /text\.textContent = Array\.isArray\(value\) \? value\.join\(", "\) : value/);
+  const greetingSaved = ownerClient.waitFor(message => message.t === "room-greeting-config" &&
+    message.room === roomName && message.greeting === greeting);
+  send(ownerClient, { t: "room-greeting-set", text: greeting });
+  await greetingSaved;
+
+  await joinRoom(friendClient, roomName);
+  const deniedChange = friendClient.waitFor(message => message.t === "toast" && message.text.includes("yalnızca oda sahibi"));
+  send(friendClient, { t: "room-greeting-set", text: "Yetkisiz değişiklik" });
+  await deniedChange;
+
+  const greetingReceived = outsiderClient.waitFor(message => message.t === "room-greeting" &&
+    message.room === roomName && message.text === greeting);
+  await joinRoom(outsiderClient, roomName);
+  assert.equal((await greetingReceived).text, greeting);
+  const savedGreetings = JSON.parse(fs.readFileSync(path.join(dataDir, "chiz-room-greetings.json"), "utf8"));
+  assert.equal(savedGreetings[roomName].text, greeting);
+
+  await Promise.all(clients.map(closeClient));
+  clients.length = 0;
+  await stopServer(server.child);
+  server = await startServer(dataDir);
+  const restoredOwner = openClient(server.port, owner.cookie, owner.user.code, owner.user.name);
+  clients.push(restoredOwner);
+  await restoredOwner.ready;
+  const restoredConfig = restoredOwner.waitFor(message => message.t === "room-greeting-config" &&
+    message.room === roomName && message.greeting === greeting);
+  send(restoredOwner, { t: "join", room: roomName });
+  await restoredConfig;
+});
+
 test("server enforces account roles and authorship; E2EE DM payloads stay opaque; room files are validated and gated", async t => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "chiz-secure-features-"));
   const server = await startServer(dataDir);
