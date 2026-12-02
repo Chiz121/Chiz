@@ -131,6 +131,29 @@ function publicAccount(user) {
     publicKey: user.publicKey || "", keyBackup: user.keyBackup || null
   };
 }
+function cleanProfileText(value, maxLength) {
+  return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, maxLength) : "";
+}
+function cleanProfileList(value, maxItems, maxLength) {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, maxItems).map(item => cleanProfileText(item, maxLength)).filter(Boolean);
+}
+function profileShowcase(profile = {}) {
+  return {
+    games: cleanProfileList(profile.games, 3, 40),
+    interests: cleanProfileList(profile.interests, 5, 30),
+    card: cleanProfileText(profile.card, 160),
+    visibility: ["public", "friends", "closed"].includes(profile.visibility) ? profile.visibility : "closed"
+  };
+}
+function validProfileShowcase(profile = {}) {
+  return (profile.games === undefined || (Array.isArray(profile.games) && profile.games.length <= 3 &&
+      profile.games.every(item => typeof item === "string" && item.length <= 40))) &&
+    (profile.interests === undefined || (Array.isArray(profile.interests) && profile.interests.length <= 5 &&
+      profile.interests.every(item => typeof item === "string" && item.length <= 30))) &&
+    (profile.card === undefined || (typeof profile.card === "string" && profile.card.length <= 160)) &&
+    (profile.visibility === undefined || ["public", "friends", "closed"].includes(profile.visibility));
+}
 function createSession(user, req, res) {
   for (const [digest, session] of Object.entries(accounts.sessions))
     if (!session || session.expiresAt <= Date.now()) delete accounts.sessions[digest];
@@ -260,6 +283,8 @@ async function handleApi(req, res, url) {
          Buffer.byteLength(JSON.stringify(body.settings)) > 300 * 1024))
       return apiReply(res, 413, { error: "Eşitlenen ayarlar 300 KB sınırını aşıyor." });
     const profile = body.profile && typeof body.profile === "object" ? body.profile : {};
+    if (!validProfileShowcase(profile))
+      return apiReply(res, 400, { error: "Profil vitrini alanları geçersiz veya uzunluk sınırını aşıyor." });
     user.name = typeof profile.name === "string" ? profile.name.trim().slice(0, 20) || user.name : user.name;
     user.profile = {
       status: ["online", "busy", "away"].includes(profile.status) ? profile.status : "online",
@@ -267,7 +292,8 @@ async function handleApi(req, res, url) {
       avatar: typeof profile.avatar === "string" && profile.avatar.length <= 20000 && (!profile.avatar || IMG.test(profile.avatar)) ? profile.avatar : "",
       title: typeof profile.title === "string" ? profile.title.slice(0, 40) : "",
       statusMsg: typeof profile.statusMsg === "string" ? profile.statusMsg.slice(0, 60) : "",
-      banner: typeof profile.banner === "string" && profile.banner.length <= 20000 && (!profile.banner || IMG.test(profile.banner)) ? profile.banner : ""
+      banner: typeof profile.banner === "string" && profile.banner.length <= 20000 && (!profile.banner || IMG.test(profile.banner)) ? profile.banner : "",
+      ...profileShowcase(profile)
     };
     if (body.settings !== undefined) user.settings = body.settings;
     if (!persistAccounts()) return apiReply(res, 500, { error: "Profil kaydedilemedi." });
@@ -403,7 +429,6 @@ groupExpiryTimer.unref();
 let nextId = 1;
 const send = (ws, o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
 const members = r => [...clients.values()].filter(c => c.room === r);
-const pub = (c, roomState = false) => ({ id: c.id, code: c.code || "", name: c.name, status: c.status, color: c.color, avatar: c.avatar, title: c.title || "", statusMsg: c.statusMsg || "", banner: c.banner || "", publicKey: c.account && c.account.publicKey || "", role: c.room ? roomRole(c, c.room) : "member", ...(roomState ? { raisedHand: !!c.handRaised } : {}) });
 const roomRole = (c, room) => {
   const saved = DB.roles[room];
   if (saved && c.account) {
@@ -413,22 +438,39 @@ const roomRole = (c, room) => {
   if (roomOwners.get(room) === c.id) return "owner";
   return "member";
 };
+function visibleShowcase(target, viewer) {
+  const profile = target.account ? target.account.profile || {} : target;
+  const showcase = profileShowcase(profile);
+  if (target === viewer) return showcase;
+  if (showcase.visibility === "public") return showcase;
+  if (showcase.visibility !== "friends" || !target.account || !viewer || !viewer.account) return null;
+  const targetCode = target.account.code, viewerCode = viewer.account.code;
+  return (DB.friends[targetCode] || []).includes(viewerCode) &&
+    (DB.friends[viewerCode] || []).includes(targetCode) ? showcase : null;
+}
+const pub = (c, roomState = false, viewer = null) => {
+  const showcase = visibleShowcase(c, viewer);
+  return {
+    id: c.id, code: c.code || "", name: c.name, status: c.status, color: c.color, avatar: c.avatar,
+    title: c.title || "", statusMsg: c.statusMsg || "", banner: c.banner || "",
+    publicKey: c.account && c.account.publicKey || "", role: c.room ? roomRole(c, c.room) : "member",
+    ...(showcase ? { showcase: { games: showcase.games, interests: showcase.interests, card: showcase.card } } : {}),
+    ...(roomState ? { raisedHand: !!c.handRaised } : {})
+  };
+};
 const canModerate = (c, room) => ["owner", "moderator"].includes(roomRole(c, room));
 const messageOwner = c => c.account ? c.account.id : "";
 function canEditMessage(c, message, windowMs) {
   if (!message || (c.account ? message.authorId !== c.account.id : message.uid !== c.id)) return false;
   return Date.now() - message.ts <= windowMs;
 }
-const broadcastRooms = () => {
-  const publicRooms = Object.fromEntries(ROOMS.map(r => [r, members(r).map(member => pub(member))]));
-  const online = [...clients.values()].filter(c => c.ready).map(client => pub(client));
-  clients.forEach(c => {
-    const rooms = { ...publicRooms };
-    if (c.roomKind === "public" && c.room) rooms[c.room] = members(c.room).map(member => pub(member, true));
-    if (c.roomKind === "group" && c.room) rooms[c.room] = members(c.room).map(member => pub(member, true));
-    send(c.ws, { t: "rooms", rooms, online });
-  });
-};
+const broadcastRooms = () => clients.forEach(c => {
+  const rooms = Object.fromEntries(ROOMS.map(r => [r, members(r).map(member => pub(member, member === c, c))]));
+  if (c.roomKind === "public" && c.room) rooms[c.room] = members(c.room).map(member => pub(member, true, c));
+  if (c.roomKind === "group" && c.room) rooms[c.room] = members(c.room).map(member => pub(member, true, c));
+  const online = [...clients.values()].filter(client => client.ready).map(client => pub(client, false, c));
+  send(c.ws, { t: "rooms", rooms, online });
+});
 function unreadCounts(cursors = {}) {
   const result = {};
   for (const room of ROOMS) {
@@ -461,6 +503,7 @@ function applyProfile(c, m) {
   if (typeof m.title === "string") c.title = m.title.trim().slice(0, 40);
   if (typeof m.statusMsg === "string") c.statusMsg = m.statusMsg.trim().slice(0, 60);
   if (typeof m.banner === "string" && (m.banner === "" || (m.banner.length <= 20000 && IMG.test(m.banner)))) c.banner = m.banner;
+  Object.assign(c, profileShowcase(m));
 }
 function leaveRoom(c) {
   flushTalk(c);
@@ -489,12 +532,15 @@ function leaveRoom(c) {
         saveDB();
       }
       send(successor.ws, { t: "room-owner", room: r });
+      sendRoomGreetingConfig(successor);
     }
     else roomOwners.delete(r);
   }
   if (kind === "group" && !members(r).length) {
     hist.delete(r);
     activityRooms.delete(r);
+    roomGreetings.delete(r);
+    persistRoomGreetings();
   }
   members(r).forEach(member => send(member.ws, {
     t: "activity-presence", room: r,
@@ -509,6 +555,10 @@ function enterRoom(c, name, kind) {
   send(c.ws, { t: "joined", room: name, owner: roomRole(c, name) === "owner", role: roomRole(c, name), peers: others.map(o => ({ id: o.id, name: o.name, talking: !!o.talkOn, raisedHand: !!o.handRaised })) });
   send(c.ws, { t: "chat-hist", room: name, serverTs: Date.now(), msgs: kind === "public" ? (hist.get(name) || []).slice(-50).map(message => presentChat(message, c)) : [], pins: kind === "public" ? DB.pinned[name] || [] : [] });
   send(c.ws, activitySnapshot(name, c));
+  sendRoomGreetingConfig(c);
+  const greeting = roomGreetings.get(name);
+  if (greeting && greeting.text && c.id !== roomOwners.get(name))
+    send(c.ws, { t: "room-greeting", room: name, text: greeting.text });
   const watch = watchSessions.get(name);
   if (watch) {
     send(c.ws, watchSessionView(watch, c));
@@ -553,13 +603,22 @@ const addFriend = (a, b) => { const l = DB.friends[a] = DB.friends[a] || []; if 
 const dropFriend = (a, b) => { DB.friends[a] = (DB.friends[a] || []).filter(x => x !== b); };
 const reqOf = (to, from) => (DB.requests[to] || []).find(r => r.from === from);
 function friendsPayload(code) {
+  const viewerAccount = accountByCode(code);
   return {
     t: "friends",
     code: code || "",
     list: (DB.friends[code] || []).map(fc => {
       const set = byCode.get(fc), oc = set && set.size ? [...set][0] : null;
-      const pr = (oc ? { color: oc.color, avatar: oc.avatar, title: oc.title || "", statusMsg: oc.statusMsg || "", banner: oc.banner || "", publicKey: oc.account && oc.account.publicKey || "" } : DB.prof[fc]) || {};
-      return { code: fc, name: (oc && oc.name) || DB.names[fc] || "Bilinmeyen", online: !!oc, room: (oc && oc.roomKind !== "group" && oc.room) || null, status: oc ? oc.status : "", color: pr.color || "", avatar: pr.avatar || "", title: pr.title || "", statusMsg: pr.statusMsg || "", banner: pr.banner || "", publicKey: pr.publicKey || "" };
+      const pr = (oc ? { color: oc.color, avatar: oc.avatar, title: oc.title || "", statusMsg: oc.statusMsg || "", banner: oc.banner || "", games: oc.games, interests: oc.interests, card: oc.card, visibility: oc.visibility, publicKey: oc.account && oc.account.publicKey || "" } : DB.prof[fc]) || {};
+      const targetAccount = (oc && oc.account) || accountByCode(fc);
+      const showcase = visibleShowcase(targetAccount ? { account: targetAccount } : pr, viewerAccount ? { account: viewerAccount } : null);
+      return {
+        code: fc, name: (oc && oc.name) || DB.names[fc] || "Bilinmeyen", online: !!oc,
+        room: (oc && oc.roomKind !== "group" && oc.room) || null, status: oc ? oc.status : "",
+        color: pr.color || "", avatar: pr.avatar || "", title: pr.title || "", statusMsg: pr.statusMsg || "",
+        banner: pr.banner || "", publicKey: pr.publicKey || "",
+        ...(showcase ? { showcase: { games: showcase.games, interests: showcase.interests, card: showcase.card } } : {})
+      };
     }),
     requests: (DB.requests[code] || []).map(r => ({ code: r.from, name: r.name, ts: r.ts }))
   };
@@ -633,6 +692,38 @@ const ACTIVITY_POINT_LIMIT = 120;
 const activityRooms = new Map();
 const watchSessions = new Map();
 const publicNotes = new Map();
+const ROOM_GREETING_FILE = path.join(DATA_DIR, "chiz-room-greetings.json");
+const roomGreetings = new Map();
+try {
+  const stored = JSON.parse(fs.readFileSync(ROOM_GREETING_FILE, "utf8"));
+  if (stored && typeof stored === "object" && !Array.isArray(stored)) {
+    for (const [room, value] of Object.entries(stored)) {
+      if (ROOMS.includes(room) && value && value.persistent === true &&
+        typeof value.text === "string" && value.text.length <= 160)
+        roomGreetings.set(room, { text: cleanProfileText(value.text, 160), persistent: true });
+    }
+  }
+} catch (error) {
+  if (error.code !== "ENOENT") console.error("Oda selamları okunamadı:", error.message);
+}
+function persistRoomGreetings() {
+  const temp = ROOM_GREETING_FILE + ".tmp";
+  try {
+    const saved = Object.fromEntries([...roomGreetings].filter(([, value]) => value.persistent));
+    fs.writeFileSync(temp, JSON.stringify(saved), { mode: 0o600 });
+    fs.renameSync(temp, ROOM_GREETING_FILE);
+    return true;
+  } catch (error) {
+    console.error("Oda selamları yazılamadı:", error.message);
+    try { fs.unlinkSync(temp); } catch {}
+    return false;
+  }
+}
+function sendRoomGreetingConfig(client) {
+  if (!client.room || roomRole(client, client.room) !== "owner") return;
+  const greeting = roomGreetings.get(client.room);
+  send(client.ws, { t: "room-greeting-config", room: client.room, greeting: greeting ? greeting.text : "" });
+}
 try {
   const saved = JSON.parse(fs.readFileSync(ACTIVITY_FILE, "utf8"));
   if (saved && saved.notes && typeof saved.notes === "object" && !Array.isArray(saved.notes)) {
@@ -772,6 +863,7 @@ wss.on("connection", (ws, req) => {
   let drawTimes = [];
   let watchTimes = [];
   let watchControlTimes = [];
+  let greetingTimes = [];
   ws.on("message", raw => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m !== "object") return;
@@ -785,6 +877,7 @@ wss.on("connection", (ws, req) => {
         const profile = c.account.profile || {};
         c.status = profile.status || c.status; c.color = profile.color || ""; c.avatar = profile.avatar || "";
         c.title = profile.title || ""; c.statusMsg = profile.statusMsg || ""; c.banner = profile.banner || "";
+        Object.assign(c, profileShowcase(profile));
       }
       if (typeof m.sid === "string") c.sid = m.sid.slice(0, 40);
       c.readCursors = {};
@@ -800,7 +893,7 @@ wss.on("connection", (ws, req) => {
         c.code = cd;
         if (!byCode.has(cd)) byCode.set(cd, new Set());
         byCode.get(cd).add(c);
-        DB.names[cd] = c.name; DB.prof[cd] = { ...DB.prof[cd], color: c.color, avatar: c.avatar, title: c.title || "", statusMsg: c.statusMsg || "", banner: c.banner || "", publicKey: c.account.publicKey || "" }; saveDB();
+        DB.names[cd] = c.name; DB.prof[cd] = { ...DB.prof[cd], color: c.color, avatar: c.avatar, title: c.title || "", statusMsg: c.statusMsg || "", banner: c.banner || "", ...profileShowcase(c), publicKey: c.account.publicKey || "" }; saveDB();
         send(ws, friendsPayload(cd));
         notifyPresence(cd);
       } else if (typeof m.code === "string") {
@@ -823,10 +916,17 @@ wss.on("connection", (ws, req) => {
         const profile = c.account.profile || {};
         applyProfile(c, { ...profile, name: c.account.name });
         c.account.name = c.name;
-        c.account.profile = { status: c.status, color: c.color, avatar: c.avatar, title: c.title || "", statusMsg: c.statusMsg || "", banner: c.banner || "" };
+        c.account.profile = { status: c.status, color: c.color, avatar: c.avatar, title: c.title || "", statusMsg: c.statusMsg || "", banner: c.banner || "", games: c.games, interests: c.interests, card: c.card, visibility: c.visibility };
         persistAccounts();
       } else applyProfile(c, m);
-      if (c.code) { DB.names[c.code] = c.name; DB.prof[c.code] = { color: c.color, avatar: c.avatar, title: c.title || "", statusMsg: c.statusMsg || "", banner: c.banner || "" }; saveDB(); pushFriends(c.code); notifyPresence(c.code); }
+      if (c.code) {
+        DB.names[c.code] = c.name;
+        DB.prof[c.code] = {
+          color: c.color, avatar: c.avatar, title: c.title || "", statusMsg: c.statusMsg || "", banner: c.banner || "",
+          ...(c.account ? profileShowcase(c) : {})
+        };
+        saveDB(); pushFriends(c.code); notifyPresence(c.code);
+      }
       broadcastRooms();
     } else if (m.t === "join" && ROOMS.includes(m.room)) {
       enterRoom(c, m.room, "public");
@@ -905,6 +1005,25 @@ wss.on("connection", (ws, req) => {
       leaveRoom(c); broadcastRooms(); notifyPresence(c.code);
     } else if (m.t === "activity-sync" && c.room) {
       send(ws, activitySnapshot(c.room, c));
+    } else if (m.t === "room-greeting-get" && c.room) {
+      if (roomRole(c, c.room) !== "owner") return send(ws, { t: "toast", text: "Oda selamını yalnızca oda sahibi ayarlayabilir." });
+      sendRoomGreetingConfig(c);
+    } else if (m.t === "room-greeting-set" && c.room) {
+      if (roomRole(c, c.room) !== "owner") return send(ws, { t: "toast", text: "Oda selamını yalnızca oda sahibi ayarlayabilir." });
+      const now = Date.now();
+      greetingTimes = greetingTimes.filter(timestamp => now - timestamp < 2000);
+      if (greetingTimes.length >= 1) return send(ws, { t: "toast", text: "Oda selamını değiştirmek için biraz bekle." });
+      if (typeof m.text !== "string" || m.text.length > 160)
+        return send(ws, { t: "toast", text: "Oda selamı en fazla 160 karakter olabilir." });
+      greetingTimes.push(now);
+      const text = cleanProfileText(m.text, 160), previous = roomGreetings.get(c.room);
+      if (text) roomGreetings.set(c.room, { text, persistent: c.roomKind === "public" && !!c.account });
+      else roomGreetings.delete(c.room);
+      if (!persistRoomGreetings()) {
+        if (previous) roomGreetings.set(c.room, previous); else roomGreetings.delete(c.room);
+        return send(ws, { t: "toast", text: "Oda selamı kaydedilemedi." });
+      }
+      sendRoomGreetingConfig(c);
     } else if (m.t === "activity-note" && c.room && typeof m.title === "string" && typeof m.text === "string") {
       const now = Date.now();
       noteTimes = noteTimes.filter(timestamp => now - timestamp < 2000);

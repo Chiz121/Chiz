@@ -1,6 +1,8 @@
 {
-  "title": "Chiz 0.12.0 — Ortak oda aktiviteleri",
+  "title": "Chiz 0.13.0 — Profil vitrini ve oda selamları",
   "highlights": [
+    "Profil vitrini favori oyun, ilgi alanı ve kısa kişisel kartı isteğe bağlı gösterir; görünürlük kapalı, arkadaşlar veya herkes olarak seçilebilir. Misafir vitrini bu cihazda kalır.",
+    "Oda sahibi, yeni katılanlara yalnızca o odada gösterilen 160 karakterlik karşılama mesajı ayarlayabilir veya kapatabilir; kart ses çalmaz ve mesaj HTML olarak çalıştırılmaz.",
     "Birlikte izleme, yalnız izinli HTTPS MP4/WebM/OGV kaynaklarını kullanır; oynatma kontrolü başlatanda kalır ve katılımcı onayı olmadan video açılmaz.",
     "Ortak çizim tahtası, sınırlandırılmış hızlı anket/quiz, odaya duyurulan plan kartı ve ortak kısa notlar eklendi.",
     "Açık oda notları sunucu veri dizinine yazılır; özel grup notları yalnız arama oturumunda bellekte kalır. Çizim, anket ve plan kartları geçicidir.",
