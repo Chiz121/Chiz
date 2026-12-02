@@ -1,6 +1,15 @@
 {
-  "title": "Chiz 0.10.0 — Sohbet deneyimi",
+  "title": "Chiz 0.12.0 — Ortak oda aktiviteleri",
   "highlights": [
+    "Birlikte izleme, yalnız izinli HTTPS MP4/WebM/OGV kaynaklarını kullanır; oynatma kontrolü başlatanda kalır ve katılımcı onayı olmadan video açılmaz.",
+    "Ortak çizim tahtası, sınırlandırılmış hızlı anket/quiz, odaya duyurulan plan kartı ve ortak kısa notlar eklendi.",
+    "Açık oda notları sunucu veri dizinine yazılır; özel grup notları yalnız arama oturumunda bellekte kalır. Çizim, anket ve plan kartları geçicidir.",
+    "Ses odalarında konuşan kişi vurgulanır; dinleyici durumu, oda rolleri ve herkesin kullanabildiği el kaldırma akışı görünür.",
+    "Canlı altyazı yalnızca tarayıcının varsayılan mikrofonu için, API cihaz-üzeri işlemeyi zorunlu kılabiliyorsa açılır; uzaktaki konuşmacılar ve çeviri desteklenmez.",
+    "Mikrofon etkinliği halkası ayarlardan kapatılabilir; mevcut ses seviyesi verisi kullanılır, ham ses ek olarak analiz edilmez veya saklanmaz.",
+    "Kısa ses efektleri yalnızca bu cihazda, düşük ses düzeyi ve hız sınırıyla çalar; odaya yayınlanmaz ve mikrofona eklenmez.",
+    "Oyun, sohbet ve film ses profilleri tek tıkla uygulanabilir; kişi bazlı ses tercihleri korunur ve önceki ayarlar geri alınabilir.",
+    "Sesli mesaj kaydı ve saklaması bu sürüme dahil değildir; yetkilendirme, MIME/uzunluk sınırı ve saklama tasarımı gerektirir.",
     "Tek arama alanı herkese açık kanalları ve mesaj geçmişini, ayrıca çevrimiçi kişileri bulur; özel grup aramaları ve doğrudan mesajlar aranmaz.",
     "@kişi, @rol ve @everyone önerileri eklendi; her mesaj, kişi bahsetmesi, rol bahsetmesi ve @everyone bildirimleri ayrı ayrı ayarlanabilir.",
     "Kanal mesajlarına tepkiler ve konu başlığı altında yanıtlar eklendi; açık oda geçmişi sınırları geçerlidir.",

@@ -81,7 +81,7 @@ function openClient(port, code) {
     });
   };
   const ready = waitFor(message => message.t === "welcome");
-  return { ws, waitFor, ready };
+  return { ws, waitFor, ready, received };
 }
 
 function send(ws, message) {
@@ -183,4 +183,55 @@ test("public history and group invitations persist safely across server restarts
   const restoredGroup = restored.waitFor(message => message.t === "joined" && message.room === invite.name);
   send(restored.ws, { t: "group-join", token: invite.token });
   assert.equal((await restoredGroup).owner, true);
+});
+
+test("raised hands are room-scoped, visible in join snapshots, and rate-limited", async t => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "chiz-hands-"));
+  const server = await startServer(dataDir);
+  const clients = [];
+  t.after(async () => {
+    await Promise.all(clients.map(closeClient));
+    await stopServer(server.child);
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  });
+
+  const first = openClient(server.port, "AA11-BB22");
+  const second = openClient(server.port, "CC33-DD44");
+  const outsider = openClient(server.port, "EE55-FF66");
+  clients.push(first, second, outsider);
+  const [firstWelcome, , outsiderWelcome] = await Promise.all([first.ready, second.ready, outsider.ready]);
+  const room = "Genel sohbet";
+  await Promise.all([join(first, room), join(second, room)]);
+
+  const firstRaised = first.waitFor(message => message.t === "hand-raised" && message.id === firstWelcome.id);
+  const secondRaised = second.waitFor(message => message.t === "hand-raised" && message.id === firstWelcome.id);
+  send(first.ws, { t: "hand-raise", on: true });
+  assert.equal((await firstRaised).on, true);
+  assert.equal((await secondRaised).on, true);
+
+  const joined = outsider.waitFor(message => message.t === "joined" && message.room === room);
+  const history = outsider.waitFor(message => message.t === "chat-hist" && message.room === room);
+  const joinedRoomState = outsider.waitFor(message => message.t === "rooms" && message.rooms[room] && message.rooms[room].some(user => user.id === firstWelcome.id && user.raisedHand === true));
+  send(outsider.ws, { t: "join", room });
+  const snapshot = await joined;
+  await history;
+  const outsiderView = await joinedRoomState;
+  assert.equal(snapshot.peers.find(peer => peer.id === firstWelcome.id).raisedHand, true);
+  assert.equal(outsiderView.online.find(user => user.id === firstWelcome.id).raisedHand, undefined);
+
+  const outsideRoomList = outsider.waitFor(message => message.t === "rooms" && message.rooms[room] && message.rooms[room].some(user => user.id === firstWelcome.id && user.raisedHand === undefined));
+  send(outsider.ws, { t: "leave" });
+  assert.equal((await outsideRoomList).rooms[room].find(user => user.id === firstWelcome.id).raisedHand, undefined);
+  send(outsider.ws, { t: "hand-raise", on: true });
+  await new Promise(resolve => setTimeout(resolve, 50));
+  assert.equal([first, second].some(client => client.received.some(message => message.t === "hand-raised" && message.id === outsiderWelcome.id)), false);
+
+  const throttled = first.waitFor(message => message.t === "toast" && message.text.includes("El kaldırma"));
+  send(first.ws, { t: "hand-raise", on: false });
+  await throttled;
+  await new Promise(resolve => setTimeout(resolve, 720));
+  const firstLowered = first.waitFor(message => message.t === "hand-raised" && message.id === firstWelcome.id && message.on === false);
+  const secondLowered = second.waitFor(message => message.t === "hand-raised" && message.id === firstWelcome.id && message.on === false);
+  send(first.ws, { t: "hand-raise", on: false });
+  await Promise.all([firstLowered, secondLowered]);
 });

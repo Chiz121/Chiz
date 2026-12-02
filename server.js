@@ -403,7 +403,7 @@ groupExpiryTimer.unref();
 let nextId = 1;
 const send = (ws, o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
 const members = r => [...clients.values()].filter(c => c.room === r);
-const pub = c => ({ id: c.id, code: c.code || "", name: c.name, status: c.status, color: c.color, avatar: c.avatar, title: c.title || "", statusMsg: c.statusMsg || "", banner: c.banner || "", publicKey: c.account && c.account.publicKey || "", role: c.room ? roomRole(c, c.room) : "member" });
+const pub = (c, roomState = false) => ({ id: c.id, code: c.code || "", name: c.name, status: c.status, color: c.color, avatar: c.avatar, title: c.title || "", statusMsg: c.statusMsg || "", banner: c.banner || "", publicKey: c.account && c.account.publicKey || "", role: c.room ? roomRole(c, c.room) : "member", ...(roomState ? { raisedHand: !!c.handRaised } : {}) });
 const roomRole = (c, room) => {
   const saved = DB.roles[room];
   if (saved && c.account) {
@@ -420,11 +420,12 @@ function canEditMessage(c, message, windowMs) {
   return Date.now() - message.ts <= windowMs;
 }
 const broadcastRooms = () => {
-  const publicRooms = Object.fromEntries(ROOMS.map(r => [r, members(r).map(pub)]));
-  const online = [...clients.values()].filter(c => c.ready).map(pub);
+  const publicRooms = Object.fromEntries(ROOMS.map(r => [r, members(r).map(member => pub(member))]));
+  const online = [...clients.values()].filter(c => c.ready).map(client => pub(client));
   clients.forEach(c => {
     const rooms = { ...publicRooms };
-    if (c.roomKind === "group" && c.room) rooms[c.room] = members(c.room).map(pub);
+    if (c.roomKind === "public" && c.room) rooms[c.room] = members(c.room).map(member => pub(member, true));
+    if (c.roomKind === "group" && c.room) rooms[c.room] = members(c.room).map(member => pub(member, true));
     send(c.ws, { t: "rooms", rooms, online });
   });
 };
@@ -465,6 +466,18 @@ function leaveRoom(c) {
   flushTalk(c);
   if (!c.room) return;
   const r = c.room; c.room = null;
+  const watch = watchSessions.get(r);
+  if (watch) {
+    if (watch.hostId === c.id) {
+      watchSessions.delete(r);
+      members(r).forEach(member => send(member.ws, { t: "watch-ended", room: r, reason: "host-left" }));
+    } else {
+      watch.consented.delete(c.id);
+      members(r).forEach(member => send(member.ws, { t: "watch-participants", room: r, count: watch.consented.size }));
+    }
+  }
+  c.handRaised = false;
+  c.handRaisedAt = 0;
   const kind = c.roomKind; c.roomKind = null;
   members(r).forEach(m => send(m.ws, { t: "peer-leave", id: c.id }));
   if (roomOwners.get(r) === c.id) {
@@ -479,16 +492,33 @@ function leaveRoom(c) {
     }
     else roomOwners.delete(r);
   }
-  if (kind === "group" && !members(r).length) hist.delete(r);
+  if (kind === "group" && !members(r).length) {
+    hist.delete(r);
+    activityRooms.delete(r);
+  }
+  members(r).forEach(member => send(member.ws, {
+    t: "activity-presence", room: r,
+    participants: members(r).map(person => ({ id: person.id, name: person.name }))
+  }));
 }
 function enterRoom(c, name, kind) {
   leaveRoom(c);
   const others = members(name);
   if (kind === "group" && !others.length && !roomOwners.has(name)) roomOwners.set(name, c.id);
   c.room = name; c.roomKind = kind;
-  send(c.ws, { t: "joined", room: name, owner: roomRole(c, name) === "owner", role: roomRole(c, name), peers: others.map(o => ({ id: o.id, name: o.name, talking: !!o.talkOn })) });
+  send(c.ws, { t: "joined", room: name, owner: roomRole(c, name) === "owner", role: roomRole(c, name), peers: others.map(o => ({ id: o.id, name: o.name, talking: !!o.talkOn, raisedHand: !!o.handRaised })) });
   send(c.ws, { t: "chat-hist", room: name, serverTs: Date.now(), msgs: kind === "public" ? (hist.get(name) || []).slice(-50).map(message => presentChat(message, c)) : [], pins: kind === "public" ? DB.pinned[name] || [] : [] });
+  send(c.ws, activitySnapshot(name, c));
+  const watch = watchSessions.get(name);
+  if (watch) {
+    send(c.ws, watchSessionView(watch, c));
+    send(c.ws, { t: "watch-participants", room: name, count: watch.consented.size });
+  }
   others.forEach(o => send(o.ws, { t: "peer-join", id: c.id, name: c.name }));
+  members(name).forEach(member => send(member.ws, {
+    t: "activity-presence", room: name,
+    participants: members(name).map(person => ({ id: person.id, name: person.name }))
+  }));
   broadcastRooms();
   notifyPresence(c.code);
 }
@@ -596,6 +626,89 @@ function makeChatRoomSpace(history, protectedMid = "") {
   };
 }
 if (fs.existsSync(CHAT_FILE)) persistChat();
+const ACTIVITY_FILE = path.join(DATA_DIR, "chiz-room-activities.json");
+const ACTIVITY_NOTE_LIMIT = 2000;
+const ACTIVITY_STROKE_LIMIT = 100;
+const ACTIVITY_POINT_LIMIT = 120;
+const activityRooms = new Map();
+const watchSessions = new Map();
+const publicNotes = new Map();
+try {
+  const saved = JSON.parse(fs.readFileSync(ACTIVITY_FILE, "utf8"));
+  if (saved && saved.notes && typeof saved.notes === "object" && !Array.isArray(saved.notes)) {
+    for (const [room, note] of Object.entries(saved.notes)) {
+      if (ROOMS.includes(room) && note && typeof note.title === "string" && typeof note.text === "string" &&
+        note.title.length <= 80 && note.text.length <= ACTIVITY_NOTE_LIMIT &&
+        typeof note.createdBy === "string" && note.createdBy.length <= 20 &&
+        typeof note.updatedBy === "string" && note.updatedBy.length <= 20 &&
+        Number.isFinite(note.createdAt) && Number.isFinite(note.updatedAt)) {
+        publicNotes.set(room, {
+          title: note.title, text: note.text, createdBy: note.createdBy, updatedBy: note.updatedBy,
+          createdAt: note.createdAt, updatedAt: note.updatedAt
+        });
+      }
+    }
+  }
+} catch (error) {
+  if (error.code !== "ENOENT") console.error("Oda notları okunamadı:", error.message);
+}
+function persistActivityNotes() {
+  const temp = ACTIVITY_FILE + ".tmp";
+  try {
+    fs.writeFileSync(temp, JSON.stringify({ notes: Object.fromEntries(publicNotes) }), { mode: 0o600 });
+    fs.renameSync(temp, ACTIVITY_FILE);
+    return true;
+  } catch (error) {
+    console.error("Oda notları yazılamadı:", error.message);
+    try { fs.unlinkSync(temp); } catch {}
+    return false;
+  }
+}
+function activityRoom(room) {
+  let state = activityRooms.get(room);
+  if (!state) {
+    state = { strokes: [], poll: null, plan: null, note: publicNotes.get(room) || null };
+    activityRooms.set(room, state);
+  }
+  return state;
+}
+function activitySnapshot(room, recipient) {
+  const state = activityRoom(room);
+  const poll = state.poll && {
+    id: state.poll.id, question: state.poll.question, options: state.poll.options.slice(),
+    creator: state.poll.creator, createdAt: state.poll.createdAt, closed: state.poll.closed,
+    counts: state.poll.options.map((_, index) => Object.values(state.poll.votes).filter(vote => vote === index).length),
+    myVote: state.poll.votes[recipient.account ? "account:" + recipient.account.id : "guest:" + recipient.id]
+  };
+  return {
+    t: "activity-sync", room, strokes: state.strokes, poll,
+    plan: state.plan, note: state.note,
+    participants: members(room).map(member => ({ id: member.id, name: member.name }))
+  };
+}
+function validWatchUrl(value) {
+  if (typeof value !== "string" || value.length > 2048) return false;
+  try {
+    const url = new URL(value);
+    const hosts = new Set(["interactive-examples.mdn.mozilla.net", "media.w3.org", "videos.pexels.com"]);
+    return url.protocol === "https:" && !url.username && !url.password && !url.port &&
+      hosts.has(url.hostname.toLowerCase()) && /\.(mp4|webm|ogv)$/i.test(url.pathname);
+  } catch { return false; }
+}
+function watchSessionView(session, recipient) {
+  const consented = session.consented.has(recipient.id);
+  return {
+    t: "watch-session", room: recipient.room,
+    sourceHost: new URL(session.url).hostname,
+    url: consented ? session.url : undefined,
+    hostId: session.hostId, hostName: session.hostName, consented,
+    state: consented ? session.state : undefined
+  };
+}
+function broadcastWatchSession(room) {
+  const session = watchSessions.get(room);
+  if (session) members(room).forEach(member => send(member.ws, watchSessionView(session, member)));
+}
 const REPORT_FILE = path.join(DATA_DIR, "chiz-reports.json");
 const REPORT_RETENTION_MS = 30 * 864e5;
 const MAX_REPORTS = 1000;
@@ -641,7 +754,7 @@ function flushTalk(c) {
 wss.on("connection", (ws, req) => {
   if (!sameOrigin(req)) { ws.close(1008, "Invalid origin"); return; }
   const account = getAccount(req);
-  const c = { id: String(nextId++), name: account ? account.name : "Misafir", room: null, ws, status: "online", color: "", avatar: "", ready: false, account: account || null };
+  const c = { id: String(nextId++), name: account ? account.name : "Misafir", room: null, ws, status: "online", color: "", avatar: "", ready: false, account: account || null, handRaised: false };
   clients.set(ws, c);
   ws.isAlive = true;
   ws.on("pong", () => { ws.isAlive = true; });
@@ -652,6 +765,13 @@ wss.on("connection", (ws, req) => {
   let reportTimes = [];
   let searchTimes = [];
   let reactionTimes = [];
+  let noteTimes = [];
+  let pollCreateTimes = [];
+  let pollVoteTimes = [];
+  let planTimes = [];
+  let drawTimes = [];
+  let watchTimes = [];
+  let watchControlTimes = [];
   ws.on("message", raw => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m !== "object") return;
@@ -783,6 +903,149 @@ wss.on("connection", (ws, req) => {
       } else send(ws, { t: "toast", text: "Rol değişikliği için hedefin hesapla giriş yapmış olması gerekir." });
     } else if (m.t === "leave") {
       leaveRoom(c); broadcastRooms(); notifyPresence(c.code);
+    } else if (m.t === "activity-sync" && c.room) {
+      send(ws, activitySnapshot(c.room, c));
+    } else if (m.t === "activity-note" && c.room && typeof m.title === "string" && typeof m.text === "string") {
+      const now = Date.now();
+      noteTimes = noteTimes.filter(timestamp => now - timestamp < 2000);
+      if (noteTimes.length >= 1) return send(ws, { t: "toast", text: "Not güncellemek için biraz bekle." });
+      noteTimes.push(now);
+      const title = m.title.trim(), text = m.text.trim();
+      if (title.length > 80 || text.length > ACTIVITY_NOTE_LIMIT || (!title && !text))
+        return send(ws, { t: "toast", text: "Not başlığı 80, metni 2000 karakterle sınırlı ve boş olamaz." });
+      const state = activityRoom(c.room), previous = state.note;
+      const note = {
+        title, text, createdBy: previous ? previous.createdBy : c.name,
+        updatedBy: c.name, createdAt: previous ? previous.createdAt : now, updatedAt: now
+      };
+      state.note = note;
+      if (c.roomKind === "public") {
+        publicNotes.set(c.room, note);
+        if (!persistActivityNotes()) {
+          state.note = previous;
+          if (previous) publicNotes.set(c.room, previous); else publicNotes.delete(c.room);
+          return send(ws, { t: "toast", text: "Ortak not kalıcı olarak kaydedilemedi." });
+        }
+      }
+      members(c.room).forEach(member => send(member.ws, { t: "activity-note", room: c.room, note }));
+    } else if (m.t === "activity-draw" && c.room && m.stroke && typeof m.stroke === "object") {
+      const now = Date.now();
+      drawTimes = drawTimes.filter(timestamp => now - timestamp < 10_000);
+      if (drawTimes.length >= 30) return send(ws, { t: "toast", text: "Çizim hızı sınırına ulaştı." });
+      const points = m.stroke.points;
+      const colors = new Set(["#e8336f", "#2f7fd1", "#8a5cf5", "#e08a1e", "#1fa37a", "#ffffff"]);
+      if (!Array.isArray(points) || points.length < 2 || points.length > ACTIVITY_POINT_LIMIT ||
+        !colors.has(m.stroke.color) || !points.every(point => point && Number.isFinite(point.x) && Number.isFinite(point.y) &&
+          point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1))
+        return send(ws, { t: "toast", text: "Çizim verisi geçersiz veya sınırı aşıyor." });
+      const state = activityRoom(c.room);
+      const stroke = {
+        id: crypto.randomBytes(8).toString("hex"), author: c.name, color: m.stroke.color,
+        clientId: /^[a-f0-9]{16}$/.test(m.stroke.clientId || "") ? m.stroke.clientId : "",
+        points: points.map(point => ({ x: point.x, y: point.y })), ts: now
+      };
+      state.strokes.push(stroke);
+      if (state.strokes.length > ACTIVITY_STROKE_LIMIT) state.strokes.shift();
+      drawTimes.push(now);
+      members(c.room).forEach(member => send(member.ws, { t: "activity-draw", room: c.room, stroke }));
+    } else if (m.t === "activity-draw-clear" && c.room && canModerate(c, c.room)) {
+      activityRoom(c.room).strokes = [];
+      members(c.room).forEach(member => send(member.ws, { t: "activity-draw-clear", room: c.room }));
+    } else if (m.t === "activity-poll-create" && c.room && typeof m.question === "string" && Array.isArray(m.options)) {
+      const now = Date.now();
+      pollCreateTimes = pollCreateTimes.filter(timestamp => now - timestamp < 30_000);
+      if (pollCreateTimes.length >= 1) return send(ws, { t: "toast", text: "Yeni etkinlik oluşturmadan önce biraz bekle." });
+      const question = m.question.trim(), options = m.options.map(option => typeof option === "string" ? option.trim() : "");
+      if (question.length < 2 || question.length > 140 || options.length < 2 || options.length > 6 ||
+        options.some(option => !option || option.length > 60))
+        return send(ws, { t: "toast", text: "Anket 2–140 karakterlik bir soru ve 2–6 adet, en fazla 60 karakterlik seçenek içermeli." });
+      const state = activityRoom(c.room);
+      if (state.poll && !state.poll.closed) return send(ws, { t: "toast", text: "Önce açık anketi kapat." });
+      pollCreateTimes.push(now);
+      state.poll = {
+        id: crypto.randomBytes(8).toString("hex"), question, options,
+        creatorId: c.id, creator: c.name, createdAt: now, closed: false, votes: {}
+      };
+      members(c.room).forEach(member => send(member.ws, activitySnapshot(c.room, member)));
+    } else if (m.t === "activity-poll-vote" && c.room && typeof m.pollId === "string" && Number.isInteger(m.option)) {
+      const poll = activityRoom(c.room).poll;
+      if (!poll || poll.id !== m.pollId || poll.closed || m.option < 0 || m.option >= poll.options.length)
+        return send(ws, { t: "toast", text: "Bu anket veya seçenek artık geçerli değil." });
+      const voter = c.account ? "account:" + c.account.id : "guest:" + c.id;
+      if (!Object.prototype.hasOwnProperty.call(poll.votes, voter) && Object.keys(poll.votes).length >= 500)
+        return send(ws, { t: "toast", text: "Anket en fazla 500 farklı katılımcı oyu alabilir." });
+      const now = Date.now();
+      pollVoteTimes = pollVoteTimes.filter(timestamp => now - timestamp < 1000);
+      if (pollVoteTimes.length >= 1) return send(ws, { t: "toast", text: "Oy kullanmak için biraz bekle." });
+      pollVoteTimes.push(now);
+      poll.votes[voter] = m.option;
+      members(c.room).forEach(member => send(member.ws, activitySnapshot(c.room, member)));
+    } else if (m.t === "activity-poll-close" && c.room && typeof m.pollId === "string") {
+      const poll = activityRoom(c.room).poll;
+      if (!poll || poll.id !== m.pollId || (poll.creatorId !== c.id && !canModerate(c, c.room)))
+        return send(ws, { t: "toast", text: "Bu anketi kapatma yetkin yok." });
+      poll.closed = true;
+      members(c.room).forEach(member => send(member.ws, activitySnapshot(c.room, member)));
+    } else if (m.t === "activity-plan" && c.room && typeof m.title === "string" && typeof m.text === "string") {
+      const title = m.title.trim(), text = m.text.trim();
+      if (!title || title.length > 100 || text.length > 250)
+        return send(ws, { t: "toast", text: "Plan kartı başlığı 1–100, açıklaması en fazla 250 karakter olmalı." });
+      const now = Date.now();
+      planTimes = planTimes.filter(timestamp => now - timestamp < 10_000);
+      if (planTimes.length >= 3) return send(ws, { t: "toast", text: "Plan kartı hızı sınırına ulaştı." });
+      planTimes.push(now);
+      const state = activityRoom(c.room);
+      state.plan = { id: crypto.randomBytes(8).toString("hex"), title, text, author: c.name, creatorId: c.id, createdAt: now };
+      members(c.room).forEach(member => send(member.ws, { t: "activity-plan", room: c.room, plan: state.plan }));
+    } else if (m.t === "activity-plan-dismiss" && c.room && typeof m.planId === "string") {
+      const state = activityRoom(c.room);
+      if (!state.plan || state.plan.id !== m.planId ||
+        (state.plan.creatorId !== c.id && !canModerate(c, c.room)))
+        return send(ws, { t: "toast", text: "Plan kartını kaldırma yetkin yok." });
+      state.plan = null;
+      members(c.room).forEach(member => send(member.ws, { t: "activity-plan", room: c.room, plan: null }));
+    } else if (m.t === "watch-start" && c.room && validWatchUrl(m.url)) {
+      const now = Date.now();
+      watchTimes = watchTimes.filter(timestamp => now - timestamp < 5 * 60e3);
+      if (watchTimes.length >= 3) return send(ws, { t: "toast", text: "Birlikte izleme hız sınırına ulaştı." });
+      if (watchSessions.has(c.room)) return send(ws, { t: "toast", text: "Bu odada zaten bir izleme oturumu açık." });
+      watchTimes.push(now);
+      const session = {
+        url: m.url, hostId: c.id, hostName: c.name,
+        consented: new Set([c.id]), state: { action: "pause", currentTime: 0, paused: true }
+      };
+      watchSessions.set(c.room, session);
+      broadcastWatchSession(c.room);
+      members(c.room).forEach(member => send(member.ws, { t: "watch-participants", room: c.room, count: session.consented.size }));
+    } else if (m.t === "watch-start" && c.room) {
+      send(ws, { t: "toast", text: "Yalnız HTTPS MP4/WebM/OGV bağlantıları izinli video kaynaklarında çalışır." });
+    } else if (m.t === "watch-consent" && c.room && typeof m.allow === "boolean") {
+      const session = watchSessions.get(c.room);
+      if (!session) return send(ws, { t: "toast", text: "İzleme oturumu artık açık değil." });
+      if (session.hostId === c.id && !m.allow) return send(ws, { t: "toast", text: "Oturum sahibi izlemeyi bitir düğmesini kullanmalı." });
+      if (m.allow) session.consented.add(c.id); else session.consented.delete(c.id);
+      send(ws, watchSessionView(session, c));
+      members(c.room).forEach(member => send(member.ws, { t: "watch-participants", room: c.room, count: session.consented.size }));
+    } else if (m.t === "watch-control" && c.room && m.state && typeof m.state === "object") {
+      const session = watchSessions.get(c.room);
+      if (!session || session.hostId !== c.id) return send(ws, { t: "toast", text: "Eşzamanlı oynatmayı yalnızca oturum sahibi kontrol eder." });
+      const action = m.state.action, currentTime = Number(m.state.currentTime);
+      if (!["play", "pause", "seek", "time"].includes(action) || !Number.isFinite(currentTime) || currentTime < 0 || currentTime > 86400)
+        return send(ws, { t: "toast", text: "Oynatma durumu geçersiz." });
+      watchControlTimes = watchControlTimes.filter(timestamp => Date.now() - timestamp < 5000);
+      if (watchControlTimes.length >= 12) return send(ws, { t: "toast", text: "Oynatma eşitleme hızı sınırına ulaştı." });
+      watchControlTimes.push(Date.now());
+      session.state = {
+        action, currentTime,
+        paused: action === "pause" ? true : action === "play" ? false : session.state.paused
+      };
+      members(c.room).filter(member => member.id !== c.id && session.consented.has(member.id))
+        .forEach(member => send(member.ws, { t: "watch-control", room: c.room, state: session.state }));
+    } else if (m.t === "watch-stop" && c.room) {
+      const session = watchSessions.get(c.room);
+      if (!session || session.hostId !== c.id) return send(ws, { t: "toast", text: "İzlemeyi yalnızca oturum sahibi bitirebilir." });
+      watchSessions.delete(c.room);
+      members(c.room).forEach(member => send(member.ws, { t: "watch-ended", room: c.room, reason: "host-stopped" }));
     } else if (m.t === "signal" && c.room) {
       const target = members(c.room).find(x => x.id === m.to);
       if (target) send(target.ws, { t: "signal", from: c.id, data: m.data });
@@ -937,6 +1200,14 @@ wss.on("connection", (ws, req) => {
         c.talkOn = on;
         c.talkTs = Date.now();
         members(c.room).filter(o => o !== c).forEach(o => send(o.ws, { t: "talking", id: c.id, on }));
+      }
+    } else if (m.t === "hand-raise" && c.room && typeof m.on === "boolean") {
+      const now = Date.now();
+      if (c.handRaised !== m.on) {
+        if (now - (c.handRaisedAt || 0) < 700) return send(ws, { t: "toast", text: "El kaldırma çok hızlı değiştirildi; biraz bekle." });
+        c.handRaisedAt = now;
+        c.handRaised = m.on;
+        members(c.room).forEach(o => send(o.ws, { t: "hand-raised", id: c.id, on: c.handRaised }));
       }
     } else if (m.t === "room-stats" && c.room) {
       const st = DB.stats[c.room] || {};

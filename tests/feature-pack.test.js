@@ -75,9 +75,38 @@ test("message pinning has server protocol, panel, search, and renderer actions",
 });
 
 test("feature release metadata is updated", () => {
-  assert.equal(pkg.version, "0.10.0");
-  assert.match(releases.title, /0\.10\.0/);
+  assert.equal(pkg.version, "0.12.0");
+  assert.match(releases.title, /0\.12\.0/);
+  assert.match(releases.title, /Ortak oda aktiviteleri/);
   assert.ok(releases.highlights.length >= 5);
+});
+
+test("room activity UI uses the bounded native video player and shared activity controls", () => {
+  const activities = fs.readFileSync(path.join(root, "public", "room-activities.js"), "utf8");
+  assert.match(html, /id="activityBoard"/);
+  assert.match(html, /id="activityNoteForm"/);
+  assert.match(html, /id="activityPlanForm"/);
+  assert.match(activities, /document\.createElement\("video"\)/);
+  assert.doesNotMatch(activities, /createElement\(["']iframe["']\)/i);
+  assert.match(activities, /watch-consent/);
+  assert.match(activities, /activity-poll-vote/);
+});
+
+test("voice room captions, stage, effects, and audio profiles expose safe user controls", () => {
+  assert.match(html, /id="captionToggle"/);
+  assert.match(html, /recognition\.processLocally\s*=\s*true/);
+  assert.match(html, /yalnızca tarayıcının varsayılan mikrofonu/i);
+  assert.match(html, /harici tanımaya geçilmedi/);
+  assert.match(html, /çeviri.*desteklenmiyor/i);
+  assert.match(html, /id="handRaise"/);
+  assert.match(server, /m\.t === "hand-raise"/);
+  assert.match(html, /audioPresetBackup/);
+  assert.match(html, /Kişisel ses efektleri/);
+  assert.match(html, /gain\.connect\(ac\.destination\)/);
+  assert.doesNotMatch(html, /send\(\{\s*t:\s*"caption"/);
+  assert.match(server, /roomState \? \{ raisedHand: !!c\.handRaised \} : \{\}/);
+  assert.match(server, /handRaisedAt/);
+  assert.match(server, /members\(c\.room\)\.forEach\(o => send\(o\.ws, \{ t: "hand-raised"/);
 });
 
 test("public chat persistence is bounded and direct messages remain memory-only", () => {
@@ -103,6 +132,7 @@ test("PWA caches only its static shell and offers install on supported browsers"
   assert.match(html, /beforeinstallprompt/);
   assert.match(html, /window\.isSecureContext/);
   assert.match(sw, /"\/crypto\.js"/);
+  assert.match(sw, /"\/room-activities\.js"/);
   assert.match(sw, /url\.pathname\.startsWith\("\/api\/"\)/);
   assert.match(sw, /!SHELL\.has\(url\.pathname\)/);
 });
