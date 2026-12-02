@@ -39,7 +39,7 @@ button{background:none;border:0;cursor:pointer}
 .ch:hover{background:color-mix(in srgb,var(--line) 45%,transparent);color:var(--tx);transform:translateX(2px)}
 .ch:hover{background:var(--line);color:var(--tx)}.ch.on{background:var(--card);color:var(--tx);font-weight:600}
 .mini{display:flex;align-items:center;gap:8px;padding:3px 10px 3px 34px;font-size:13px;color:var(--mut)}
-.mini b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:9px;color:#fff;box-shadow:0 0 0 2px transparent;transition:box-shadow .2s}
+.mini b{position:relative;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:9px;color:#fff;box-shadow:0 0 0 2px transparent;transition:box-shadow .2s}
 .mini.talk b{box-shadow:0 0 0 2px var(--acc)}
 .me{display:flex;align-items:center;gap:10px;padding:12px;margin:8px;border-radius:14px;background:var(--card)}
 .me .a{width:38px;height:38px;border-radius:50%;background:var(--acc2);display:grid;place-items:center;font-weight:800;color:#fff;font-size:13px}
@@ -491,21 +491,21 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 @keyframes name-blink{0%,48%{opacity:1}52%,100%{opacity:0}}
 
 /* ===== Konuşma Halkası Stilleri ===== */
-.p.talk .av i.talk-ring-neon,.member-row.talk .av i.talk-ring-neon{box-shadow:0 0 0 5px var(--glow);animation:talk-neon 1.4s ease-in-out infinite}
+.p.talk .av i.talk-ring-neon,.member-row.talk.audio-reactive .av i.talk-ring-neon{box-shadow:0 0 0 5px var(--glow);animation:talk-neon 1.4s ease-in-out infinite}
 @keyframes talk-neon{0%,100%{box-shadow:0 0 0 5px var(--glow)}50%{box-shadow:0 0 0 14px var(--glow)}}
-.p.talk .av i.talk-ring-wave,.member-row.talk .av i.talk-ring-wave{box-shadow:0 0 0 0px color-mix(in srgb,var(--acc) 40%,transparent);animation:talk-wave 1.6s ease-out infinite}
+.p.talk .av i.talk-ring-wave,.member-row.talk.audio-reactive .av i.talk-ring-wave{box-shadow:0 0 0 0px color-mix(in srgb,var(--acc) 40%,transparent);animation:talk-wave 1.6s ease-out infinite}
 @keyframes talk-wave{0%{box-shadow:0 0 0 0px color-mix(in srgb,var(--acc) 70%,transparent)}50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--acc) 0%,transparent)}100%{box-shadow:0 0 0 0px color-mix(in srgb,var(--acc) 0%,transparent)}}
-.p.talk .av i.talk-ring-spark,.member-row.talk .av i.talk-ring-spark{box-shadow:0 0 0 5px transparent;animation:talk-spark 1.2s linear infinite}
+.p.talk .av i.talk-ring-spark,.member-row.talk.audio-reactive .av i.talk-ring-spark{box-shadow:0 0 0 5px transparent;animation:talk-spark 1.2s linear infinite}
 @keyframes talk-spark{0%{box-shadow:0 0 0 5px var(--glow)}20%{box-shadow:0 0 0 5px var(--glow),2px -4px 0 4px var(--acc)}40%{box-shadow:0 0 0 5px var(--glow),-3px 2px 0 3px var(--acc2)}60%{box-shadow:0 0 0 5px var(--glow),4px 3px 0 4px var(--acc)}80%{box-shadow:0 0 0 5px var(--glow),-2px -5px 0 3px var(--acc2)}100%{box-shadow:0 0 0 5px var(--glow)}}
-.p.talk .av i.talk-ring-blur,.member-row.talk .av i.talk-ring-blur{box-shadow:0 0 0 6px transparent;filter:brightness(1.3);animation:talk-blur 1.6s ease-in-out infinite}
+.p.talk .av i.talk-ring-blur,.member-row.talk.audio-reactive .av i.talk-ring-blur{box-shadow:0 0 0 6px transparent;filter:brightness(1.3);animation:talk-blur 1.6s ease-in-out infinite}
 @keyframes talk-blur{0%,100%{filter:brightness(1.1);box-shadow:0 0 14px 6px var(--glow)}50%{filter:brightness(1.5);box-shadow:0 0 30px 12px var(--glow),0 0 40px 18px color-mix(in srgb,var(--acc2) 30%,transparent)}}
-.p.talk .av i.talk-ring-pulse,.member-row.talk .av i.talk-ring-pulse{animation:talk-pulse 1.2s ease-in-out infinite}
+.p.talk .av i.talk-ring-pulse,.member-row.talk.audio-reactive .av i.talk-ring-pulse{animation:talk-pulse 1.2s ease-in-out infinite}
 @keyframes talk-pulse{0%,100%{box-shadow:0 0 0 2px color-mix(in srgb,var(--c,var(--acc)) 45%,transparent)}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--c,var(--acc)) 75%,transparent),0 0 22px color-mix(in srgb,var(--c,var(--acc)) 55%,transparent)}}
-.p.talk .av i.talk-ring-ripple,.member-row.talk .av i.talk-ring-ripple{animation:talk-ripple 1.8s ease-out infinite}
+.p.talk .av i.talk-ring-ripple,.member-row.talk.audio-reactive .av i.talk-ring-ripple{animation:talk-ripple 1.8s ease-out infinite}
 @keyframes talk-ripple{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c,var(--acc)) 80%,transparent)}70%,100%{box-shadow:0 0 0 14px transparent}}
-.p.talk .av i.talk-ring-rainbow,.member-row.talk .av i.talk-ring-rainbow{animation:talk-rainbow 2.4s linear infinite}
+.p.talk .av i.talk-ring-rainbow,.member-row.talk.audio-reactive .av i.talk-ring-rainbow{animation:talk-rainbow 2.4s linear infinite}
 @keyframes talk-rainbow{0%,100%{box-shadow:0 0 0 3px #ff5c93,0 0 12px #ff5c93}33%{box-shadow:0 0 0 3px #a68cff,0 0 12px #a68cff}66%{box-shadow:0 0 0 3px #43c9e8,0 0 12px #43c9e8}}
-.p.talk .av i.talk-ring-particles,.member-row.talk .av i.talk-ring-particles{animation:talk-particles 1.4s steps(1,end) infinite}
+.p.talk .av i.talk-ring-particles,.member-row.talk.audio-reactive .av i.talk-ring-particles{animation:talk-particles 1.4s steps(1,end) infinite}
 @keyframes talk-particles{0%,100%{box-shadow:0 0 0 4px var(--glow)}20%{box-shadow:2px -7px 0 2px var(--acc),0 0 0 4px var(--glow)}40%{box-shadow:7px 1px 0 2px var(--acc2),0 0 0 4px var(--glow)}60%{box-shadow:-5px 5px 0 2px #f5a623,0 0 0 4px var(--glow)}80%{box-shadow:-4px -6px 0 2px #54d69a,0 0 0 4px var(--glow)}}
 .p.talk .av i.talk-ring-off,.member-row.talk .av i.talk-ring-off{box-shadow:none!important;filter:none;animation:none!important}
 
@@ -609,6 +609,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 .vpanel .vctl button{flex:1;height:32px;border-radius:8px;background:var(--card);color:var(--tx);display:grid;place-items:center;transition:background .15s}
 .vpanel .vctl button:hover{background:color-mix(in srgb,var(--line) 90%,transparent)}
 .vpanel .vctl button[aria-pressed="true"]{background:var(--acc2);color:#fff}
+.vpanel .vctl button:disabled{opacity:.5;cursor:not-allowed}
 .vpanel .vctl .leave{background:var(--acc);color:#fff}
 .vpanel .vctl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .me{flex:none;margin:0;padding:8px;border-radius:0;background:var(--rail);border-top:0;flex-wrap:wrap}
@@ -707,9 +708,22 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 .member-row .nm{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:500;padding:0;border-radius:0;background:none}
 .member-row .nm.name-gradient{background-image:linear-gradient(110deg,color-mix(in srgb,var(--acc) 25%,var(--tx)),var(--tx) 48%,color-mix(in srgb,var(--acc2) 25%,var(--tx)));background-size:300% 300%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:600}
 .member-row .member-status{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--mut)}
+.member-row .voice-role{display:inline-block;margin-left:6px;color:var(--acc2);font-weight:700}
+.member-row .raised-hand{margin-left:6px;color:var(--acc);font-size:15px}
+.room-caption{grid-column:1/-1;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx)}
+.room-caption b{display:block;margin-bottom:3px;color:var(--acc2);font-size:12px}
+.room-caption p{font-size:14px;overflow-wrap:anywhere}
+.room-caption[hidden]{display:none}
+.effect-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.effect-grid button{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-align:left}
+.effect-grid button:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.audio-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.audio-presets button{padding:9px 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:12px;font-weight:700}
+.audio-presets button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card))}
+.voice-tools-note{padding:9px 10px;border-radius:9px;background:color-mix(in srgb,var(--acc2) 8%,var(--card));font-size:12px}
 .member-row .av{overflow:visible}
 .member-row .av::after{content:"";position:absolute;inset:-4px;z-index:1;border:2px solid transparent;border-radius:50%;pointer-events:none}
-.member-row.talk .av::after{border-color:var(--acc);border-right-color:transparent;box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 28%,transparent),0 0 12px var(--glow);animation:voice-ring 1.7s ease-in-out infinite}
+.member-row.talk.audio-reactive .av::after{border-color:var(--acc);border-right-color:transparent;box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 28%,transparent),0 0 12px var(--glow);animation:voice-ring 1.7s ease-in-out infinite}
 .member-row.talk.ring-off .av::after{display:none}
 .member-row .stream-badge{font-size:8px;padding:2px 4px}
 .msgs{min-height:0}
@@ -728,7 +742,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 .p .nm{flex:1;min-width:0;font-size:15px;font-weight:500;padding:0;background:none;border-radius:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p .wave{display:none}
 .p .badge{position:static;order:3;flex:none;font-size:10px;padding:2px 6px;border-radius:4px;background:var(--line);color:var(--mut)}
-.p.talk .av::after,.mini.talk b::after{content:"";position:absolute;inset:-6px;border:2px solid color-mix(in srgb,var(--c,var(--acc)) 82%,white);border-left-color:transparent;border-radius:50%;pointer-events:none;animation:voice-ring 1.7s linear infinite}
+.member-row.talk.audio-reactive .av::after,.mini.talk.audio-reactive b::after{content:"";position:absolute;inset:-6px;border:2px solid color-mix(in srgb,var(--c,var(--acc)) 82%,white);border-left-color:transparent;border-radius:50%;pointer-events:none;animation:voice-ring 1.7s linear infinite}
 .p.talk.ring-off .av::after{display:none}
 .p .av{overflow:visible}
 .mini b{position:relative;overflow:visible}
@@ -906,6 +920,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
       <div class="vcstat"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><div><b id="vcTitle">Ses kanal&#305;na kat&#305;l</b><span id="vcRoom">Ba&#287;l&#305; de&#287;ilsin</span></div></div>
       <div class="vctl">
         <button class="call-share" id="callShare" title="Grup davet bağlantısını kopyala">Davet bağlantısı</button>
+        <button id="handRaise" type="button" aria-pressed="false" aria-label="El kaldır" title="El kaldır" disabled>✋</button>
         <button id="snap" title="Ekran g&ouml;r&uuml;nt&uuml;s&uuml;" aria-label="Ekran g&ouml;r&uuml;nt&uuml;s&uuml;">&#128247;</button>
         <button id="cam" aria-pressed="false" aria-label="Kamera" title="Kamera"></button>
         <button id="share" aria-pressed="false" aria-label="Ekran payla&#351;" title="Ekran payla&#351;"></button>
@@ -916,7 +931,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
   </aside>
   <main class="main">
     <div class="memhead"><span>&Uuml;yeler</span><span id="memCount"></span></div>
-    <section class="member-roster" id="stage" aria-label="Oda üyeleri" aria-live="polite"></section>
+    <section class="member-roster" id="stage" role="list" aria-label="Oda üyeleri" aria-live="polite"></section>
     <button class="chatToggle" id="chatToggle" aria-label="Sohbeti a&#231;"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
     <section class="home-main" id="homeMain">
       <div class="hm-top"><h1>Arkada&#351;lar</h1>
@@ -960,6 +975,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
     <button data-tab="profil" class="on">👤 Profil</button>
     <button data-tab="mikrofon">🎙️ Mikrofon</button>
     <button data-tab="cikis">🔊 Hoparlör</button>
+    <button data-tab="ses-odasi">🎧 Ses odası</button>
     <button data-tab="paylasim">🖥️ Ekran / kamera</button>
     <button data-tab="gorunum">🎨 Görünüm</button>
     <button data-tab="kisayollar">⌨️ Kısayollar</button>
@@ -1010,6 +1026,33 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 <label class="row"><input type="checkbox" id="sRemote">Uzak sesi temizle (alçak kesme)</label>
 <p class="st" style="margin-top:4px">💡 Sahnede birinin kartına <b>sağ tıkla</b> → o kişinin sesini ayarla, sustur veya sıfırla.</p>
 
+    </section>
+    <section class="pane" data-pane="ses-odasi">
+<h3 class="sec">Oda sahnesi ve erişilebilirlik</h3>
+<p class="voice-tools-note">Konuşmacılar ses etkinliğiyle vurgulanır. El kaldırma, oda rollerini veya moderasyon yetkilerini değiştirmez.</p>
+<label class="row"><input type="checkbox" id="sAudioReactive">Konuşurken hafif mikrofon tepkisi animasyonunu göster</label>
+<h3 class="sec">Canlı altyazı</h3>
+<p class="st">Yalnızca tarayıcının varsayılan mikrofonunu bu cihazda işler; uzaktaki konuşmacıları yazıya dökmez. Başka bir cihaza/servise ses gönderilmez. Cihazın zorunlu yerel tanıma API'si yoksa özellik çalışmaz.</p>
+<div class="codeRow"><button id="captionToggle" type="button" aria-pressed="false">Altyazıyı aç</button><span id="captionSupport" class="st" role="status">Oda altyazısı kapalı.</span></div>
+<p class="st">Çeviri: yapılandırılmış yerel veya açıkça izin verilmiş çeviri sağlayıcısı yok; desteklenmiyor.</p>
+<h3 class="sec">Ses profilleri</h3>
+<p class="st">Tek tıkla oyun, sohbet veya film için mikrofon/çıkış ayarlarını uygular. Kişi bazında ses seviyelerin korunur; “Geri al” önceki ayarlarını yükler.</p>
+<div class="audio-presets" id="audioPresets" role="group" aria-label="Oda ses profilleri">
+  <button type="button" data-audio-preset="game">🎮 Oyun</button>
+  <button type="button" data-audio-preset="chat">💬 Sohbet</button>
+  <button type="button" data-audio-preset="movie">🎬 Film</button>
+</div>
+<div class="codeRow"><button type="button" id="audioPresetReset">Önceki ayarları geri al</button><span id="audioPresetStatus" class="st" role="status"></span></div>
+<h3 class="sec">Kişisel ses efektleri</h3>
+<p class="voice-tools-note">Bunlar yalnızca bu cihazda, senin hoparlöründe çalar; odaya yayınlanmaz ve mikrofona eklenmez. Kısa efektler kullanıcı tıklamasıyla başlar. Sağırlaştırma açıkken veya genel çıkış sesi sıfırken çalmaz.</p>
+<label>Efekt düzeyi: <b id="effectVolValue">15%</b><input type="range" id="sEffectVol" min="0" max="30" step="1"></label>
+<div class="effect-grid" id="soundboard">
+  <button type="button" data-effect="ping">🔔 Kısa zil</button>
+  <button type="button" data-effect="pop">🫧 Baloncuk</button>
+  <button type="button" data-effect="chime">✨ Çan</button>
+  <button type="button" data-effect="boop">🎛️ Boop</button>
+</div>
+<p id="effectStatus" class="st" role="status">Efektler sessiz ve yalnızca yereldir.</p>
     </section>
     <section class="pane" data-pane="paylasim">
 <h3 class="sec">Kamera</h3>
@@ -1221,6 +1264,8 @@ const I = {
 let ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
 let ws, ac, me = { id: null, name: "" }, ROOMS = [], RS = {}, ONL = [], room = null, local = null, peers = {}, muted = false, deaf = false, msgs = [], localWatch = false;
 let groupToken = "", roomOwner = false, roomRole = "member", joiningGroup = false;
+const raisedHands = new Set();
+let captionRecognition = null, captionEnabled = false, captionText = "", lastEffectAt = 0;
 let pendingGroupToken = (location.hash.match(/^#call\/([a-f0-9]{48})$/) || [])[1] || "";
 let rtcWarning = "";
 let BLOCKED = [];
@@ -1579,6 +1624,7 @@ function toggleMute(uid) {
 function toggleDeaf() {
   deaf = !deaf;
   applyTx(); applyVol(); icons(); stage();
+  if (deaf) $("effectStatus").textContent = "Efektler kapalı: sağırlaştırma açık.";
   toast(deaf ? "Sağırlaştırma açık · gelen ses ve mikrofon kapalı" : "Sağırlaştırma kapalı · ses ayarların geri yüklendi");
 }
 function setTitle(t) {
@@ -1589,6 +1635,10 @@ function setTitle(t) {
 }
 function stage() {
 const vp = $("vpanel"), mc = $("memCount");
+  $("handRaise").disabled = !room;
+  $("handRaise").setAttribute("aria-pressed", String(raisedHands.has(me.id)));
+  $("handRaise").setAttribute("aria-label", raisedHands.has(me.id) ? "Elini indir" : "El kaldır");
+  $("handRaise").title = raisedHands.has(me.id) ? "Elini indir" : "El kaldır";
   if (vp) {
     vp.classList.toggle("off", !room);
     const vt = $("vcTitle"), vr = $("vcRoom");
@@ -1598,26 +1648,135 @@ const vp = $("vpanel"), mc = $("memCount");
   if (mc) mc.textContent = room ? " \u2014 " + ((RS[room] || []).length) : "";
   if (!room) {
     setTitle("Bir oda seç"); $("count").textContent = "";
-    $("stage").innerHTML = '<div class="empty"><div class="ei"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h2>Bir oda seç</h2><p>Soldaki listeden bir ses odasına katıl.</p></div>';
+    $("stage").innerHTML = '<div class="empty" role="listitem"><div class="ei"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h2>Bir oda seç</h2><p>Soldaki listeden bir ses odasına katıl.</p></div>';
     $("voiceStage").hidden = true;
     return;
   }
   const m = RS[room] || [];
   setTitle(room); $("count").textContent = m.length + " kişi bağlı";
   const trCls = S.talkRing || "neon";
+  const caption = captionEnabled
+    ? `<div class="room-caption" role="listitem"><b>Senin mikrofonun · bu cihazda</b><p role="status" aria-live="polite">${esc(captionText || "Yerel altyazı açık; konuşmanı bekliyor.")}</p></div>`
+    : "";
   const card = u => {
     const you = u.id === me.id;
+    const talking = talkNow.has(u.id);
+    const hand = raisedHands.has(u.id) || u.raisedHand === true;
+    const voice = talking ? "Konuşuyor" : you && (muted || deaf) ? "Mikrofon kapalı · dinleyici" : you && S.ptt && !pttHeld ? "Bas-konuş beklemede · dinleyici" : "Dinliyor";
+    const role = ({ owner: "Oda sahibi", moderator: "Moderatör", member: "Üye" })[u.role] || "Üye";
     const avatar = safeImg(u.avatar);
     const initials = esc((u.name || "?").slice(0, 2).toUpperCase());
     const userName = `${esc(u.name)}${you ? " (sen)" : ""}`;
-    const name = `<div class="member-info"><div class="nm">${userName}</div><span class="member-status">${STXT[stc(u)]}</span></div>`;
-    return `<div class="member-row ${you && (muted || deaf) ? "muted" : ""}" data-id="${u.id}" style="--c:${ucol(u)}" title="${u.title ? esc(u.title) : ""}${u.statusMsg ? (u.title ? " · " : "") + esc(u.statusMsg) : ""}"><div class="av"><i data-tr="${trCls}"><span class="avatar-fallback">${initials}</span>${avatar ? `<img class="avatar-photo" src="${esc(avatar)}" alt="">` : ""}</i><b class="dot ${stc(u)}"></b></div>${name}${kinds[u.id] ? '<small class="stream-badge">YAYINDA</small>' : ""}</div>`;
+    const name = `<div class="member-info"><div class="nm">${userName}</div><span class="member-status"><span class="voice-state">${voice}</span><span class="voice-role">${role}</span>${hand ? '<span class="raised-hand" aria-label="El kaldırdı" title="El kaldırdı">✋</span>' : ""}</span></div>`;
+    const label = `${u.name || "Katılımcı"}, ${voice}, ${role}${hand ? ", el kaldırdı" : ""}`;
+    return `<div class="member-row ${you && (muted || deaf) ? "muted" : ""} ${talking ? "talk" : ""} ${talking && S.audioReactive ? "audio-reactive" : ""} ${S.talkRing === "off" ? "ring-off" : ""}" role="listitem" data-id="${esc(u.id)}" style="--c:${ucol(u)}" aria-label="${esc(label)}" title="${u.title ? esc(u.title) : ""}${u.statusMsg ? (u.title ? " · " : "") + esc(u.statusMsg) : ""}"><div class="av"><i data-tr="${trCls}"><span class="avatar-fallback">${initials}</span>${avatar ? `<img class="avatar-photo" src="${esc(avatar)}" alt="">` : ""}</i><b class="dot ${stc(u)}"></b></div>${name}${kinds[u.id] ? '<small class="stream-badge">YAYINDA</small>' : ""}</div>`;
   };
-  $("stage").innerHTML = m.filter(u => !isBlocked(u.code)).map(card).join("");
+  $("stage").innerHTML = caption + m.filter(u => !isBlocked(u.code)).map(card).join("");
   $("stage").querySelectorAll(".member-row").forEach(member => member.classList.toggle("talk", talkNow.has(member.dataset.id)));
   syncAvatarImages($("stage"));
   applyNameStyle(); applyTalkRing();
 }
+function memberVoiceText(user) {
+  if (talkNow.has(user.id)) return "Konuşuyor";
+  if (user.id === me.id && (muted || deaf)) return "Mikrofon kapalı · dinleyici";
+  if (user.id === me.id && S.ptt && !pttHeld) return "Bas-konuş beklemede · dinleyici";
+  return "Dinliyor";
+}
+function setCaptionStatus(text) {
+  $("captionSupport").textContent = text;
+  $("captionToggle").textContent = captionEnabled ? "Altyazıyı kapat" : "Altyazıyı aç";
+  $("captionToggle").setAttribute("aria-pressed", String(captionEnabled));
+}
+function checkLocalCaptionSupport() {
+  const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognitionAPI) return { supported: false, message: "Desteklenmiyor: bu tarayıcıda SpeechRecognition yok. Ses işlenmedi." };
+  try {
+    const probe = new SpeechRecognitionAPI();
+    if (!("processLocally" in probe))
+      return { supported: false, message: "Desteklenmiyor: zorunlu cihaz-üzeri tanıma bulunamadı. Harici tanıma kullanılmadı." };
+    return { supported: true, message: "Yerel tanıma kullanılabilir; yalnızca tarayıcının varsayılan mikrofonu." };
+  } catch (error) {
+    return { supported: false, message: "Yerel altyazı kullanılamıyor: " + error.message };
+  }
+}
+function stopLocalCaptions(message = "Oda altyazısı kapalı.") {
+  captionEnabled = false;
+  const current = captionRecognition;
+  captionRecognition = null;
+  captionText = "";
+  if (current) { try { current.stop(); } catch {} }
+  setCaptionStatus(message);
+  stage();
+}
+function startLocalCaptions() {
+  if (!room) {
+    setCaptionStatus("Altyazı için önce bir ses odasına katıl.");
+    return false;
+  }
+  const support = checkLocalCaptionSupport();
+  if (!support.supported) {
+    setCaptionStatus(support.message);
+    $("captionToggle").disabled = true;
+    return false;
+  }
+  const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition;
+  try {
+    recognition = new SpeechRecognitionAPI();
+    recognition.processLocally = true;
+  } catch (error) {
+    setCaptionStatus("Yerel altyazı başlatılamadı: " + error.message);
+    return false;
+  }
+  captionEnabled = true;
+  captionText = "";
+  captionRecognition = recognition;
+  recognition.lang = "tr-TR";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.onstart = () => setCaptionStatus("Yerel altyazı açık · yalnızca tarayıcının varsayılan mikrofonu.");
+  recognition.onresult = event => {
+    captionText = Array.from(event.results).slice(-3).map(result => result[0] && result[0].transcript || "").join(" ").trim().slice(-240);
+    stage();
+  };
+  recognition.onerror = event => {
+    captionEnabled = false;
+    captionRecognition = null;
+    captionText = "";
+    setCaptionStatus("Yerel altyazı kullanılamıyor (" + String(event.error || "tanıma hatası") + "); harici tanımaya geçilmedi.");
+    stage();
+  };
+  recognition.onend = () => {
+    if (captionRecognition !== recognition) return;
+    if (captionEnabled && room) {
+      setTimeout(() => {
+        if (captionEnabled && room && captionRecognition === recognition) {
+          try { recognition.start(); }
+          catch (error) { stopLocalCaptions("Yerel altyazı yeniden başlatılamadı: " + error.message); }
+        }
+      }, 250);
+    } else stopLocalCaptions();
+  };
+  try {
+    recognition.start();
+    setCaptionStatus("Yerel altyazı başlatılıyor · yalnızca tarayıcının varsayılan mikrofonu.");
+    stage();
+    return true;
+  } catch (error) {
+    captionEnabled = false;
+    captionRecognition = null;
+    captionText = "";
+    setCaptionStatus("Yerel altyazı başlatılamadı: " + error.message);
+    return false;
+  }
+}
+$("captionToggle").onclick = () => {
+  if (captionEnabled) stopLocalCaptions();
+  else startLocalCaptions();
+};
+const captionAvailability = checkLocalCaptionSupport();
+setCaptionStatus(captionAvailability.message);
+$("captionToggle").disabled = !captionAvailability.supported;
 function syncAvatarImages(root) {
   root.querySelectorAll(".avatar-photo").forEach(image => {
     const avatar = image.closest(".av i");
@@ -1772,13 +1931,21 @@ function setTalk(id, on, source = "audio") {
   if (isTalking) talkNow.add(id);
   else talkNow.delete(id);
   if (wasTalking !== isTalking) {
+    const user = findUser(id) || { id, name: "Katılımcı", role: "member" };
+    const voice = memberVoiceText(user);
+    const role = ({ owner: "Oda sahibi", moderator: "Moderatör", member: "Üye" })[user.role] || "Üye";
     $("stage").querySelectorAll(`[data-id="${id}"]`).forEach(e => {
       e.classList.toggle("talk", isTalking);
+      e.classList.toggle("audio-reactive", isTalking && !!S.audioReactive);
       const i = e.querySelector(".av i");
       if (i) setRingClass(i, i.dataset.tr);
+      const state = e.querySelector(".voice-state");
+      if (state) state.textContent = voice;
+      e.setAttribute("aria-label", `${user.name || "Katılımcı"}, ${voice}, ${role}${raisedHands.has(id) ? ", el kaldırdı" : ""}`);
     });
     $("list").querySelectorAll(`.mini[data-id="${id}"]`).forEach(e => {
       e.classList.toggle("talk", isTalking);
+      e.classList.toggle("audio-reactive", isTalking && !!S.audioReactive);
       e.classList.toggle("ring-off", (S.talkRing || "neon") === "off");
     });
   }
@@ -1918,6 +2085,7 @@ async function join(r, token = "") {
   ac.resume();
   applyTx();
   if (!localWatch) { watch(me.id, local); localWatch = true; }
+  raisedHands.clear();
   room = r; groupToken = token || ""; joiningGroup = !!token; roomOwner = false; roomRole = "member"; talkSent = 0; replyTo = null; $("repbar").hidden = true;
   msgs = loadMsgs(r); histShown = msgs.length > 0; $("in").value = loadRoomDraft(r); chat();
   send(token ? { t: "group-join", token } : { t: "join", room: r });
@@ -1926,8 +2094,10 @@ async function join(r, token = "") {
 }
 function leave() {
   if (!room) { groupToken = ""; roomOwner = false; $("callShare").classList.remove("visible"); return; }
+  if (captionEnabled || captionRecognition) stopLocalCaptions();
   stopShare(); send({ t: "leave" });
   Object.keys(peers).forEach(drop);
+  raisedHands.clear();
   room = null; rejoin = null; roomOwner = false; roomRole = "member"; groupToken = ""; joiningGroup = false; rtcWarning = ""; $("callShare").classList.remove("visible"); msgs = []; histShown = false; typers.clear(); renderTyping();
   replyTo = null; $("repbar").hidden = true;
   chat(); list(); stage();
@@ -1958,6 +2128,8 @@ async function on(m) {
   }
   else if (m.t === "rooms") {
     RS = m.rooms; ROOMS = Object.keys(m.rooms); ONL = m.online || [];
+    raisedHands.clear();
+    Object.values(RS).flat().forEach(user => { if (user.raisedHand) raisedHands.add(user.id); });
     for (const user of Object.values(RS).flat()) {
       if (isBlocked(user.code)) peerVol[user.id] = 0;
     }
@@ -1971,7 +2143,12 @@ async function on(m) {
   else if (m.t === "joined") {
     if (joiningGroup) { room = m.room; joiningGroup = false; list(); stage(); }
     roomOwner = m.owner === true; roomRole = m.role || (roomOwner ? "owner" : "member"); $("callShare").classList.toggle("visible", !!groupToken);
-    for (const p of m.peers) { if (p.talking) setTalk(p.id, true, "signal"); await offer(p.id); }
+    for (const p of m.peers) {
+      if (p.raisedHand) raisedHands.add(p.id);
+      if (p.talking) setTalk(p.id, true, "signal");
+      await offer(p.id);
+    }
+    stage();
   }
   else if (m.t === "peer-join") { toast(m.name + " odaya katıldı"); addNotification("member", "Odaya katıldı", m.name + " — " + room); if (canBuzz()) beep(520, 720); }
   else if (m.t === "peer-leave") { const n = ((RS[room] || []).find(u => u.id === m.id) || {}).name; if (n) { toast(n + " ayrıldı"); if (canBuzz()) beep(720, 480); } drop(m.id); }
@@ -1994,6 +2171,16 @@ async function on(m) {
     list(); stage();
   }
   else if (m.t === "talking") { if (room && m.id !== me.id) setTalk(m.id, !!m.on, "signal"); }
+  else if (m.t === "hand-raised") {
+    if (!room) return;
+    if (m.on) raisedHands.add(m.id); else raisedHands.delete(m.id);
+    stage();
+    if (m.id === me.id) toast(m.on ? "Elini kaldırdın" : "Elini indirdin");
+    else if (m.on) {
+      const user = findUser(m.id);
+      if (user) toast(user.name + " el kaldırdı");
+    }
+  }
   else if (m.t === "share") { const st = peers[m.id]; if (m.on) kinds[m.id] = m.kind; else delete kinds[m.id]; if (m.on && st && st.vstream) shares[m.id] = st.vstream; else delete shares[m.id]; renderScreens(); }
   else if (m.t === "chat") {
     if (isBlocked(m.code)) return;
@@ -2503,7 +2690,7 @@ const DEF = { mic: "", spk: "", ns: true, echo: true, agc: false, gate: 0, gateM
   // İsim stilleri
   nameStyle: "none",
   // Konuşma halkası
-  talkRing: "neon",
+  talkRing: "neon", audioReactive: true, effectVol: 15, audioProfile: "", audioPresetBackup: null,
   // Ekran paylaşım kalitesi + yapay zekâ gürültü temizleme
   shareRes: "1080", shareFps: 30, ai: "" };
 let S = { ...DEF };
@@ -2714,6 +2901,49 @@ function beep(f1, f2) {
   g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.001, t + .22);
   o.connect(g); g.connect(ac.destination); o.start(); o.stop(t + .24);
 }
+const ROOM_EFFECTS = {
+  ping: [{ hz: 880, at: 0, duration: .14 }, { hz: 1175, at: .13, duration: .2 }],
+  pop: [{ hz: 520, at: 0, duration: .1 }, { hz: 390, at: .09, duration: .13 }],
+  chime: [{ hz: 660, at: 0, duration: .16 }, { hz: 880, at: .12, duration: .2 }, { hz: 990, at: .25, duration: .2 }],
+  boop: [{ hz: 330, at: 0, duration: .2 }]
+};
+function playRoomEffect(name) {
+  const notes = ROOM_EFFECTS[name];
+  if (!notes) return;
+  if (deaf) { $("effectStatus").textContent = "Efekt çalınmadı: sağırlaştırma açık."; return; }
+  if (!(Number(S.vol) > 0)) { $("effectStatus").textContent = "Efekt çalınmadı: genel çıkış sesi kapalı."; return; }
+  if (!ac || !ac.destination) { $("effectStatus").textContent = "Ses bağlamı hazır değil; odaya katıl veya ses ayarlarını aç."; return; }
+  const now = Date.now();
+  if (now - lastEffectAt < 900) { $("effectStatus").textContent = "Efektler arasında kısa bir bekleme var."; return; }
+  if (!(Number(S.effectVol) > 0)) { $("effectStatus").textContent = "Efekt düzeyi kapalı."; return; }
+  lastEffectAt = now;
+  const t = ac.currentTime, level = Math.min(.025, Math.max(0, Number(S.effectVol) || 0) / 30 * .025 * Math.min(1, Number(S.vol) / 100));
+  try {
+    if (ac.state === "suspended") ac.resume().catch(error => { $("effectStatus").textContent = "Ses bağlamı açılamadı: " + error.message; });
+    notes.forEach(note => {
+      const oscillator = ac.createOscillator(), gain = ac.createGain(), start = t + note.at;
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(note.hz, start);
+      gain.gain.setValueAtTime(.0001, start);
+      gain.gain.exponentialRampToValueAtTime(level, start + .015);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + note.duration);
+      oscillator.connect(gain); gain.connect(ac.destination);
+      oscillator.start(start); oscillator.stop(start + note.duration + .01);
+    });
+    $("effectStatus").textContent = "Kısa efekt yalnızca bu cihazda çalındı.";
+  } catch (error) {
+    $("effectStatus").textContent = "Efekt çalınamadı: " + error.message;
+  }
+}
+$("soundboard").onclick = event => {
+  const button = event.target.closest("[data-effect]");
+  if (button) playRoomEffect(button.dataset.effect);
+};
+ $("handRaise").onclick = () => {
+  if (!room) return;
+  if (!ws || ws.readyState !== 1) return toast("El kaldırma için oda bağlantısı gerekli.");
+  send({ t: "hand-raise", on: !raisedHands.has(me.id) });
+};
 function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; $("toasts").append(d); setTimeout(() => d.remove(), 3200); }
 
 // ===== Bas-konuş, AFK, kendini duy, masaüstü bildirim =====
@@ -2892,6 +3122,9 @@ function syncSet() {
   $("sNs").checked = S.ns; $("sEcho").checked = S.echo; $("sAgc").checked = S.agc;
   $("sNoti").checked = S.noti !== false;
   $("sRemote").checked = !!S.remote;
+  $("sAudioReactive").checked = S.audioReactive !== false;
+  $("sEffectVol").value = Math.max(0, Math.min(30, Number(S.effectVol) || 0));
+  $("effectVolValue").textContent = $("sEffectVol").value + "%";
   $("sGate").value = S.gate; $("gv").textContent = S.gate ? S.gate : "Kapalı";
   $("sGateMode").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.gateMode));
   $("gateRow").hidden = S.gateMode !== "manual";
@@ -2922,6 +3155,13 @@ function syncSet() {
   $("sShareFps").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === String(S.shareFps ?? 30)));
   $("sAi").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === (S.ai || "")));
     $("sPreset").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.preset));
+    $("audioPresets").querySelectorAll("button").forEach(b => {
+      const selected = b.dataset.audioPreset === S.audioProfile;
+      b.classList.toggle("on", selected);
+      b.setAttribute("aria-pressed", String(selected));
+    });
+    $("audioPresetReset").disabled = !S.audioPresetBackup;
+    $("audioPresetStatus").textContent = S.audioProfile ? "Etkin: " + ({ game: "Oyun", chat: "Sohbet", movie: "Film" }[S.audioProfile] || "") : "";
   $("sTheme").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.theme));
   $("sAcc").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.accent));
   // Arka plan ayarları
@@ -2939,6 +3179,40 @@ function syncSet() {
     const parts = String(S.shortcuts?.[b.dataset.shortcut] || "").split("+").filter(Boolean);
     b.textContent = parts.length ? parts.map(p => keyLabels[p] || p.replace(/^Digit/, "").replace(/^Key/, "")).join("+") : "Boş";
   });
+}
+const AUDIO_PROFILE_KEYS = ["ns", "echo", "agc", "gate", "gateMode", "hp", "music", "ai", "remote", "vol"];
+const AUDIO_PROFILES = {
+  game: { ns: true, echo: true, agc: false, gate: 0, gateMode: "auto", hp: "", music: false, ai: "", remote: false, vol: 100 },
+  chat: { ns: true, echo: true, agc: false, gate: 0, gateMode: "auto", hp: "80", music: false, ai: "", remote: true, vol: 100 },
+  movie: { ns: false, echo: false, agc: false, gate: 0, gateMode: "off", hp: "", music: true, ai: "", remote: false, vol: 85 }
+};
+async function applyAudioProfile(name) {
+  const profile = AUDIO_PROFILES[name];
+  if (!profile) return;
+  if (!S.audioPresetBackup) S.audioPresetBackup = Object.fromEntries(AUDIO_PROFILE_KEYS.map(key => [key, S[key]]));
+  Object.assign(S, profile);
+  S.audioProfile = name;
+  saveS(); syncSet(); applyVol(); Object.values(peers).forEach(ensureRemote);
+  try { await mic(); }
+  catch (error) { $("audioPresetStatus").textContent = "Kaydedildi; mikrofon uygulanamadı."; toast("Ses profili kaydedildi ancak mikrofon ayarı uygulanamadı: " + error.message); }
+}
+async function restoreAudioProfile() {
+  if (!S.audioPresetBackup) return toast("Geri yüklenecek önceki ses ayarı yok.");
+  const backup = S.audioPresetBackup;
+  const booleans = new Set(["ns", "echo", "agc", "music", "remote"]);
+  AUDIO_PROFILE_KEYS.forEach(key => {
+    if (!Object.prototype.hasOwnProperty.call(backup, key)) return;
+    const value = backup[key];
+    if (booleans.has(key) && typeof value === "boolean") S[key] = value;
+    else if (["gate", "vol"].includes(key) && Number.isFinite(value)) S[key] = Math.max(0, Math.min(key === "gate" ? 20 : 100, value));
+    else if (key === "gateMode" && ["off", "auto", "manual"].includes(value)) S[key] = value;
+    else if (key === "hp" && ["", "80", "160"].includes(value)) S[key] = value;
+    else if (key === "ai" && ["", "rnnoise", "gtcrn"].includes(value)) S[key] = value;
+  });
+  S.audioPresetBackup = null; S.audioProfile = "";
+  saveS(); syncSet(); applyVol(); Object.values(peers).forEach(ensureRemote);
+  try { await mic(); }
+  catch (error) { $("audioPresetStatus").textContent = "Önceki değerler kaydedildi; mikrofon uygulanamadı."; toast("Ses ayarları geri yüklendi ancak mikrofon yeniden başlatılamadı: " + error.message); }
 }
 async function openSet() {
   if (!ac) return;
@@ -2963,6 +3237,20 @@ $("sNoti").onchange = e => { S.noti = e.target.checked; saveS(); };
 $("sGateMode").onclick = e => { const b = e.target.closest("button"); if (b) { S.gateMode = b.dataset.v; saveS(); syncSet(); } };
 $("sHp").onclick = e => { const b = e.target.closest("button"); if (b) { S.hp = b.dataset.v; saveS(); syncSet(); if (hp) hp.frequency.value = S.music ? 10 : (S.hp ? +S.hp : 10); } };
 $("sRemote").onchange = e => { S.remote = e.target.checked; saveS(); Object.values(peers).forEach(ensureRemote); };
+$("sAudioReactive").onchange = e => {
+  S.audioReactive = e.target.checked; saveS();
+  document.querySelectorAll(".member-row, .mini").forEach(card => card.classList.toggle("audio-reactive", card.classList.contains("talk") && S.audioReactive));
+};
+$("sEffectVol").oninput = e => {
+  S.effectVol = Math.max(0, Math.min(30, Number(e.target.value) || 0));
+  $("effectVolValue").textContent = S.effectVol + "%";
+  saveS();
+};
+$("audioPresets").onclick = e => {
+  const button = e.target.closest("[data-audio-preset]");
+  if (button) applyAudioProfile(button.dataset.audioPreset);
+};
+$("audioPresetReset").onclick = restoreAudioProfile;
 $("sVol").oninput = e => { S.vol = +e.target.value; saveS(); syncSet(); applyVol(); };
 $("sPtt").onchange = e => { S.ptt = e.target.checked; saveS(); syncSet(); applyTx(); };
 $("sAfk").onchange = e => { S.afk = e.target.checked; saveS(); touchAfk(); };
@@ -3047,6 +3335,10 @@ function flashSaved(msg) {
 async function applyTab(tab) {
   if (tab === "mikrofon") await mic();
   else if (tab === "cikis") { applyVol(); Object.values(peers).forEach(ensureRemote); }
+  else if (tab === "ses-odasi") {
+    await mic(); applyVol(); Object.values(peers).forEach(ensureRemote);
+    document.querySelectorAll(".member-row, .mini").forEach(card => card.classList.toggle("audio-reactive", card.classList.contains("talk") && S.audioReactive));
+  }
   else if (tab === "paylasim") applyShareQ();
   else if (tab === "gorunum") { applyLook(); applyBg(); applyNameStyle(); applyTalkRing(); }
   else if (tab === "profil") syncProfile();
@@ -3063,6 +3355,7 @@ $("setSave").onclick = async () => {
 const TAB_KEYS = {
   mikrofon: ["mic", "ns", "echo", "agc", "gate", "gateMode", "hp", "ptt", "pttKey", "afk", "ai"],
   cikis: ["spk", "vol", "remote"],
+  "ses-odasi": ["audioReactive", "effectVol", "audioProfile", "audioPresetBackup", "ns", "echo", "agc", "gate", "gateMode", "hp", "music", "ai", "remote", "vol"],
   paylasim: ["cam", "shareRes", "shareFps"],
   gorunum: ["preset", "theme", "accent", "bgType", "bgImage", "bgBlur", "bgDark", "bgPerf", "nameStyle", "talkRing"],
   kisayollar: ["shortcuts"],

@@ -403,7 +403,7 @@ groupExpiryTimer.unref();
 let nextId = 1;
 const send = (ws, o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
 const members = r => [...clients.values()].filter(c => c.room === r);
-const pub = c => ({ id: c.id, code: c.code || "", name: c.name, status: c.status, color: c.color, avatar: c.avatar, title: c.title || "", statusMsg: c.statusMsg || "", banner: c.banner || "", publicKey: c.account && c.account.publicKey || "", role: c.room ? roomRole(c, c.room) : "member" });
+const pub = (c, roomState = false) => ({ id: c.id, code: c.code || "", name: c.name, status: c.status, color: c.color, avatar: c.avatar, title: c.title || "", statusMsg: c.statusMsg || "", banner: c.banner || "", publicKey: c.account && c.account.publicKey || "", role: c.room ? roomRole(c, c.room) : "member", ...(roomState ? { raisedHand: !!c.handRaised } : {}) });
 const roomRole = (c, room) => {
   const saved = DB.roles[room];
   if (saved && c.account) {
@@ -420,11 +420,12 @@ function canEditMessage(c, message, windowMs) {
   return Date.now() - message.ts <= windowMs;
 }
 const broadcastRooms = () => {
-  const publicRooms = Object.fromEntries(ROOMS.map(r => [r, members(r).map(pub)]));
-  const online = [...clients.values()].filter(c => c.ready).map(pub);
+  const publicRooms = Object.fromEntries(ROOMS.map(r => [r, members(r).map(member => pub(member))]));
+  const online = [...clients.values()].filter(c => c.ready).map(client => pub(client));
   clients.forEach(c => {
     const rooms = { ...publicRooms };
-    if (c.roomKind === "group" && c.room) rooms[c.room] = members(c.room).map(pub);
+    if (c.roomKind === "public" && c.room) rooms[c.room] = members(c.room).map(member => pub(member, true));
+    if (c.roomKind === "group" && c.room) rooms[c.room] = members(c.room).map(member => pub(member, true));
     send(c.ws, { t: "rooms", rooms, online });
   });
 };
@@ -465,6 +466,8 @@ function leaveRoom(c) {
   flushTalk(c);
   if (!c.room) return;
   const r = c.room; c.room = null;
+  c.handRaised = false;
+  c.handRaisedAt = 0;
   const kind = c.roomKind; c.roomKind = null;
   members(r).forEach(m => send(m.ws, { t: "peer-leave", id: c.id }));
   if (roomOwners.get(r) === c.id) {
@@ -486,7 +489,7 @@ function enterRoom(c, name, kind) {
   const others = members(name);
   if (kind === "group" && !others.length && !roomOwners.has(name)) roomOwners.set(name, c.id);
   c.room = name; c.roomKind = kind;
-  send(c.ws, { t: "joined", room: name, owner: roomRole(c, name) === "owner", role: roomRole(c, name), peers: others.map(o => ({ id: o.id, name: o.name, talking: !!o.talkOn })) });
+  send(c.ws, { t: "joined", room: name, owner: roomRole(c, name) === "owner", role: roomRole(c, name), peers: others.map(o => ({ id: o.id, name: o.name, talking: !!o.talkOn, raisedHand: !!o.handRaised })) });
   send(c.ws, { t: "chat-hist", room: name, serverTs: Date.now(), msgs: kind === "public" ? (hist.get(name) || []).slice(-50).map(message => presentChat(message, c)) : [], pins: kind === "public" ? DB.pinned[name] || [] : [] });
   others.forEach(o => send(o.ws, { t: "peer-join", id: c.id, name: c.name }));
   broadcastRooms();
@@ -641,7 +644,7 @@ function flushTalk(c) {
 wss.on("connection", (ws, req) => {
   if (!sameOrigin(req)) { ws.close(1008, "Invalid origin"); return; }
   const account = getAccount(req);
-  const c = { id: String(nextId++), name: account ? account.name : "Misafir", room: null, ws, status: "online", color: "", avatar: "", ready: false, account: account || null };
+  const c = { id: String(nextId++), name: account ? account.name : "Misafir", room: null, ws, status: "online", color: "", avatar: "", ready: false, account: account || null, handRaised: false };
   clients.set(ws, c);
   ws.isAlive = true;
   ws.on("pong", () => { ws.isAlive = true; });
@@ -937,6 +940,14 @@ wss.on("connection", (ws, req) => {
         c.talkOn = on;
         c.talkTs = Date.now();
         members(c.room).filter(o => o !== c).forEach(o => send(o.ws, { t: "talking", id: c.id, on }));
+      }
+    } else if (m.t === "hand-raise" && c.room && typeof m.on === "boolean") {
+      const now = Date.now();
+      if (c.handRaised !== m.on) {
+        if (now - (c.handRaisedAt || 0) < 700) return send(ws, { t: "toast", text: "El kaldırma çok hızlı değiştirildi; biraz bekle." });
+        c.handRaisedAt = now;
+        c.handRaised = m.on;
+        members(c.room).forEach(o => send(o.ws, { t: "hand-raised", id: c.id, on: c.handRaised }));
       }
     } else if (m.t === "room-stats" && c.room) {
       const st = DB.stats[c.room] || {};

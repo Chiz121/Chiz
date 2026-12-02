@@ -75,9 +75,26 @@ test("message pinning has server protocol, panel, search, and renderer actions",
 });
 
 test("feature release metadata is updated", () => {
-  assert.equal(pkg.version, "0.10.0");
-  assert.match(releases.title, /0\.10\.0/);
+  assert.equal(pkg.version, "0.11.0");
+  assert.match(releases.title, /0\.11\.0/);
   assert.ok(releases.highlights.length >= 5);
+});
+
+test("voice room captions, stage, effects, and audio profiles expose safe user controls", () => {
+  assert.match(html, /id="captionToggle"/);
+  assert.match(html, /recognition\.processLocally\s*=\s*true/);
+  assert.match(html, /yalnızca tarayıcının varsayılan mikrofonu/i);
+  assert.match(html, /harici tanımaya geçilmedi/);
+  assert.match(html, /çeviri.*desteklenmiyor/i);
+  assert.match(html, /id="handRaise"/);
+  assert.match(server, /m\.t === "hand-raise"/);
+  assert.match(html, /audioPresetBackup/);
+  assert.match(html, /Kişisel ses efektleri/);
+  assert.match(html, /gain\.connect\(ac\.destination\)/);
+  assert.doesNotMatch(html, /send\(\{\s*t:\s*"caption"/);
+  assert.match(server, /roomState \? \{ raisedHand: !!c\.handRaised \} : \{\}/);
+  assert.match(server, /handRaisedAt/);
+  assert.match(server, /members\(c\.room\)\.forEach\(o => send\(o\.ws, \{ t: "hand-raised"/);
 });
 
 test("public chat persistence is bounded and direct messages remain memory-only", () => {
