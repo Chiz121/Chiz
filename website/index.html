@@ -3,426 +3,875 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090b10">
-  <meta name="description" content="Chiz; sesli odalarda arkadaşlarınla buluş, sohbet et, ekranını veya kameranı paylaş. Windows ve tarayıcıda kullanılabilir.">
+  <meta name="theme-color" content="#f5efe5">
+  <meta name="description" content="Chiz; arkadaşlarınla sesli odalarda buluşmak, mesajlaşmak, ekranını paylaşmak ve birlikte vakit geçirmek için bağımsız bir iletişim uygulaması.">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="tr_TR">
-  <meta property="og:title" content="Chiz — Aynı frekansta">
-  <meta property="og:description" content="Sesli odalar, açık oda sohbetleri, ekran paylaşımı ve arkadaşlarınla birlikte vakit geçirme.">
-  <title>Chiz — Arkadaşlarınla aynı frekansta</title>
+  <meta property="og:title" content="Chiz — Sesin buluştuğu yer">
+  <meta property="og:description" content="Sesli odalarda buluş, odanı konuştur, arkadaşlarınla yan yana ol. Chiz v0.14.0 Windows için hazır.">
+  <title>Chiz — Sesin buluştuğu yer</title>
   <link rel="icon" href="../public/icon.png">
   <style>
     :root {
-      color-scheme: dark;
-      --ink: #090b10;
-      --panel: #10141b;
-      --panel-2: #151b24;
-      --line: rgba(195, 211, 226, .13);
-      --text: #f4f7fa;
-      --muted: #a6b1bc;
-      --cyan: #78d7f4;
-      --cyan-strong: #36bde9;
-      --pink: #f08db7;
-      --green: #82ddb5;
-      --max: 1180px;
+      color-scheme: light;
+      --paper: #f5efe5;
+      --paper-deep: #ebe2d5;
+      --ink: #271f2d;
+      --plum: #34203d;
+      --muted: #716974;
+      --coral: #f2523d;
+      --violet: #6841cf;
+      --lilac: #c6b5f5;
+      --line: rgba(52, 32, 61, .22);
+      --page: 1320px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      scroll-behavior: smooth;
+      scroll-padding-top: 88px;
     }
 
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       min-width: 320px;
-      background:
-        radial-gradient(55rem 35rem at 88% 12%, rgba(45, 133, 169, .14), transparent 68%),
-        linear-gradient(180deg, #090b10 0%, #0b0e13 62%, #080a0d 100%);
-      color: var(--text);
-      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
       font-size: 16px;
-      line-height: 1.65;
+      line-height: 1.6;
       overflow-x: hidden;
     }
-    body::before {
-      position: fixed;
-      z-index: -1;
-      inset: 0;
-      background-image: linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: linear-gradient(to bottom, black, transparent 72%);
-      content: "";
-      pointer-events: none;
-    }
     a { color: inherit; }
-    button, a { -webkit-tap-highlight-color: transparent; }
-    :focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
-    .skip { position: fixed; z-index: 100; top: 10px; left: 10px; padding: 10px 14px; border-radius: 8px; background: var(--cyan); color: #061016; transform: translateY(-150%); }
-    .skip:focus { transform: none; }
-    .wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
-
-    .header {
-      position: sticky;
-      z-index: 50;
-      top: 0;
-      border-bottom: 1px solid rgba(195, 211, 226, .09);
-      background: rgba(9, 11, 16, .78);
-      backdrop-filter: blur(18px);
+    a:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--violet);
+      outline-offset: 5px;
+      border-radius: 3px;
     }
-    .nav { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font-size: 17px; font-weight: 800; letter-spacing: .14em; }
-    .brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 11px; background: #050609; box-shadow: 0 0 30px rgba(120, 215, 244, .08); }
-    .brand-mark::before { width: 14px; height: 14px; border: 4px solid #eefaff; border-right-color: transparent; border-radius: 50%; content: ""; transform: rotate(-20deg); }
-    .brand-mark::after { position: absolute; width: 7px; height: 3px; margin-left: 15px; border-radius: 3px; background: var(--cyan); content: ""; }
-    .nav-links { display: flex; align-items: center; gap: clamp(18px, 3vw, 34px); margin: 0; padding: 0; list-style: none; }
-    .nav-links a { color: var(--muted); text-decoration: none; font-size: 13px; }
-    .nav-links a:hover { color: var(--text); }
-    .button {
-      min-height: 48px;
+    ::selection { color: white; background: var(--violet); }
+    .skip-link {
+      position: fixed;
+      z-index: 20;
+      top: 12px;
+      left: 12px;
+      padding: 10px 15px;
+      transform: translateY(-160%);
+      border-radius: 4px;
+      background: var(--ink);
+      color: white;
+    }
+    .skip-link:focus { transform: none; }
+    .wrap { width: min(var(--page), calc(100% - 72px)); margin-inline: auto; }
+
+    .masthead {
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+    .brand {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 9px;
-      padding: 0 18px;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      background: var(--cyan);
-      color: #071016;
+      gap: 10px;
+      color: var(--ink);
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -.09em;
       text-decoration: none;
-      font-size: 14px;
+    }
+    .brand-mark {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--coral);
+      color: white;
+      font-size: 16px;
+      letter-spacing: 0;
+      line-height: 1;
+    }
+    .brand-mark::before { content: "c"; transform: rotate(-15deg); }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(18px, 3vw, 42px);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 5px;
+    }
+    .nav-links a:hover { color: var(--violet); }
+    .nav-download {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 15px;
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 750;
+      text-decoration: none;
+      transition: background .18s ease, color .18s ease;
+    }
+    .nav-download:hover { background: var(--ink); color: var(--paper); }
+
+    .hero {
+      position: relative;
+      padding: 47px 0 30px;
+    }
+    .edition {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 13px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 1050px;
+      padding: 32px 0 25px;
+    }
+    .hero h1 {
+      max-width: 1060px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(70px, 11vw, 154px);
+      font-weight: 700;
+      letter-spacing: -.085em;
+      line-height: .78;
+    }
+    .hero h1 span { color: var(--coral); font-style: italic; font-weight: 400; }
+    .hero-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      margin-top: 28px;
+    }
+    .hero-bottom p {
+      max-width: 440px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(15px, 1.6vw, 18px);
+      line-height: 1.55;
+    }
+    .hero-bottom p strong { color: var(--ink); }
+    .button {
+      min-height: 52px;
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      padding: 0 19px;
+      border: 0;
+      border-radius: 2px;
+      background: var(--coral);
+      color: white;
+      font-size: 13px;
       font-weight: 800;
-      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+      text-decoration: none;
+      transition: background .18s ease, transform .18s ease;
     }
-    .button:hover { transform: translateY(-2px); background: #9be7ff; }
-    .button.secondary { border-color: var(--line); background: rgba(255,255,255,.025); color: var(--text); }
-    .button.secondary:hover { border-color: rgba(120,215,244,.5); background: rgba(120,215,244,.07); }
-    .button.small { min-height: 40px; padding-inline: 14px; font-size: 12px; }
+    .button:hover { transform: translateY(-2px); background: #d9382a; }
     .button svg { width: 17px; height: 17px; }
-
-    .hero { min-height: 690px; display: grid; align-items: center; padding: 72px 0 84px; }
-    .hero-grid { display: grid; grid-template-columns: .88fr 1.12fr; align-items: center; gap: 34px; }
-    .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--cyan); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-    .kicker::before { width: 28px; height: 1px; background: currentColor; content: ""; }
-    h1, h2, h3 { margin: 0; font-family: "Arial Narrow", "Segoe UI", Arial, sans-serif; letter-spacing: -.045em; line-height: 1.03; }
-    h1 { max-width: 590px; margin: 20px 0 22px; font-size: clamp(54px, 7vw, 88px); }
-    .glow-word { color: var(--cyan); background: linear-gradient(100deg, #edfbff 5%, #78d7f4 48%, #55a5ed 100%); background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero-copy { max-width: 520px; margin: 0 0 28px; color: #b2bdc7; font-size: 18px; line-height: 1.7; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-    .release-note { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; color: #7f8c98; font-size: 12px; }
-    .release-note::before { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(130,221,181,.55); content: ""; }
-
-    .product { position: relative; min-width: 0; }
-    .product::before { position: absolute; z-index: -1; inset: 8% -12% -10% 2%; border-radius: 50%; background: rgba(52, 157, 190, .16); filter: blur(70px); content: ""; }
-    .app {
-      width: 100%;
-      border: 1px solid rgba(210,226,238,.18);
-      border-radius: 18px;
-      background: #10151c;
-      box-shadow: 0 36px 100px rgba(0,0,0,.48), 0 0 0 8px rgba(255,255,255,.018);
+    .poster {
+      position: relative;
+      min-height: 360px;
+      margin-top: 9px;
+      background: var(--plum);
       overflow: hidden;
-      transform: perspective(1500px) rotateY(-3deg) rotateX(1deg);
+      isolation: isolate;
     }
-    .app-bar { height: 42px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-bottom: 1px solid var(--line); background: #0c1015; }
-    .app-bar i { width: 7px; height: 7px; border-radius: 50%; background: #3d4752; }
-    .app-bar span { margin-left: auto; color: #74818d; font-size: 9px; letter-spacing: .12em; }
-    .app-grid { min-height: 390px; display: grid; grid-template-columns: 150px minmax(240px,1fr) 172px; }
-    .rail { padding: 14px 9px; border-right: 1px solid var(--line); background: #0c1117; }
-    .rail-title { padding: 0 7px 8px; color: #71808d; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
-    .rail-members { margin-top: 19px; }
-    .room { display: flex; align-items: center; gap: 7px; margin: 3px 0; padding: 8px 7px; border-radius: 8px; color: #929fab; font-size: 10px; }
-    .room.active { background: rgba(120,215,244,.1); color: #daf5ff; }
-    .room-symbol { width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid rgba(120,215,244,.18); border-radius: 6px; color: var(--cyan); font-size: 9px; }
-    .member { display: flex; align-items: center; gap: 7px; padding: 6px 7px 6px 15px; color: #87939f; font-size: 9px; }
-    .avatar { width: 22px; height: 22px; display: grid; place-items: center; flex: none; border-radius: 50%; background: linear-gradient(145deg,#66c8ea,#35639c); color: white; font-size: 8px; font-weight: 800; }
-    .avatar.pink { background: linear-gradient(145deg,#d68db4,#70459b); }
-    .avatar.green { background: linear-gradient(145deg,#79cca9,#317268); }
-    .member::after { width: 5px; height: 5px; margin-left: auto; border-radius: 50%; background: var(--green); content: ""; }
-    .stage { min-width: 0; display: flex; flex-direction: column; }
-    .stage-head { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; border-bottom: 1px solid var(--line); color: #dfe8ef; font-size: 11px; }
-    .live { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: 8px; font-weight: 800; letter-spacing: .08em; }
-    .live::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; content: ""; }
-    .people { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; padding: 14px; }
-    .person { min-height: 132px; display: grid; place-items: center; align-content: center; gap: 7px; border: 1px solid var(--line); border-radius: 11px; background: linear-gradient(145deg,#171d25,#10151b); color: #a8b4bf; font-size: 9px; }
-    .person.speaking { border-color: rgba(240,141,183,.48); box-shadow: inset 0 0 26px rgba(240,141,183,.06); }
-    .person .avatar { width: 38px; height: 38px; font-size: 11px; }
-    .person.speaking .avatar { box-shadow: 0 0 0 4px rgba(240,141,183,.12), 0 0 0 7px rgba(240,141,183,.18); }
-    .bars { height: 46px; display: flex; align-items: center; justify-content: center; gap: 3px; margin: auto 14px 12px; border: 1px solid rgba(120,215,244,.12); border-radius: 9px; background: rgba(120,215,244,.035); }
-    .bars i { width: 3px; height: var(--h); border-radius: 4px; background: linear-gradient(var(--cyan), #5370c7); }
-    .dock { display:flex; justify-content:center; gap:6px; padding: 0 14px 12px; }
-    .dock i { width:24px; height:24px; display:grid; place-items:center; border:1px solid var(--line); border-radius:7px; color:#9ca9b4; font-size:9px; font-style:normal; }
-    .dock i:last-child { border-color:transparent; background:#bd4b63; color:white; }
-    .chat { min-width: 0; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: #0f141a; }
-    .chat-head { padding: 14px 11px 10px; border-bottom:1px solid var(--line); color:#cfd8e0; font-size:9px; font-weight:800; }
-    .messages { display:grid; gap:13px; padding:13px 10px; }
-    .message { display:grid; grid-template-columns:21px 1fr; gap:6px; }
-    .message .avatar { width:21px; height:21px; }
-    .message b { color:#dce5ec; font-size:8px; }
-    .message time { margin-left:5px; color:#697784; font-size:7px; }
-    .message p { margin:2px 0 0; color:#94a1ad; font-size:8px; line-height:1.55; }
-    .chat-input { margin:auto 9px 10px; padding:7px; border:1px solid var(--line); border-radius:7px; color:#697784; font-size:7px; }
-
-    .trust { display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; margin-top:-28px; padding:20px 0; border-block:1px solid var(--line); color:#87949f; font-size:12px; }
-    .trust strong { color:#d8e1e8; }
-    .trust i { width:3px; height:3px; border-radius:50%; background:var(--cyan); }
-
-    .section { padding: 118px 0; }
-    .section-head { max-width:680px; margin-bottom:42px; }
-    .section-head h2 { margin:14px 0 15px; font-size:clamp(40px,5vw,62px); }
-    .section-head p { max-width:560px; margin:0; color:var(--muted); }
-    .features { display:grid; grid-template-columns:repeat(12,1fr); gap:14px; }
-    .feature { position:relative; min-height:254px; grid-column:span 4; padding:25px; border:1px solid var(--line); border-radius:15px; background:radial-gradient(ellipse at 100% 0%,rgba(60,140,174,.11),transparent 58%),linear-gradient(145deg,#11171e,#0d1116); overflow:hidden; }
-    .feature.wide { grid-column:span 8; }
-    .feature-icon { width:38px; height:38px; display:grid; place-items:center; margin-bottom:22px; border:1px solid rgba(120,215,244,.2); border-radius:10px; background:rgba(120,215,244,.07); color:var(--cyan); font-size:17px; }
-    .feature h3 { margin-bottom:9px; font-size:24px; }
-    .feature p { margin:0; color:var(--muted); font-size:13px; line-height:1.75; }
-    .feature-tags { position:absolute; right:22px; bottom:20px; display:flex; gap:7px; }
-    .feature-tags span { padding:7px 9px; border:1px solid rgba(120,215,244,.14); border-radius:8px; background:#10161c; color:#9fadb8; font-size:9px; }
-
-    .privacy { border-block:1px solid var(--line); background:radial-gradient(ellipse at 85% 50%,rgba(107,76,150,.13),transparent 45%),linear-gradient(110deg,#10141b,#0b0e13); }
-    .privacy-grid { display:grid; grid-template-columns:.78fr 1.22fr; align-items:center; gap:70px; }
-    .privacy h2 { margin:14px 0 16px; font-size:clamp(40px,5vw,60px); }
-    .privacy-copy > p { color:var(--muted); }
-    .privacy-list { display:grid; gap:10px; }
-    .privacy-item { display:grid; grid-template-columns:38px 1fr; gap:13px; padding:16px; border:1px solid var(--line); border-radius:12px; background:rgba(7,10,14,.42); }
-    .privacy-item b { width:38px; height:38px; display:grid; place-items:center; border-radius:9px; background:rgba(120,215,244,.08); color:var(--cyan); }
-    .privacy-item strong { display:block; margin-bottom:3px; font-size:13px; }
-    .privacy-item span { color:#96a3ae; font-size:12px; line-height:1.65; }
-
-    .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; counter-reset: step; }
-    .step { min-height:220px; padding:22px 0 0; border-top:1px solid var(--line); counter-increment:step; }
-    .step::before { color:var(--cyan); content:"0" counter(step); font-size:11px; font-weight:800; letter-spacing:.12em; }
-    .step h3 { margin:15px 0 8px; font-size:23px; }
-    .step p { max-width:320px; margin:0; color:var(--muted); font-size:13px; }
-
-    .faq { max-width:850px; }
-    details { border:1px solid var(--line); border-radius:11px; background:rgba(15,20,26,.74); }
-    details + details { margin-top:10px; }
-    summary { position:relative; padding:18px 52px 18px 20px; font-size:14px; font-weight:750; cursor:pointer; list-style:none; }
-    summary::-webkit-details-marker { display:none; }
-    summary::after { position:absolute; right:20px; top:50%; color:var(--cyan); content:"+"; font-size:20px; transform:translateY(-50%); }
-    details[open] summary::after { content:"−"; }
-    details p { max-width:710px; margin:0; padding:0 20px 19px; color:var(--muted); font-size:13px; }
-    details a { color:var(--cyan); text-underline-offset:3px; }
-
-    .cta { padding:0 0 100px; }
-    .cta-panel { display:flex; align-items:center; justify-content:space-between; gap:28px; padding:40px 43px; border:1px solid rgba(120,215,244,.22); border-radius:16px; background:radial-gradient(ellipse at 10% 0%,rgba(61,146,188,.16),transparent 55%),#0c1116; }
-    .cta h2 { margin-bottom:7px; font-size:clamp(29px,3vw,38px); }
-    .cta p { margin:0; color:var(--muted); font-size:13px; }
-    footer { border-top:1px solid var(--line); }
-    .footer { min-height:92px; display:flex; align-items:center; justify-content:space-between; gap:20px; color:#7e8a95; font-size:11px; }
-    .footer-links { display:flex; gap:18px; }
-    .footer-links a { color:#9ba7b1; text-decoration:none; }
-
-    @media (max-width:900px) {
-      .hero { min-height:0; }
-      .hero-grid { grid-template-columns:1fr; }
-      .hero-copy { max-width:650px; }
-      .product { max-width:720px; width:100%; margin-inline:auto; }
-      .feature { grid-column:span 6; }
-      .feature.wide { grid-column:span 6; }
-      .privacy-grid { grid-template-columns:1fr; gap:30px; }
+    .poster svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .poster-caption {
+      position: absolute;
+      z-index: 2;
+      right: 24px;
+      bottom: 20px;
+      color: rgba(255,255,255,.82);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-transform: uppercase;
     }
-    @media (max-width:620px) {
-      .wrap { width:min(var(--max),calc(100% - 34px)); }
-      .nav { height:66px; }
-      .nav-links li:not(:last-child) { display:none; }
-      .nav-links { display:none; }
-      .hero { padding:58px 0 66px; }
-      h1 { font-size:clamp(48px,15vw,70px); }
-      .hero-copy { font-size:15px; }
-      .hero-actions .button { min-height:45px; padding-inline:13px; font-size:12px; }
-      .app { transform:none; }
-      .app-grid { min-height:325px; grid-template-columns:1fr 124px; }
-      .rail { display:none; }
-      .people { gap:6px; padding:10px; }
-      .person { min-height:105px; }
-      .chat-head { font-size:8px; }
-      .trust { margin-top:-5px; }
-      .section { padding:82px 0; }
-      .section-head { margin-bottom:30px; }
-      .section-head h2 { font-size:40px; }
-      .feature,.feature.wide { min-height:230px; grid-column:span 12; padding:21px; }
-      .feature h3 { font-size:22px; }
-      .feature p { font-size:12px; }
-      .privacy h2 { font-size:40px; }
-      .privacy-item { padding:13px; }
-      .steps { grid-template-columns:1fr; gap:18px; }
-      .step { min-height:0; padding-bottom:5px; }
-      summary { padding:16px 46px 16px 16px; font-size:13px; }
-      details p { padding:0 16px 16px; font-size:12px; }
-      .cta { padding-bottom:76px; }
-      .cta-panel { align-items:flex-start; flex-direction:column; padding:27px 22px; }
-      .cta-panel .button { width:100%; }
-      .footer { min-height:120px; align-items:flex-start; flex-direction:column; justify-content:center; gap:10px; }
+    .poster-stamp {
+      position: absolute;
+      z-index: 3;
+      top: 20px;
+      left: 22px;
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.72);
+      border-radius: 50%;
+      color: white;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 11px;
+      line-height: 1.15;
+      text-align: center;
+      transform: rotate(-12deg);
     }
-    @media (prefers-reduced-motion:reduce) {
-      html { scroll-behavior:auto; }
-      *,*::before,*::after { transition-duration:.01ms !important; }
+    .under-poster {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding-top: 11px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .07em;
+    }
+    .under-poster strong { color: var(--ink); }
+
+    .manifesto {
+      padding: 118px 0 106px;
+    }
+    .manifesto-top {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 60px;
+      align-items: start;
+    }
+    .overline {
+      color: var(--violet);
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .manifesto h2, .section-title {
+      margin: 12px 0 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(44px, 7vw, 88px);
+      font-weight: 500;
+      letter-spacing: -.075em;
+      line-height: .96;
+    }
+    .manifesto-copy {
+      max-width: 560px;
+      padding-top: 30px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+    .manifesto-copy p { margin: 0 0 17px; }
+    .manifesto-copy strong { color: var(--ink); }
+    .manifesto-mark {
+      width: 100%;
+      height: auto;
+      margin-top: 58px;
+      overflow: visible;
+    }
+
+    .story {
+      padding: 91px 0 98px;
+      border-top: 1px solid var(--line);
+    }
+    .story-head {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr) minmax(220px, .7fr);
+      align-items: start;
+      gap: 28px;
+      margin-bottom: 48px;
+    }
+    .story-number {
+      color: var(--coral);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 66px;
+      letter-spacing: -.1em;
+      line-height: .9;
+    }
+    .story h2 {
+      max-width: 620px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(43px, 6vw, 76px);
+      font-weight: 500;
+      letter-spacing: -.075em;
+      line-height: .94;
+    }
+    .story-intro {
+      max-width: 340px;
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .story-content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(250px, .7fr);
+      gap: 54px;
+      align-items: stretch;
+    }
+    .room-illustration {
+      min-height: 300px;
+      display: grid;
+      place-items: center;
+      background: var(--paper-deep);
+      overflow: hidden;
+    }
+    .room-illustration svg { width: 100%; max-height: 390px; }
+    .story-list { display: grid; align-content: center; }
+    .story-item {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 12px;
+      padding: 17px 0;
+      border-top: 1px solid var(--line);
+    }
+    .story-item:last-child { border-bottom: 1px solid var(--line); }
+    .story-item b {
+      color: var(--violet);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      font-weight: 500;
+    }
+    .story-item h3 { margin: 0 0 3px; font-size: 15px; }
+    .story-item p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+
+    .dark-story {
+      position: relative;
+      padding: 104px 0;
+      background: var(--plum);
+      color: var(--paper);
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .dark-story::after {
+      position: absolute;
+      z-index: -1;
+      right: -120px;
+      bottom: -240px;
+      width: min(60vw, 720px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(198,181,245,.22);
+      border-radius: 50%;
+      box-shadow: 0 0 0 35px rgba(198,181,245,.035), 0 0 0 90px rgba(198,181,245,.035), 0 0 0 145px rgba(198,181,245,.03);
+      content: "";
+    }
+    .dark-grid {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .dark-story .overline { color: var(--lilac); }
+    .dark-story h2 {
+      max-width: 580px;
+      margin: 14px 0 18px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(48px, 7vw, 86px);
+      font-weight: 500;
+      letter-spacing: -.075em;
+      line-height: .93;
+    }
+    .dark-story .lead { max-width: 430px; margin: 0; color: #d0c4d4; font-size: 15px; }
+    .tool-list { border-top: 1px solid rgba(245,239,229,.25); }
+    .tool-row {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 15px;
+      padding: 19px 0;
+      border-bottom: 1px solid rgba(245,239,229,.25);
+    }
+    .tool-row span { color: #ff8b76; font-family: Georgia, "Times New Roman", serif; font-size: 22px; }
+    .tool-row h3 { margin: 0 0 4px; font-size: 16px; }
+    .tool-row p { max-width: 430px; margin: 0; color: #c9bdce; font-size: 12px; line-height: 1.6; }
+
+    .sound-story { padding-bottom: 112px; }
+    .sound-quote {
+      position: relative;
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      padding: 42px clamp(25px, 7vw, 90px);
+      background: var(--coral);
+      color: white;
+      overflow: hidden;
+    }
+    .sound-quote svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .48; }
+    .sound-quote blockquote {
+      position: relative;
+      z-index: 1;
+      max-width: 790px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(38px, 7vw, 82px);
+      letter-spacing: -.07em;
+      line-height: .96;
+    }
+    .sound-quote blockquote em { color: #ffe1a8; font-weight: 400; }
+    .sound-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 30px;
+      padding-top: 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .sound-foot p { max-width: 460px; margin: 0; }
+    .sound-foot strong { color: var(--ink); }
+
+    .privacy {
+      padding: 100px 0 110px;
+      background: var(--paper-deep);
+    }
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 90px;
+    }
+    .privacy h2 {
+      max-width: 560px;
+      margin: 14px 0 20px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(48px, 6vw, 76px);
+      font-weight: 500;
+      letter-spacing: -.075em;
+      line-height: .94;
+    }
+    .privacy-lead { max-width: 460px; margin: 0; color: var(--muted); font-size: 14px; }
+    .privacy-points { border-top: 1px solid var(--line); }
+    .privacy-point {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 14px;
+      padding: 17px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .privacy-point b { color: var(--violet); font-size: 11px; letter-spacing: .06em; }
+    .privacy-point h3 { margin: 0 0 5px; font-size: 14px; }
+    .privacy-point p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+
+    .start { padding: 105px 0; }
+    .start-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 30px;
+      margin-bottom: 45px;
+    }
+    .start-heading .section-title { max-width: 620px; }
+    .start-heading > p { max-width: 300px; margin: 0 0 6px; color: var(--muted); font-size: 13px; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+    .step {
+      min-height: 205px;
+      padding: 21px 24px 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .step + .step { padding-left: 24px; border-left: 1px solid var(--line); }
+    .step-number {
+      display: inline-block;
+      margin-bottom: 30px;
+      color: var(--coral);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 28px;
+    }
+    .step h3 { margin: 0 0 8px; font-size: 17px; }
+    .step p { max-width: 310px; margin: 0; color: var(--muted); font-size: 12px; }
+
+    .faq { padding: 0 0 112px; }
+    .faq-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 25px;
+      padding-bottom: 23px;
+      border-bottom: 1px solid var(--line);
+    }
+    .faq-head h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(42px, 6vw, 68px);
+      font-weight: 500;
+      letter-spacing: -.07em;
+    }
+    .faq-list { max-width: 900px; margin-left: auto; }
+    details { border-bottom: 1px solid var(--line); }
+    summary {
+      position: relative;
+      padding: 20px 46px 20px 0;
+      font-size: 14px;
+      font-weight: 750;
+      cursor: pointer;
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      position: absolute;
+      top: 50%;
+      right: 4px;
+      color: var(--coral);
+      content: "+";
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 25px;
+      transform: translateY(-50%);
+    }
+    details[open] summary::after { content: "−"; }
+    details p { max-width: 690px; margin: -4px 0 20px; color: var(--muted); font-size: 12px; }
+    details a { color: var(--violet); text-underline-offset: 3px; }
+
+    .finale {
+      padding: 74px 0 78px;
+      background: var(--violet);
+      color: white;
+    }
+    .finale-inner {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 35px;
+    }
+    .finale .overline { color: #e0d4ff; }
+    .finale h2 {
+      max-width: 800px;
+      margin: 11px 0 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(48px, 8vw, 100px);
+      font-weight: 500;
+      letter-spacing: -.08em;
+      line-height: .88;
+    }
+    .finale .button { background: var(--paper); color: var(--ink); }
+    .finale .button:hover { background: white; }
+    .finale-note { margin: 20px 0 0; color: #e0d4ff; font-size: 11px; }
+    footer { background: var(--paper); }
+    .footer {
+      min-height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 25px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a { text-underline-offset: 4px; }
+    .footer-links a:hover { color: var(--violet); }
+
+    @media (max-width: 850px) {
+      .wrap { width: min(var(--page), calc(100% - 44px)); }
+      .hero h1 { font-size: clamp(68px, 13vw, 112px); }
+      .poster { min-height: 310px; }
+      .manifesto-top { grid-template-columns: 1fr 1fr; gap: 30px; }
+      .story-head { grid-template-columns: 72px minmax(0, 1fr); gap: 18px; }
+      .story-number { font-size: 52px; }
+      .story-intro { grid-column: 2; margin-top: -6px; }
+      .story-content { grid-template-columns: 1fr 1fr; gap: 28px; }
+      .dark-grid, .privacy-grid { gap: 44px; }
+    }
+    @media (max-width: 620px) {
+      :root { scroll-padding-top: 70px; }
+      .wrap { width: calc(100% - 36px); }
+      .nav { min-height: 66px; gap: 10px; }
+      .brand { font-size: 20px; }
+      .nav-links { display: none; }
+      .nav-download { min-height: 37px; padding-inline: 11px; font-size: 11px; }
+      .hero { padding-top: 28px; }
+      .edition { font-size: 8px; letter-spacing: .09em; }
+      .hero-copy { padding: 29px 0 19px; }
+      .hero h1 { font-size: clamp(59px, 16vw, 96px); line-height: .8; }
+      .hero-bottom { align-items: flex-start; flex-direction: column; gap: 19px; margin-top: 20px; }
+      .hero-bottom p { font-size: 15px; }
+      .button { min-height: 48px; }
+      .poster { min-height: 230px; }
+      .poster-stamp { top: 12px; left: 12px; width: 58px; height: 58px; font-size: 9px; }
+      .poster-caption { right: 12px; bottom: 11px; font-size: 8px; }
+      .under-poster { font-size: 8px; }
+      .manifesto { padding: 78px 0 70px; }
+      .manifesto-top { grid-template-columns: 1fr; gap: 12px; }
+      .manifesto h2 { font-size: clamp(48px, 13vw, 72px); }
+      .manifesto-copy { padding-top: 3px; font-size: 15px; }
+      .manifesto-mark { margin-top: 30px; }
+      .story { padding: 70px 0; }
+      .story-head { grid-template-columns: 48px 1fr; gap: 12px; margin-bottom: 29px; }
+      .story-number { font-size: 39px; }
+      .story h2 { font-size: clamp(42px, 11vw, 62px); }
+      .story-intro { grid-column: 2; font-size: 13px; }
+      .story-content { grid-template-columns: 1fr; gap: 20px; }
+      .room-illustration { min-height: 220px; }
+      .dark-story { padding: 75px 0; }
+      .dark-grid { grid-template-columns: 1fr; gap: 35px; }
+      .dark-story h2 { font-size: clamp(53px, 13vw, 75px); }
+      .sound-story { padding-bottom: 78px; }
+      .sound-quote { min-height: 260px; padding: 30px 22px; }
+      .sound-quote blockquote { font-size: clamp(39px, 11vw, 65px); }
+      .sound-foot { flex-direction: column; gap: 9px; }
+      .privacy { padding: 76px 0; }
+      .privacy-grid { grid-template-columns: 1fr; gap: 35px; }
+      .privacy h2 { font-size: clamp(49px, 12vw, 68px); }
+      .start { padding: 78px 0; }
+      .start-heading { align-items: flex-start; flex-direction: column; gap: 14px; margin-bottom: 28px; }
+      .start-heading .section-title { font-size: clamp(49px, 13vw, 72px); }
+      .steps { grid-template-columns: 1fr; }
+      .step { min-height: 0; padding: 17px 0 22px; }
+      .step + .step { padding-left: 0; border-left: 0; }
+      .step-number { margin-bottom: 10px; font-size: 23px; }
+      .faq { padding-bottom: 78px; }
+      .faq-head { align-items: flex-start; flex-direction: column; gap: 2px; padding-bottom: 14px; }
+      .faq-head h2 { font-size: 48px; }
+      summary { font-size: 13px; }
+      .finale { padding: 63px 0; }
+      .finale-inner { align-items: flex-start; flex-direction: column; gap: 25px; }
+      .finale h2 { font-size: clamp(53px, 14vw, 76px); }
+      .finale .button { width: 100%; }
+      .footer { min-height: 110px; align-items: flex-start; flex-direction: column; justify-content: center; gap: 9px; padding-block: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :root { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
-  <a class="skip" href="#main">İçeriğe geç</a>
-  <header class="header">
+  <a class="skip-link" href="#main">İçeriğe geç</a>
+  <header class="masthead">
     <nav class="nav wrap" aria-label="Ana gezinme">
-      <a class="brand" href="#top" aria-label="Chiz ana sayfa"><span class="brand-mark" aria-hidden="true"></span><span>CHIZ</span></a>
+      <a class="brand" href="#top" aria-label="Chiz ana sayfa"><span class="brand-mark" aria-hidden="true"></span><span>chiz</span></a>
       <ul class="nav-links">
-        <li><a href="#ozellikler">Özellikler</a></li>
-        <li><a href="#gizlilik">Mahremiyet</a></li>
-        <li><a href="#baslangic">Başlangıç</a></li>
-        <li><a href="#sss">SSS</a></li>
+        <li><a href="#odalar">Odalar</a></li>
+        <li><a href="#birlikte">Birlikte yap</a></li>
+        <li><a href="#mahremiyet">Mahremiyet</a></li>
+        <li><a href="#sss">Sorular</a></li>
       </ul>
-      <a class="button small" href="https://github.com/Chiz121/Chiz/releases/download/v0.14.0/Chiz-Setup-0.14.0.exe" rel="noopener noreferrer">Windows indir</a>
+      <a class="nav-download" href="https://github.com/Chiz121/Chiz/releases/download/v0.14.0/Chiz-Setup-0.14.0.exe">Windows için indir <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
   <main id="main">
-    <section class="hero wrap" id="top">
-      <div class="hero-grid">
+    <section class="hero wrap" id="top" aria-labelledby="hero-title">
+      <div class="edition"><span>Arkadaşlığın sesli hâli</span><span>Bağımsız bir iletişim projesi · No. 014</span></div>
+      <div class="hero-copy">
+        <h1 id="hero-title">Aynı yerde<br>olmadan <span>da</span><br>yan yanayız.</h1>
+        <div class="hero-bottom">
+          <p>Bir ses odasına uğra. Ekranını aç, bir şeyler anlat, <strong>birlikte oyalan.</strong> Chiz buluşmak için; gerisi size kalmış.</p>
+          <a class="button" href="https://github.com/Chiz121/Chiz/releases/download/v0.14.0/Chiz-Setup-0.14.0.exe">
+            Windows için indir
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 17v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="poster" role="img" aria-label="Ses dalgaları arasında buluşan üç arkadaşın soyut, renkli illüstrasyonu">
+        <span class="poster-stamp">SES<br>ODASI<br>014</span>
+        <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.4" fill="#f5efe5" opacity=".22"/>
+            </pattern>
+            <linearGradient id="sunset" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stop-color="#fa7254"/>
+              <stop offset="1" stop-color="#f2523d"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="420" fill="#34203d"/>
+          <rect width="1200" height="420" fill="url(#dots)"/>
+          <circle cx="884" cy="200" r="198" fill="#6841cf"/>
+          <circle cx="884" cy="200" r="154" fill="none" stroke="#c6b5f5" stroke-width="1" opacity=".45"/>
+          <circle cx="884" cy="200" r="116" fill="none" stroke="#c6b5f5" stroke-width="1" opacity=".4"/>
+          <path d="M0 307c93-1 104-117 189-117s88 142 175 142 85-205 174-205 84 164 170 164 90-121 176-121 86 137 174 137 86-67 142-67" fill="none" stroke="#ff8b76" stroke-width="5" opacity=".85"/>
+          <path d="M0 326c93-1 104-117 189-117s88 142 175 142 85-205 174-205 84 164 170 164 90-121 176-121 86 137 174 137 86-67 142-67" fill="none" stroke="#f5efe5" stroke-width="1.4" opacity=".62"/>
+          <g transform="translate(363 196)">
+            <path d="M-91 169c8-65 37-99 91-99s83 34 91 99" fill="#f2523d"/>
+            <circle cy="-5" r="58" fill="#ffb28e"/>
+            <path d="M-55-12c6-53 77-75 111-31 13 16 15 36 11 51-8-7-16-18-20-32-24 13-57 18-102 12Z" fill="#34203d"/>
+            <circle cx="-19" cy="-2" r="3" fill="#34203d"/>
+            <circle cx="18" cy="-2" r="3" fill="#34203d"/>
+            <path d="M-10 18q10 9 20 0" fill="none" stroke="#34203d" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(600 222)">
+            <path d="M-84 143c8-61 36-92 84-92s76 31 84 92" fill="#c6b5f5"/>
+            <circle cy="-12" r="54" fill="#a86e6f"/>
+            <path d="M-52-19c7-48 61-70 95-35 15 16 17 35 13 52-13-5-24-17-31-30-20 13-46 17-76 13Z" fill="#f5efe5"/>
+            <circle cx="-18" cy="-7" r="3" fill="#34203d"/>
+            <circle cx="17" cy="-7" r="3" fill="#34203d"/>
+            <path d="M-9 13q9 8 18 0" fill="none" stroke="#34203d" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(815 220)">
+            <path d="M-79 145c7-58 34-88 79-88s72 30 79 88" fill="#f5efe5"/>
+            <circle cy="-15" r="52" fill="#e7a46d"/>
+            <path d="M-49-25c8-44 62-59 92-26 14 16 15 35 9 48-17-2-29-12-36-25-20 11-40 14-65 9Z" fill="#8d385e"/>
+            <circle cx="-17" cy="-9" r="3" fill="#34203d"/>
+            <circle cx="16" cy="-9" r="3" fill="#34203d"/>
+            <path d="M-8 12q8 8 17 0" fill="none" stroke="#34203d" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g fill="#f5efe5">
+            <path d="m1058 63 8 20 20 8-20 8-8 20-8-20-20-8 20-8z"/>
+            <circle cx="1075" cy="319" r="5"/>
+            <circle cx="255" cy="84" r="4"/>
+            <path d="m179 292 5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/>
+          </g>
+          <text x="54" y="376" fill="#f5efe5" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="3">BİRLİKTE OLMAK İÇİN AYNI YERDE OLMAK GEREKMEZ</text>
+        </svg>
+        <span class="poster-caption">Açık odalarda, kendi ritminde.</span>
+      </div>
+      <div class="under-poster"><span><strong>Ses. Sohbet. Ekran.</strong> Gerçek bir arayüz değil, buluşma hissinin resmi.</span><span>CHIZ / WINDOWS + WEB</span></div>
+    </section>
+
+    <section class="manifesto wrap" aria-labelledby="manifesto-title">
+      <div class="manifesto-top">
         <div>
-          <span class="kicker">Sesin, arkadaşların, Chiz</span>
-          <h1>Aynı odada,<br><span class="glow-word">aynı frekansta.</span></h1>
-          <p class="hero-copy">Arkadaşlarınla sesli sohbet, oda mesajları, kamera ve ekran paylaşımı; gece oyunundan uzun çalışma oturumlarına kadar buluşmanın sade merkezi.</p>
-          <div class="hero-actions">
-            <a class="button" href="https://github.com/Chiz121/Chiz/releases/download/v0.14.0/Chiz-Setup-0.14.0.exe" rel="noopener noreferrer">
-              Windows için indir
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-            <a class="button secondary" href="#ozellikler">Özelliklere bak ↓</a>
-          </div>
-          <p class="release-note">Resmî v0.14.0 kurulum paketi · Windows</p>
+          <span class="overline">Bir küçük manifesto</span>
+          <h2 id="manifesto-title">Her şeyin<br>bir sahneye<br>dönüşmesi gerekmez.</h2>
         </div>
+        <div class="manifesto-copy">
+          <p>Bir oda aç. Arkadaşların gelsin. <strong>Konuşmak istersen konuş, sadece dinlemek istersen dinle.</strong> Chiz; sesli odalar, oda sohbeti ve ekran paylaşımını tek bir buluşma noktasında toplar.</p>
+          <p>İster oyun arasında, ister beraber çalışırken, ister hiçbir plan yokken.</p>
+        </div>
+      </div>
+      <svg class="manifesto-mark" viewBox="0 0 1100 130" role="img" aria-label="Sesin ritmini anlatan mercan ve mor dalga çizgileri">
+        <path d="M0 66h130l22-42 36 82 43-116 45 97 38-61 32 40h160l35-33 32 47 39-77 46 95 36-65 29 33h174l23-40 36 73 38-100 38 82 30-35h108" fill="none" stroke="#f2523d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M0 66h110l24-17 20 34 22-52 27 67 22-42 20 22h218l24-27 21 45 28-68 31 81 25-47 20 16h218l19-24 20 45 23-63 25 51 18-25h146" fill="none" stroke="#6841cf" stroke-width="2" opacity=".72"/>
+        <circle cx="333" cy="66" r="7" fill="#f5efe5" stroke="#6841cf" stroke-width="3"/>
+        <circle cx="800" cy="66" r="7" fill="#f5efe5" stroke="#f2523d" stroke-width="3"/>
+      </svg>
+    </section>
 
-        <div class="product">
-          <div class="app" role="img" aria-label="Chiz ses odası, konuşan üyeler ve oda sohbetini gösteren temsili arayüz">
-            <div class="app-bar"><i></i><i></i><i></i><span>CHIZ · SES ODASI</span></div>
-            <div class="app-grid">
-              <aside class="rail" aria-label="Temsili oda listesi">
-                <div class="rail-title">SES ODALARI</div>
-                <div class="room active"><b class="room-symbol">#</b>Genel sohbet</div>
-                <div class="room"><b class="room-symbol">⌁</b>Oyun sesi</div>
-                <div class="room"><b class="room-symbol">◐</b>Sessiz çalışma</div>
-                <div class="room"><b class="room-symbol">▶</b>Film gecesi</div>
-                <div class="rail-title rail-members">ODADAKİLER</div>
-                <div class="member"><i class="avatar pink">E</i>Ece</div>
-                <div class="member"><i class="avatar">D</i>Deniz</div>
-                <div class="member"><i class="avatar green">M</i>Mert</div>
-              </aside>
-              <section class="stage">
-                <div class="stage-head"><b># Genel sohbet</b><span class="live">BAĞLI</span></div>
-                <div class="people">
-                  <div class="person"><i class="avatar pink">E</i><b>Ece</b></div>
-                  <div class="person speaking"><i class="avatar">D</i><b>Deniz</b></div>
-                </div>
-                <div class="bars" aria-hidden="true"><i style="--h:10px"></i><i style="--h:18px"></i><i style="--h:29px"></i><i style="--h:13px"></i><i style="--h:32px"></i><i style="--h:22px"></i><i style="--h:10px"></i><i style="--h:27px"></i><i style="--h:16px"></i><i style="--h:31px"></i><i style="--h:12px"></i><i style="--h:20px"></i></div>
-                <div class="dock" aria-hidden="true"><i>◉</i><i>▣</i><i>▰</i><i>×</i></div>
-              </section>
-              <aside class="chat" aria-label="Temsili oda sohbeti">
-                <div class="chat-head">ODA SOHBETİ</div>
-                <div class="messages">
-                  <div class="message"><i class="avatar pink">E</i><div><b>Ece</b><time>21:08</time><p>Herkes burada mı? Birazdan oyuna geçelim.</p></div></div>
-                  <div class="message"><i class="avatar">D</i><div><b>Deniz</b><time>21:09</time><p>Buradayım, ekranı açıyorum.</p></div></div>
-                  <div class="message"><i class="avatar green">M</i><div><b>Mert</b><time>21:09</time><p>Tamam, ses geliyor.</p></div></div>
-                </div>
-                <div class="chat-input">Mesaj yaz…</div>
-              </aside>
-            </div>
-          </div>
+    <section class="story wrap" id="odalar" aria-labelledby="room-title">
+      <div class="story-head">
+        <span class="story-number">01</span>
+        <h2 id="room-title">Oda aç.<br>Sesler birbirini bulsun.</h2>
+        <p class="story-intro">Sabit odalara uğra ya da kendi odanı kur. Mikrofonunu, dinlemeyi ve cihazlarını sen yönet.</p>
+      </div>
+      <div class="story-content">
+        <div class="room-illustration" role="img" aria-label="Üç arkadaşın renkli daireler içinde bir ses odasında buluşması">
+          <svg viewBox="0 0 680 330" aria-hidden="true">
+            <path d="M23 166h95l20-42 27 80 37-151 34 178 31-87 28 27h93l22-34 25 66 28-122 32 135 28-61 23 16h111" fill="none" stroke="#6841cf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="173" cy="133" r="79" fill="#f2523d"/>
+            <circle cx="342" cy="185" r="104" fill="#c6b5f5"/>
+            <circle cx="513" cy="131" r="76" fill="#e5a56d"/>
+            <path d="M116 260c8-50 30-76 65-76s57 26 65 76" fill="#34203d"/>
+            <circle cx="181" cy="141" r="37" fill="#ffbd98"/>
+            <path d="M147 134c4-34 41-48 65-27 9 8 13 20 11 33-10-4-17-11-21-19-13 9-30 13-52 13" fill="#34203d"/>
+            <circle cx="169" cy="142" r="2.5" fill="#34203d"/><circle cx="193" cy="142" r="2.5" fill="#34203d"/>
+            <path d="M169 156q12 10 24 0" fill="none" stroke="#34203d" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M279 292c9-64 31-96 63-96s54 32 63 96" fill="#f2523d"/>
+            <circle cx="342" cy="172" r="49" fill="#9c676c"/>
+            <path d="M296 163c5-43 50-61 81-34 12 11 17 28 12 43-13-6-21-16-26-27-17 12-37 17-64 18" fill="#f5efe5"/>
+            <circle cx="328" cy="171" r="2.6" fill="#34203d"/><circle cx="355" cy="171" r="2.6" fill="#34203d"/>
+            <path d="M330 187q12 10 24 0" fill="none" stroke="#34203d" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M454 259c8-48 29-73 59-73s51 25 59 73" fill="#6841cf"/>
+            <circle cx="513" cy="143" r="38" fill="#efb483"/>
+            <path d="M478 136c4-34 41-49 66-26 10 9 13 21 10 36-11-2-20-10-25-20-12 8-28 12-48 10" fill="#8d385e"/>
+            <circle cx="501" cy="143" r="2.5" fill="#34203d"/><circle cx="525" cy="143" r="2.5" fill="#34203d"/>
+            <path d="M501 158q12 9 23 0" fill="none" stroke="#34203d" stroke-width="2.5" stroke-linecap="round"/>
+            <g fill="#34203d" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">
+              <text x="101" y="310">ECE / OYUN ODASI</text>
+              <text x="288" y="318">DENİZ / DİNLEMEDE</text>
+              <text x="467" y="310">MERT / KATILDI</text>
+            </g>
+          </svg>
+        </div>
+        <div class="story-list">
+          <article class="story-item"><b>A</b><div><h3>Ses ve görüntü yan yana</h3><p>Oda sesine katıl; istersen kameranı ya da ekranını paylaş. Yayını tam ekranda izleyebilirsin.</p></div></article>
+          <article class="story-item"><b>B</b><div><h3>Sohbet odanın içinde</h3><p>Açık oda mesajlarına yanıt ver, tepki ekle ve ara. Oda geçmişi en fazla 100 mesaj ve 30 gün tutulur.</p></div></article>
+          <article class="story-item"><b>C</b><div><h3>Ses ayarı sana ait</h3><p>Mikrofon ve hoparlör seçimi, kişi bazlı ses, bas-konuş ve çeşitli gürültü filtreleri elinin altında.</p></div></article>
         </div>
       </div>
     </section>
 
-    <div class="wrap trust"><strong>Bağımsız bir proje</strong><i></i><span>Windows masaüstü + web/PWA kabuğu</span><i></i><span>Node.js · WebSocket · WebRTC</span></div>
-
-    <section class="section wrap" id="ozellikler">
-      <div class="section-head">
-        <span class="kicker">Bir arada olmanın yolları</span>
-        <h2>Sohbetin akışına ayak uydurur.</h2>
-        <p>Bir odaya katıl, sesini aç, sohbete devam et. İhtiyacın olan araçlar, sende değil; yanında.</p>
-      </div>
-      <div class="features">
-        <article class="feature wide">
-          <div class="feature-icon" aria-hidden="true">◉</div>
-          <h3>Sesli odalarda buluş</h3>
-          <p>Genel sohbetten oyun oturumuna, sessiz çalışmadan film gecesine geç. Konuşan kişi, oda rolü ve el kaldırma akışı görünür; mikrofon ve dinleme kontrollerini yönetebilirsin.</p>
-          <div class="feature-tags"><span>Ses odaları</span><span>El kaldırma</span></div>
-        </article>
-        <article class="feature">
-          <div class="feature-icon" aria-hidden="true">#</div>
-          <h3>Odayı konuştur</h3>
-          <p>Açık oda mesajlarını gönder, yanıtla, tepki ekle ve ara. Çizim tahtası, anket, plan kartı ve kısa oda notlarıyla etkinliği birlikte sürdür.</p>
-          <div class="feature-tags"><span>100 mesaj / oda</span></div>
-        </article>
-        <article class="feature">
-          <div class="feature-icon" aria-hidden="true">▣</div>
-          <h3>Ekranını veya kameranı aç</h3>
-          <p>Ekran veya kamera yayınını başlat, kalite ayarlarını seç ve yayınları tam ekrana aç. Birlikte izleme yalnızca onaylı HTTPS video kaynaklarıyla çalışır.</p>
-          <div class="feature-tags"><span>WebRTC</span></div>
-        </article>
-        <article class="feature">
-          <div class="feature-icon" aria-hidden="true">◎</div>
-          <h3>Arkadaşını bul</h3>
-          <p>Chiz koduyla arkadaş isteği gönder, çevrimdışı/çevrimiçi durumunu ve bulunduğu odanı gör. Davet gönderip bire bir mesajlaş veya kısa grup araması başlat.</p>
-          <div class="feature-tags"><span>8 kişiye kadar</span></div>
-        </article>
-        <article class="feature wide">
-          <div class="feature-icon" aria-hidden="true">≋</div>
-          <h3>Sesi ortamına göre ayarla</h3>
-          <p>Mikrofon, hoparlör ve kişi bazlı ses seviyelerini seç. Yankı/gürültü engelleme, gürültü kapısı, alçak kesme, RNNoise, GTCRN, müzik modu ve bas-konuş seçeneklerini kullan.</p>
-          <div class="feature-tags"><span>Ses filtresi</span><span>Cihaz seçimi</span></div>
-        </article>
+    <section class="dark-story" id="birlikte" aria-labelledby="together-title">
+      <div class="wrap dark-grid">
+        <div>
+          <span class="overline">02 / Muhabbetin etrafında</span>
+          <h2 id="together-title">Birlikte yapacak bir şey hep çıkar.</h2>
+          <p class="lead">Sohbeti bölmeden küçük ortaklıklar kur. Bazıları geçici, bazıları yalnızca odada kaldığı sürece görünür.</p>
+        </div>
+        <div class="tool-list">
+          <article class="tool-row"><span>✳</span><div><h3>Çiz, sor, planla</h3><p>Paylaşılan çizim tahtası, hızlı anket/quiz, plan kartı ve kısa oda notlarıyla sıradaki fikri birlikte şekillendirin.</p></div></article>
+          <article class="tool-row"><span>↗</span><div><h3>Ekranı aç, bir şey göster</h3><p>Kamera veya ekran yayını başlat; birlikte izleme, yalnızca izin verilen HTTPS video kaynakları ve katılımcı onayıyla çalışır.</p></div></article>
+          <article class="tool-row"><span>∞</span><div><h3>Arkadaş çevreni kur</h3><p>Chiz koduyla arkadaş ekle, davet gönder ve bire bir mesajlaş. Özel grup aramaları en fazla 8 kişiliktir.</p></div></article>
+        </div>
       </div>
     </section>
 
-    <section class="section privacy" id="gizlilik">
+    <section class="story sound-story wrap" aria-labelledby="sound-title">
+      <div class="story-head">
+        <span class="story-number">03</span>
+        <h2 id="sound-title">Kendi sesini<br>bulmanın yolu.</h2>
+        <p class="story-intro">Bazen tek bir ayar, “sesim geliyor mu?” sorusunu ortadan kaldırır.</p>
+      </div>
+      <div class="sound-quote">
+        <svg viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 154h128l30-54 32 107 34-165 37 220 36-118 27 10h116l29-78 31 137 36-194 35 222 34-123 31 34h119l34-66 32 131 34-177 37 202 33-109 31 19h137" fill="none" stroke="#34203d" stroke-width="3"/>
+          <path d="M0 154h180l21-29 24 59 25-96 27 131 28-66h248l25-48 28 101 28-145 30 176 27-85h209l24-39 24 78 28-110 27 136 24-64h202" fill="none" stroke="#ffe1a8" stroke-width="1.5"/>
+        </svg>
+        <blockquote id="sound-quote-text">Daha az gürültü.<br><em>Daha çok “buradayım”.</em></blockquote>
+      </div>
+      <div class="sound-foot"><p><strong>Mikrofon, hoparlör, kişi bazlı seviye.</strong> Yankı ve gürültü engelleme, gürültü kapısı, alçak kesme, RNNoise/GTCRN, müzik modu ve bas-konuş.</p><p>Mevcut cihazına ve tarayıcı/Electron desteğine göre seçenekler değişebilir.</p></div>
+    </section>
+
+    <section class="privacy" id="mahremiyet" aria-labelledby="privacy-title">
       <div class="wrap privacy-grid">
-        <div class="privacy-copy">
-          <span class="kicker">Mahremiyet sınırları</span>
-          <h2>Ne koruyabildiğini açıkça anla.</h2>
-          <p>Chiz için mahremiyet tek bir “şifreli” sözüyle anlatılamaz. Yeni hesap DM'lerinde belirli bir şifreleme yolu bulunur; oda, ses/video ve dosya gibi diğer akışlar aynı kapsamda korunmaz.</p>
+        <div>
+          <span class="overline">Açık konuşalım / 04</span>
+          <h2 id="privacy-title">Mahremiyet, küçük yazıda kalmasın.</h2>
+          <p class="privacy-lead">Neyin korunduğunu, neyin korunmadığını bilmek önemli. Chiz'in tüm iletişimi uçtan uca şifrelenmiş değildir.</p>
         </div>
-        <div class="privacy-list">
-          <div class="privacy-item"><b>01</b><div><strong>Yeni hesap DM'lerinde E2EE</strong><span>İki hesap arkadaşsa ve anahtar kurulmuşsa yeni DM'ler Web Crypto RSA-OAEP ve AES-GCM ile şifrelenir. Özel kurtarma parolasıyla şifreli anahtar yedeği açılır.</span></div></div>
-          <div class="privacy-item"><b>02</b><div><strong>Oda ve ses akışı farklı</strong><span>Oda sohbeti, dosyalar, ses/video ve eski anonim DM'ler uçtan uca şifrelenmez. WebRTC eşler arasıdır; bağlantı kurulamazsa TURN kullanılabilir.</span></div></div>
-          <div class="privacy-item"><b>03</b><div><strong>Saklama sınırı görünür</strong><span>Açık oda geçmişi oda başına en fazla 100 mesaj ve 30 gün tutulur. Hesaplar, oturumlar ve açık oda verileri sunucu veri dizininde saklanabilir; barındırma ve disk yedekleri bu kontrolün dışındadır.</span></div></div>
+        <div class="privacy-points">
+          <article class="privacy-point"><b>01</b><div><h3>Yeni hesap DM'leri</h3><p>Birbirini arkadaş eklemiş, anahtarları kurulmuş hesapların yeni bire bir mesajları istemcide Web Crypto ile şifrelenir. Kurtarma parolası anahtar yedeğini açar; sunucuya gönderilmez.</p></div></article>
+          <article class="privacy-point"><b>02</b><div><h3>Diğer akışlar aynı kapsamda değil</h3><p>Oda sohbeti, dosyalar, ses/video ve eski anonim DM'ler uçtan uca şifrelenmez. Ses/video WebRTC ile eşler arasında akar; bağlantı kurulamazsa TURN aktarımı gerekebilir.</p></div></article>
+          <article class="privacy-point"><b>03</b><div><h3>Saklama ve sunucu</h3><p>Açık oda geçmişi oda başına en fazla 100 mesaj ve 30 gün tutulur. Hesap ve açık oda verileri sunucu diskinde saklanabilir; barındırma ve yedeklerin yönetimi işletmeciye bağlıdır.</p></div></article>
         </div>
       </div>
     </section>
 
-    <section class="section wrap" id="baslangic">
-      <div class="section-head">
-        <span class="kicker">Üç adım, hiçbir karmaşa yok</span>
-        <h2>Kur; odaya geç.</h2>
+    <section class="start wrap" aria-labelledby="start-title">
+      <div class="start-heading">
+        <div><span class="overline">05 / İlk buluşma</span><h2 class="section-title" id="start-title">Odaya giden<br>kısa yol.</h2></div>
+        <p>Windows uygulamasıyla başla ya da web sürümünü kendi sunucunda çalıştır. Mikrofon ve kamera için güvenli bağlantı gerekir.</p>
       </div>
       <div class="steps">
-        <article class="step"><h3>Chiz'i indir</h3><p>Windows için v0.14.0 NSIS kurulum paketini GitHub Releases'taki resmî bağlantıdan indir.</p></article>
-        <article class="step"><h3>Oturumunu aç</h3><p>İsteğe bağlı hesap oluştur veya misafir olarak dene. Arkadaş kodunla kişileri bul ve oda daveti gönder.</p></article>
-        <article class="step"><h3>Sesini aç</h3><p>Mikrofon ve hoparlörünü seç, bir oda oluştur veya hazır odalara katıl. Kamera ve ekranı yalnızca ihtiyacın olduğunda paylaş.</p></article>
+        <article class="step"><span class="step-number">01</span><h3>Chiz'i kur</h3><p>Resmî v0.14.0 Windows kurulum paketini GitHub Releases'tan indir.</p></article>
+        <article class="step"><span class="step-number">02</span><h3>Bir arkadaş bul</h3><p>İsteğe bağlı hesap aç veya misafir olarak dene; Chiz koduyla arkadaş ekle.</p></article>
+        <article class="step"><span class="step-number">03</span><h3>Bir odaya uğra</h3><p>Mikrofon ve hoparlörünü seç, bir odaya katıl ya da yenisini oluştur.</p></article>
       </div>
     </section>
 
-    <section class="section wrap" id="sss">
-      <div class="section-head"><span class="kicker">Net cevaplar</span><h2>Sık sorulanlar</h2></div>
-      <div class="faq">
-        <details><summary>Chiz ile konuşmalarım uçtan uca şifreleniyor mu?</summary><p>Tüm konuşmalar değil. v0.14.0'da arkadaş olduğu ve anahtarları kurulmuş hesaplar arasındaki yeni bire bir DM'ler Web Crypto ile şifrelenir. Ses/video, açık oda sohbetleri, dosyalar ve eski anonim DM'ler E2EE kapsamına girmez.</p></details>
-        <details><summary>Açık odalar ve sohbetler herkese görünür mü?</summary><p>Açık odalara katılabilen kullanıcılar oda sohbetini ve son 100 mesajı görebilir. Geçmiş sunucuda en fazla 30 gün tutulur. Özel grup daveti erişimi taşıyıcı sırla kontrol eder ve bağlantıya sahip olanlar katılabilir.</p></details>
-        <details><summary>Sesli mesaj kaydı veya çeviri yapabiliyor muyum?</summary><p>v0.14.0'daki tarayıcı altyazısı yalnızca cihazdaki varsayılan mikrofon için kullanılabilir; uzak konuşmacıları kapsamaz ve çeviri desteği yoktur. Sesli mesaj kaydı ve saklama bu sürümde bulunmaz.</p></details>
-        <details><summary>Windows dışında kullanılabilir mi?</summary><p>Proje web uygulaması olarak Node.js sunucusuyla tarayıcıda çalışabilir ve PWA kabuğu yüklenebilir. HTTPS veya localhost üzerinden mikrofon, kamera ve ekran izinleri gerekir. Windows NSIS kurulum paketi mevcut resmî sürümün kurulum yolu.</p></details>
-        <details><summary>Ücretsiz mi?</summary><p>Bu sayfa fiyat, kota veya kurumsal garanti iddiası taşımaz. v0.14.0'ın resmî kurulum dosyasını ve sürüm notlarını <a href="https://github.com/Chiz121/Chiz/releases/tag/v0.14.0" target="_blank" rel="noopener noreferrer">GitHub Release sayfasından</a> kontrol edebilirsin.</p></details>
+    <section class="faq wrap" id="sss" aria-labelledby="faq-title">
+      <div class="faq-head"><span class="overline">Kısa cevaplar</span><h2 id="faq-title">Merak ettiklerin.</h2></div>
+      <div class="faq-list">
+        <details><summary>Chiz'de tüm konuşmalar uçtan uca şifreli mi?</summary><p>Hayır. Yalnızca birbirini arkadaş eklemiş ve anahtarları kurulmuş hesaplar arasındaki yeni bire bir DM'ler istemcide şifrelenir. Oda sohbeti, dosyalar, ses/video ve eski anonim DM'ler bu kapsamda değildir.</p></details>
+        <details><summary>Web sürümü var mı?</summary><p>Proje Node.js sunucusuyla tarayıcıda çalıştırılabilir; HTTPS/localhost üzerinden mikrofon, kamera ve ekran izinleri gerekir. PWA kabuğu yüklenebilir. Windows için resmî v0.14.0 kurulum paketi sunuluyor.</p></details>
+        <details><summary>Sesli mesaj kaydı veya canlı çeviri var mı?</summary><p>Bu sürümde sesli mesaj kaydı yoktur. Tarayıcı altyazısı yalnızca cihazdaki varsayılan mikrofon için, tarayıcı destekliyorsa kullanılabilir; uzak konuşmacıları kapsamaz ve çeviri yapmaz.</p></details>
+        <details><summary>Birlikte izleme nasıl çalışıyor?</summary><p>Yalnızca izin verilen HTTPS video kaynakları kullanılabilir; katılımcılar videoyu açmadan önce onay verir. Video Chiz'de barındırılmaz ve ağ akışı Chiz sunucusundan geçmez. Kaynak sunucu oynatmayı engelleyebilir.</p></details>
       </div>
     </section>
 
-    <section class="cta">
-      <div class="wrap cta-panel">
-        <div><h2>Bir sonraki buluşma burada başlasın.</h2><p>Chiz v0.14.0 — Windows kurulum paketi.</p></div>
-        <a class="button" href="https://github.com/Chiz121/Chiz/releases/download/v0.14.0/Chiz-Setup-0.14.0.exe" rel="noopener noreferrer">Chiz'i indir <span aria-hidden="true">↗</span></a>
+    <section class="finale" aria-labelledby="finale-title">
+      <div class="wrap finale-inner">
+        <div>
+          <span class="overline">Tamam, odayı kim açıyor?</span>
+          <h2 id="finale-title">Sesi aç.<br>Gerisi sizde.</h2>
+          <p class="finale-note">Chiz v0.14.0 · Windows kurulum paketi</p>
+        </div>
+        <a class="button" href="https://github.com/Chiz121/Chiz/releases/download/v0.14.0/Chiz-Setup-0.14.0.exe">Chiz'i indir <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="wrap footer">
-      <a class="brand" href="#top" aria-label="Chiz ana sayfa"><span class="brand-mark" aria-hidden="true"></span><span>CHIZ</span></a>
-      <span>Bağımsız iletişim deneyimi.</span>
-      <div class="footer-links"><a href="https://github.com/Chiz121/Chiz" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://github.com/Chiz121/Chiz/releases/tag/v0.14.0" target="_blank" rel="noopener noreferrer">v0.14.0</a></div>
+      <a class="brand" href="#top" aria-label="Chiz ana sayfa"><span class="brand-mark" aria-hidden="true"></span><span>chiz</span></a>
+      <span>Bağımsız proje. Birlikte, kendi ritminde.</span>
+      <div class="footer-links"><a href="https://github.com/Chiz121/Chiz" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://github.com/Chiz121/Chiz/releases/tag/v0.14.0" target="_blank" rel="noopener noreferrer">Sürüm notları</a></div>
     </div>
   </footer>
 </body>
