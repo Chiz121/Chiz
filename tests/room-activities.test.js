@@ -46,7 +46,7 @@ async function stopServer(child) {
   });
 }
 
-function openClient(port, code) {
+function openClient(port, code, sid) {
   const ws = new WebSocket("ws://127.0.0.1:" + port, { origin: "http://127.0.0.1:" + port });
   const received = [], waiters = [];
   ws.on("message", data => {
@@ -60,7 +60,7 @@ function openClient(port, code) {
       waiter.resolve(message);
     }
   });
-  ws.on("open", () => ws.send(JSON.stringify({ t: "hello", name: code, code })));
+  ws.on("open", () => ws.send(JSON.stringify({ t: "hello", name: code, code, ...(sid ? { sid } : {}) })));
   const waitFor = (predicate, timeout = 4000) => {
     const found = received.find(predicate);
     if (found) return Promise.resolve(found);
@@ -80,10 +80,10 @@ function openClient(port, code) {
 }
 
 const send = (client, message) => client.ws.send(JSON.stringify(message));
-async function join(client, room) {
+async function join(client, room, reconnected = false) {
   const joined = client.waitFor(message => message.t === "joined" && message.room === room);
   const history = client.waitFor(message => message.t === "chat-hist" && message.room === room);
-  send(client, { t: "join", room });
+  send(client, { t: "join", room, reconnected });
   await Promise.all([joined, history]);
 }
 async function closeClient(client) {
@@ -233,4 +233,38 @@ test("public notes persist across restarts but private group notes remain memory
   await rejoined;
   const groupSnapshot = await restored.waitFor(message => message.t === "activity-sync" && message.room === invite.name);
   assert.equal(groupSnapshot.note, null, "private note content is not persisted after restart");
+});
+
+test("room join presence reaches existing members only and marks reconnects", async t => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "chiz-room-join-"));
+  const server = await startServer(dataDir), clients = [];
+  t.after(async () => {
+    await Promise.all(clients.map(closeClient));
+    await stopServer(server.child);
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  });
+
+  const host = openClient(server.port, "MM11-NN22", "host-device");
+  let member = openClient(server.port, "OO33-PP44", "member-device");
+  clients.push(host, member);
+  await Promise.all([host.ready, member.ready]);
+  const room = "Genel sohbet";
+  await join(host, room);
+
+  const firstJoin = host.waitFor(message => message.t === "peer-join" && message.room === room);
+  await join(member, room);
+  assert.equal((await firstJoin).reconnected, false);
+  assert.equal(member.received.some(message => message.t === "peer-join"), false, "the joining member receives only the authoritative joined snapshot");
+
+  const departed = host.waitFor(message => message.t === "peer-leave" && message.room === room);
+  await closeClient(member);
+  await departed;
+
+  member = openClient(server.port, "OO33-PP44", "member-device");
+  clients.push(member);
+  const resumedWelcome = await member.ready;
+  await join(member, room, true);
+  const resumedJoin = await host.waitFor(message => message.t === "peer-join" && message.room === room && message.id === resumedWelcome.id);
+  assert.equal(resumedJoin.reconnected, true);
+  assert.equal(member.received.some(message => message.t === "peer-join"), false);
 });

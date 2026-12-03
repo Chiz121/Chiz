@@ -1114,6 +1114,11 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 <h3 class="sec">Oda sahnesi ve erişilebilirlik</h3>
 <p class="voice-tools-note">Konuşmacılar ses etkinliğiyle vurgulanır. El kaldırma, oda rollerini veya moderasyon yetkilerini değiştirmez.</p>
 <label class="row"><input type="checkbox" id="sAudioReactive">Konuşurken hafif mikrofon tepkisi animasyonunu göster</label>
+<h3 class="sec">Odaya katılma sesi</h3>
+<p class="st">Aynı odadaki mevcut kişiler için kısa bir ses yalnızca bu cihazda çalar. Yeni katılan, yeniden bağlanan veya oda durumunu yükleyen kişi bu sesi duymaz. Ses sunucuya gönderilmez.</p>
+<label class="row"><input type="checkbox" id="sJoinChime">Birisi odaya katıldığında kısa ses çal</label>
+<label>Katılma sesi düzeyi: <b id="joinChimeVolumeValue">8%</b><input type="range" id="sJoinChimeVolume" min="0" max="30" step="1"></label>
+<div class="codeRow"><button type="button" id="joinChimePreview">Sesi dene</button><span id="joinChimeStatus" class="st" role="status" aria-live="polite">Ses düşük düzeyde çalar; tarayıcı izni gerekirse “Sesi dene” düğmesine bas.</span></div>
 <h3 class="sec">Canlı altyazı</h3>
 <p class="st">Yalnızca tarayıcının varsayılan mikrofonunu bu cihazda işler; uzaktaki konuşmacıları yazıya dökmez. Başka bir cihaza/servise ses gönderilmez. Cihazın zorunlu yerel tanıma API'si yoksa özellik çalışmaz.</p>
 <div class="codeRow"><button id="captionToggle" type="button" aria-pressed="false">Altyazıyı aç</button><span id="captionSupport" class="st" role="status">Oda altyazısı kapalı.</span></div>
@@ -1187,7 +1192,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
     </section>
     <section class="pane" data-pane="bildirim">
 <h3 class="sec">Bildirimler</h3>
-<label class="row"><input type="checkbox" id="sNoti">Sesli bildirimler (katılma/ayrılma)</label>
+<label class="row"><input type="checkbox" id="sNoti">Diğer sesli bildirimler (ayrılma, mesaj, arkadaşlık)</label>
 <label class="row"><input type="checkbox" id="sDesk">Masaüstü bildirimleri (pencere arkadayken)</label>
 <label class="row"><input type="checkbox" id="sNotifyAllMessages">Kanaldaki her yeni mesaj için bildirim</label>
 <label class="row"><input type="checkbox" id="sNotifyMentions">Bana yapılan @bahsetmeler</label>
@@ -1306,6 +1311,7 @@ body{background:radial-gradient(ellipse at 52% -25%,color-mix(in srgb,var(--acc)
 </script>
 <script src="/crypto.js"></script>
 <script src="/room-activities.js"></script>
+<script src="/room-join-sound.js"></script>
 <script>
 // PWA: installable offline shell, only in secure contexts (HTTPS or localhost).
 if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(error => console.warn("[Chiz] service worker kaydedilemedi:", error));
@@ -2189,7 +2195,7 @@ function drop(id) {
   if (shares[id]) { delete shares[id]; renderScreens(); }
   if (!Object.values(peers).some(peer => ["failed", "disconnected"].includes(peer.pc.iceConnectionState))) rtcWarning = "";
 }
-async function join(r, token = "") {
+async function join(r, token = "", reconnected = false) {
   if (room === r && (!token || token === groupToken)) return;
   closeThread();
   leave();
@@ -2204,11 +2210,12 @@ async function join(r, token = "") {
   updateRoomGreetingForm(); clearRoomGreeting();
   roomActivities.setRoom(room);
   msgs = loadMsgs(r); histShown = msgs.length > 0; $("in").value = loadRoomDraft(r); chat();
-  send(token ? { t: "group-join", token } : { t: "join", room: r });
+  send(token ? { t: "group-join", token, reconnected } : { t: "join", room: r, reconnected });
   $("callShare").classList.toggle("visible", !!token);
   list(); stage();
 }
 function leave() {
+  roomJoinSound.setRoom(null);
   roomActivities.setRoom(null);
   clearRoomGreeting();
   if (!room) { groupToken = ""; roomOwner = false; roomRole = "member"; updateRoomGreetingForm(); $("callShare").classList.remove("visible"); return; }
@@ -2243,7 +2250,7 @@ async function on(m) {
       const token = pendingGroupToken; pendingGroupToken = "";
       history.replaceState(null, "", location.pathname + location.search);
       join("Grup araması", token);
-    } else if (rejoin && (ROOMS.includes(rejoin) || groupToken)) { const rr = rejoin; rejoin = null; join(rr, groupToken); } // kopunca aynı odaya dönüş
+    } else if (rejoin && (ROOMS.includes(rejoin) || groupToken)) { const rr = rejoin; rejoin = null; join(rr, groupToken, true); } // kopunca aynı odaya dönüş
   }
   else if (m.t === "rooms") {
     RS = m.rooms; ROOMS = Object.keys(m.rooms); ONL = m.online || [];
@@ -2260,6 +2267,7 @@ async function on(m) {
     list(); stage();
   }
   else if (m.t === "joined") {
+    roomJoinSound.setRoom(m.room, m.peers);
     if (joiningGroup) { room = m.room; roomActivities.setRoom(room); joiningGroup = false; list(); stage(); }
     roomOwner = m.owner === true; roomRole = m.role || (roomOwner ? "owner" : "member"); $("callShare").classList.toggle("visible", !!groupToken);
     updateRoomGreetingForm();
@@ -2270,8 +2278,8 @@ async function on(m) {
     }
     stage();
   }
-  else if (m.t === "peer-join") { toast(m.name + " odaya katıldı"); addNotification("member", "Odaya katıldı", m.name + " — " + room); if (canBuzz()) beep(520, 720); }
-  else if (m.t === "peer-leave") { const n = ((RS[room] || []).find(u => u.id === m.id) || {}).name; if (n) { toast(n + " ayrıldı"); if (canBuzz()) beep(720, 480); } drop(m.id); }
+  else if (m.t === "peer-join") { roomJoinSound.handleJoin(m, me.id); toast(m.name + " odaya katıldı"); addNotification("member", "Odaya katıldı", m.name + " — " + room); }
+  else if (m.t === "peer-leave") { roomJoinSound.handleLeave(m); const n = ((RS[room] || []).find(u => u.id === m.id) || {}).name; if (n) { toast(n + " ayrıldı"); if (canBuzz()) beep(720, 480); } drop(m.id); }
   else if (m.t === "signal") await onSignal(m.from, m.data);
   else if (m.t === "group-created") {
     groupToken = m.token;
@@ -2437,6 +2445,7 @@ function connect() {
     setConn(navigator.onLine ? "Sunucu bağlantısı kesildi; yeniden deneniyor" : "İnternet bağlantısı yok", "bad");
     Object.keys(peers).forEach(drop);
     if (room) rejoin = room; // kopunca aynı odaya geri dön
+    roomJoinSound.setRoom(null);
     roomActivities.setRoom(null);
     room = null; RS = {}; list(); stage();
     retry = Math.min(retry * 1.5, 15000);
@@ -2812,6 +2821,7 @@ icons();
 
 // ===== Ayarlar, mikrofon hattı, sesler =====
 const DEF = { mic: "", spk: "", ns: true, echo: true, agc: false, gate: 0, gateMode: "auto", hp: "", remote: false, vol: 100, ptt: false, pttKey: "Space", pttLock: false, cam: "", music: false, pttCode: null, pttLabel: "", afk: false, noti: true, deskNoti: false, notifyAllMessages: false, notifyMentions: true, notifyRoles: true, notifyEveryone: false, preset: "", theme: "dark", accent: "#ff5c93",
+  joinChime: true, joinChimeVolume: 8,
   shortcuts: { mute: "", chat: "Control+KeyM", settings: "Control+Comma", notifications: "Control+KeyN" },
   // Arka plan
   bgType: "none", bgImage: "", bgBlur: 0, bgDark: 0, bgPerf: false,
@@ -2829,10 +2839,29 @@ try {
   delete o.view;
   S = { ...DEF, ...o };
   S.shortcuts = { ...DEF.shortcuts, ...(o.shortcuts || {}) };
+  if (!("joinChime" in o)) S.joinChime = S.noti !== false;
   // Eski sürümde kapı kipi yoktu: eşik koymuşsan manuel, koymamışsan otomatik
   if (!("gateMode" in o)) S.gateMode = (o.gate || 0) > 0 ? "manual" : "auto";
 } catch {}
 const saveS = () => { try { localStorage.setItem("chiz-settings", JSON.stringify(S)); } catch {} scheduleAccountSync(); };
+let joinChimeNoticeShown = false;
+const roomJoinSound = window.createRoomJoinSound({
+  getSettings: () => S,
+  getAudioContext: () => ac,
+  isDeaf: () => deaf,
+  onBlocked: () => {
+    $("joinChimeStatus").textContent = "Tarayıcı sesi otomatik başlatmadı. Açmak için “Sesi dene” düğmesine bas.";
+    if (!joinChimeNoticeShown) {
+      joinChimeNoticeShown = true;
+      toast("Odaya katılma sesi etkinleşmedi; Ayarlar > Ses odası bölümündeki “Sesi dene” düğmesine bas.");
+    }
+  },
+  onPlayed: () => {
+    joinChimeNoticeShown = false;
+    $("joinChimeStatus").textContent = "Katılma sesi yalnızca bu cihazda çalındı.";
+  },
+  onError: error => { $("joinChimeStatus").textContent = "Katılma sesi çalınamadı: " + error.message; }
+});
 if (dropLegacyView) saveS();
 function applyLook() {
   const r = document.documentElement;
@@ -3251,6 +3280,9 @@ function syncSet() {
   $("sNoti").checked = S.noti !== false;
   $("sRemote").checked = !!S.remote;
   $("sAudioReactive").checked = S.audioReactive !== false;
+  $("sJoinChime").checked = S.joinChime !== false;
+  $("sJoinChimeVolume").value = Math.max(0, Math.min(30, Number(S.joinChimeVolume) || 0));
+  $("joinChimeVolumeValue").textContent = $("sJoinChimeVolume").value + "%";
   $("sEffectVol").value = Math.max(0, Math.min(30, Number(S.effectVol) || 0));
   $("effectVolValue").textContent = $("sEffectVol").value + "%";
   $("sGate").value = S.gate; $("gv").textContent = S.gate ? S.gate : "Kapalı";
@@ -3368,6 +3400,25 @@ $("sRemote").onchange = e => { S.remote = e.target.checked; saveS(); Object.valu
 $("sAudioReactive").onchange = e => {
   S.audioReactive = e.target.checked; saveS();
   document.querySelectorAll(".member-row, .mini").forEach(card => card.classList.toggle("audio-reactive", card.classList.contains("talk") && S.audioReactive));
+};
+$("sJoinChime").onchange = e => { S.joinChime = e.target.checked; saveS(); };
+$("sJoinChimeVolume").oninput = e => {
+  S.joinChimeVolume = Math.max(0, Math.min(30, Number(e.target.value) || 0));
+  $("joinChimeVolumeValue").textContent = S.joinChimeVolume + "%";
+  saveS();
+};
+$("joinChimePreview").onclick = async () => {
+  if (!ac) { $("joinChimeStatus").textContent = "Ses bağlamı hazır değil. Önce bir ses odasına katıl."; return; }
+  if (deaf) { $("joinChimeStatus").textContent = "Sesi denemek için önce sağırlaştırmayı kapat."; return; }
+  if (!(Number(S.vol) > 0)) { $("joinChimeStatus").textContent = "Sesi denemek için genel çıkış sesini yükselt."; return; }
+  if (!(Number(S.joinChimeVolume) > 0)) { $("joinChimeStatus").textContent = "Sesi denemek için katılma sesi düzeyini yükselt."; return; }
+  try {
+    if (ac.state === "suspended") await ac.resume();
+    if (!roomJoinSound.playPreview())
+      $("joinChimeStatus").textContent = "Tarayıcı sesi başlatamadı; ses iznini veya hoparlör çıkışını denetle.";
+  } catch (error) {
+    $("joinChimeStatus").textContent = "Ses başlatılamadı: " + error.message;
+  }
 };
 $("sEffectVol").oninput = e => {
   S.effectVol = Math.max(0, Math.min(30, Number(e.target.value) || 0));

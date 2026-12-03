@@ -522,7 +522,7 @@ function leaveRoom(c) {
   c.handRaised = false;
   c.handRaisedAt = 0;
   const kind = c.roomKind; c.roomKind = null;
-  members(r).forEach(m => send(m.ws, { t: "peer-leave", id: c.id }));
+  members(r).forEach(m => send(m.ws, { t: "peer-leave", room: r, id: c.id }));
   if (roomOwners.get(r) === c.id) {
     const successor = members(r)[0];
     if (successor) {
@@ -564,7 +564,8 @@ function enterRoom(c, name, kind) {
     send(c.ws, watchSessionView(watch, c));
     send(c.ws, { t: "watch-participants", room: name, count: watch.consented.size });
   }
-  others.forEach(o => send(o.ws, { t: "peer-join", id: c.id, name: c.name }));
+  others.forEach(o => send(o.ws, { t: "peer-join", room: name, id: c.id, name: c.name, reconnected: c.reconnected === true }));
+  c.reconnected = false;
   members(name).forEach(member => send(member.ws, {
     t: "activity-presence", room: name,
     participants: members(name).map(person => ({ id: person.id, name: person.name }))
@@ -929,6 +930,7 @@ wss.on("connection", (ws, req) => {
       }
       broadcastRooms();
     } else if (m.t === "join" && ROOMS.includes(m.room)) {
+      c.reconnected = m.reconnected === true;
       enterRoom(c, m.room, "public");
     } else if (m.t === "read" && typeof m.room === "string" && ROOMS.includes(m.room)) {
       const timestamp = Number(m.ts);
@@ -974,6 +976,7 @@ wss.on("connection", (ws, req) => {
       }
       if (members(call.room).length >= 8) return send(ws, { t: "toast", text: "Grup araması 8 kişilik sınıra ulaştı." });
       if (!members(call.room).length) roomOwners.set(call.room, c.id);
+      c.reconnected = m.reconnected === true;
       enterRoom(c, call.room, "group");
       c.groupToken = m.token;
       c.groupName = call.name;
