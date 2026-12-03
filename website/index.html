@@ -1,1266 +1,429 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080a0d">
-  <meta name="description" content="Chiz; arkadaşlarınla sesli sohbet, mesajlaşma ve ekran paylaşımı için bağımsız olarak geliştirilen bir buluşma alanı.">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="Chiz; sesli odalarda arkadaşlarınla buluş, sohbet et, ekranını veya kameranı paylaş. Windows ve tarayıcıda kullanılabilir.">
+  <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Chiz — arkadaşlarınla aynı frekansta">
-  <meta property="og:description" content="Oyunda, çalışırken ya da günün sonunda: arkadaşlarınla sesli odalarda buluş, mesajlaş ve ekranını paylaş.">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:title" content="Chiz — Aynı frekansta">
+  <meta property="og:description" content="Sesli odalar, açık oda sohbetleri, ekran paylaşımı ve arkadaşlarınla birlikte vakit geçirme.">
   <title>Chiz — Arkadaşlarınla aynı frekansta</title>
+  <link rel="icon" href="../public/icon.png">
   <style>
     :root {
       color-scheme: dark;
-      --bg: #080a0d;
-      --surface: #0d1116;
-      --surface-2: #121820;
-      --line: rgba(193, 212, 232, .12);
-      --text: #f4f7fb;
-      --muted: #a1acb9;
-      --dim: #687480;
-      --blue: #66c9f4;
-      --blue-2: #318ccc;
-      --green: #8ae2c0;
-      --display: "Arial Narrow", "Segoe UI", sans-serif;
-      --body: "Segoe UI", Arial, sans-serif;
-      --content: 1160px;
-      --ease: cubic-bezier(.2, .7, .2, 1);
-      font-family: var(--body);
-      background: var(--bg);
-      color: var(--text);
-      scroll-behavior: smooth;
-      scroll-padding-top: 92px;
+      --ink: #090b10;
+      --panel: #10141b;
+      --panel-2: #151b24;
+      --line: rgba(195, 211, 226, .13);
+      --text: #f4f7fa;
+      --muted: #a6b1bc;
+      --cyan: #78d7f4;
+      --cyan-strong: #36bde9;
+      --pink: #f08db7;
+      --green: #82ddb5;
+      --max: 1180px;
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
     body {
       margin: 0;
       min-width: 320px;
       background:
-        radial-gradient(ellipse at 75% 10%, rgba(24, 92, 131, .13), transparent 35rem),
-        var(--bg);
+        radial-gradient(55rem 35rem at 88% 12%, rgba(45, 133, 169, .14), transparent 68%),
+        linear-gradient(180deg, #090b10 0%, #0b0e13 62%, #080a0d 100%);
       color: var(--text);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
       font-size: 16px;
       line-height: 1.65;
       overflow-x: hidden;
     }
-    a { color: inherit; }
-    a:focus-visible { outline: 2px solid var(--blue); outline-offset: 5px; border-radius: 4px; }
-    button, a { -webkit-tap-highlight-color: transparent; }
-    ::selection { color: #061018; background: var(--blue); }
-    .skip-link {
+    body::before {
       position: fixed;
-      z-index: 100;
-      top: 10px;
-      left: 10px;
-      padding: 10px 14px;
-      color: #071018;
-      background: var(--blue);
-      border-radius: 8px;
-      transform: translateY(-160%);
+      z-index: -1;
+      inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, black, transparent 72%);
+      content: "";
+      pointer-events: none;
     }
-    .skip-link:focus { transform: none; }
-    .wrap { width: min(var(--content), calc(100% - 48px)); margin-inline: auto; }
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
+    .skip { position: fixed; z-index: 100; top: 10px; left: 10px; padding: 10px 14px; border-radius: 8px; background: var(--cyan); color: #061016; transform: translateY(-150%); }
+    .skip:focus { transform: none; }
+    .wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
 
-    .site-header {
+    .header {
       position: sticky;
-      z-index: 20;
+      z-index: 50;
       top: 0;
-      border-bottom: 1px solid rgba(193, 212, 232, .08);
-      background: rgba(8, 10, 13, .82);
+      border-bottom: 1px solid rgba(195, 211, 226, .09);
+      background: rgba(9, 11, 16, .78);
       backdrop-filter: blur(18px);
     }
-    .nav {
-      min-height: 76px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 28px;
-    }
-    .brand {
-      display: inline-flex;
-      flex: 0 0 auto;
-      align-items: center;
-      gap: 11px;
-      color: var(--text);
-      text-decoration: none;
-      font-size: 19px;
-      font-weight: 750;
-      letter-spacing: .04em;
-    }
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(255, 255, 255, .15);
-      border-radius: 11px;
-      background: #050607;
-      box-shadow: 0 0 24px rgba(87, 186, 232, .12);
-    }
-    .brand-mark svg { width: 23px; height: 23px; }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: clamp(18px, 3vw, 36px);
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 13px;
-      transition: color .2s ease;
-    }
+    .nav { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font-size: 17px; font-weight: 800; letter-spacing: .14em; }
+    .brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 11px; background: #050609; box-shadow: 0 0 30px rgba(120, 215, 244, .08); }
+    .brand-mark::before { width: 14px; height: 14px; border: 4px solid #eefaff; border-right-color: transparent; border-radius: 50%; content: ""; transform: rotate(-20deg); }
+    .brand-mark::after { position: absolute; width: 7px; height: 3px; margin-left: 15px; border-radius: 3px; background: var(--cyan); content: ""; }
+    .nav-links { display: flex; align-items: center; gap: clamp(18px, 3vw, 34px); margin: 0; padding: 0; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 13px; }
     .nav-links a:hover { color: var(--text); }
     .button {
-      display: inline-flex;
       min-height: 48px;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      padding: 0 19px;
-      border: 1px solid transparent;
-      border-radius: 9px;
-      background: var(--blue);
-      color: #071018;
-      font-size: 14px;
-      font-weight: 750;
-      text-decoration: none;
-      transition: transform .2s var(--ease), background .2s ease, border-color .2s ease;
-    }
-    .button:hover { transform: translateY(-2px); background: #8bdcff; }
-    .button svg { width: 17px; height: 17px; }
-    .button-quiet {
-      border-color: rgba(193, 212, 232, .2);
-      background: rgba(255, 255, 255, .025);
-      color: var(--text);
-    }
-    .button-quiet:hover { border-color: rgba(102, 201, 244, .55); background: rgba(102, 201, 244, .08); }
-    .nav-cta { min-height: 40px; padding-inline: 15px; font-size: 12px; }
-
-    .hero {
-      position: relative;
-      min-height: 680px;
-      display: grid;
-      align-items: center;
-      padding: 78px 0 100px;
-      isolation: isolate;
-    }
-    .hero::before {
-      position: absolute;
-      z-index: -1;
-      top: -160px;
-      right: -15vw;
-      width: min(800px, 72vw);
-      aspect-ratio: 1;
-      border: 1px solid rgba(102, 201, 244, .08);
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(33, 109, 153, .15), rgba(8, 10, 13, 0) 68%);
-      content: "";
-      pointer-events: none;
-    }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: .94fr 1.06fr;
-      align-items: center;
-      gap: 36px;
-    }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--blue);
-      font-size: 11px;
-      font-weight: 750;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-    }
-    .eyebrow::before { width: 22px; height: 1px; background: currentColor; content: ""; }
-    h1, h2, h3, p { margin-top: 0; }
-    h1, h2, h3 { font-family: var(--display); font-weight: 650; letter-spacing: -.045em; }
-    h1 {
-      max-width: 610px;
-      margin: 21px 0 21px;
-      font-size: clamp(54px, 7.2vw, 92px);
-      line-height: .99;
-    }
-    .gradient-word {
-      color: var(--blue);
-      background: linear-gradient(100deg, #d6f5ff 0%, #66c9f4 43%, #58a3e4 100%);
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .hero-copy {
-      max-width: 490px;
-      margin-bottom: 29px;
-      color: #b2bdc8;
-      font-size: clamp(16px, 1.5vw, 18px);
-      line-height: 1.75;
-    }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-    .hero-note {
-      display: flex;
-      align-items: center;
       gap: 9px;
-      margin-top: 22px;
-      color: var(--dim);
-      font-size: 12px;
-    }
-    .hero-note svg { width: 15px; height: 15px; color: var(--green); }
-
-    .scene {
-      position: relative;
-      min-height: 470px;
-      display: grid;
-      align-items: center;
-      isolation: isolate;
-    }
-    .scene-glow {
-      position: absolute;
-      z-index: -1;
-      inset: 10% 0;
-      border-radius: 50%;
-      background: rgba(22, 95, 133, .22);
-      filter: blur(70px);
-    }
-    .app-window {
-      position: relative;
-      width: min(100%, 560px);
-      margin: 12px 0 0 auto;
-      border: 1px solid rgba(197, 217, 235, .18);
-      border-radius: 18px;
-      background: linear-gradient(145deg, rgba(21, 28, 36, .98), rgba(11, 15, 20, .98));
-      box-shadow: 0 34px 100px rgba(0, 0, 0, .55), 0 0 0 8px rgba(255, 255, 255, .018);
-      transform: perspective(1400px) rotateY(-5deg) rotateX(2deg);
-    }
-    .window-top {
-      height: 43px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 0 15px;
-      border-bottom: 1px solid var(--line);
-    }
-    .window-dot { width: 7px; height: 7px; border-radius: 50%; background: #43515e; }
-    .window-label { margin-left: auto; color: #75818d; font-size: 10px; letter-spacing: .12em; }
-    .window-body { display: grid; grid-template-columns: 142px 1fr; min-height: 320px; }
-    .room-list { padding: 16px 10px; border-right: 1px solid var(--line); }
-    .room-caption { padding: 0 8px 10px; color: #708090; font-size: 9px; font-weight: 700; letter-spacing: .12em; }
-    .room-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-      padding: 8px;
-      border-radius: 7px;
-      color: #8996a3;
-      font-size: 10px;
-    }
-    .room-item.active { background: rgba(102, 201, 244, .1); color: #d9f4ff; }
-    .room-item svg { width: 13px; height: 13px; flex: none; color: var(--blue); }
-    .room-user { display: flex; align-items: center; gap: 7px; padding: 7px 8px 4px 26px; color: #7e8b98; font-size: 9px; }
-    .avatar {
-      width: 18px;
-      height: 18px;
-      display: grid;
-      flex: none;
-      place-items: center;
-      border-radius: 50%;
-      background: linear-gradient(145deg, #58bde7, #3463a4);
-      color: white;
-      font-size: 8px;
-      font-weight: 800;
-    }
-    .avatar.violet { background: linear-gradient(145deg, #aa91f1, #55489d); }
-    .avatar.green { background: linear-gradient(145deg, #78d8b7, #286c67); }
-    .room-online { width: 5px; height: 5px; margin-left: auto; border-radius: 50%; background: #7cdbb7; }
-    .chat-preview { min-width: 0; display: flex; flex-direction: column; }
-    .chat-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 15px 16px;
-      border-bottom: 1px solid var(--line);
-      color: #dce6ee;
-      font-size: 11px;
-      font-weight: 650;
-    }
-    .live-tag { display: inline-flex; align-items: center; gap: 5px; color: #8bd9bb; font-size: 8px; font-weight: 700; letter-spacing: .08em; }
-    .live-tag::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; content: ""; }
-    .message-list { display: grid; gap: 17px; padding: 20px 16px; }
-    .message { display: grid; grid-template-columns: 25px 1fr; gap: 8px; align-items: start; }
-    .message .avatar { width: 25px; height: 25px; font-size: 9px; }
-    .message b { color: #dbe5ef; font-size: 9px; }
-    .message time { margin-left: 7px; color: #697683; font-size: 8px; }
-    .message p { margin: 3px 0 0; color: #9aa6b2; font-size: 9px; line-height: 1.6; }
-    .audio-bars { height: 53px; display: flex; align-items: center; justify-content: center; gap: 4px; margin: auto 16px 14px; border: 1px solid rgba(102, 201, 244, .11); border-radius: 9px; background: rgba(102, 201, 244, .035); }
-    .audio-bars i { width: 3px; height: var(--h); border-radius: 9px; background: linear-gradient(0deg, #388fc1, #8cdef8); opacity: .8; }
-    .window-controls { display: flex; justify-content: center; gap: 7px; padding: 10px; }
-    .control { width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .1); border-radius: 7px; background: #171e26; }
-    .control svg { width: 11px; height: 11px; stroke: #c1cbd5; }
-    .control.is-live { border-color: transparent; background: #c44b56; }
-    .control.is-live svg { stroke: white; }
-    .float-chip {
-      position: absolute;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 14px;
-      border: 1px solid rgba(204, 223, 239, .15);
-      border-radius: 11px;
-      background: rgba(17, 24, 31, .88);
-      box-shadow: 0 18px 50px rgba(0, 0, 0, .3);
-      color: #dce8f1;
-      font-size: 10px;
-      backdrop-filter: blur(14px);
-    }
-    .float-chip svg { width: 17px; height: 17px; color: var(--blue); }
-    .float-chip small { display: block; color: #84929e; font-size: 8px; }
-    .chip-a { top: 40px; left: 1px; }
-    .chip-b { right: -4px; bottom: 28px; }
-
-    .trust-line {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      padding: 21px 0;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      color: #8c99a5;
-      font-size: 12px;
-    }
-    .trust-line strong { color: #dbe3eb; font-weight: 650; }
-    .trust-line .divider { width: 3px; height: 3px; border-radius: 50%; background: var(--blue); }
-
-    .section { padding: 122px 0; }
-    .section-heading { max-width: 690px; margin-bottom: 47px; }
-    .section-heading h2 {
-      margin: 14px 0 15px;
-      font-size: clamp(38px, 5vw, 60px);
-      line-height: 1.05;
-    }
-    .section-heading p { max-width: 560px; margin-bottom: 0; color: var(--muted); font-size: 16px; }
-    .features-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
-    .feature-card {
-      position: relative;
-      min-height: 260px;
-      grid-column: span 4;
-      overflow: hidden;
-      padding: 25px;
-      border: 1px solid var(--line);
-      border-radius: 15px;
-      background:
-        radial-gradient(ellipse at 100% 0%, rgba(43, 116, 151, .12), transparent 60%),
-        linear-gradient(145deg, rgba(19, 25, 32, .9), rgba(12, 16, 21, .9));
-      transition: transform .25s var(--ease), border-color .25s ease;
-    }
-    .feature-card:hover { transform: translateY(-4px); border-color: rgba(102, 201, 244, .36); }
-    .feature-card.wide { grid-column: span 8; }
-    .feature-icon {
-      width: 37px;
-      height: 37px;
-      display: grid;
-      place-items: center;
-      margin-bottom: 22px;
-      border: 1px solid rgba(102, 201, 244, .2);
+      padding: 0 18px;
+      border: 1px solid transparent;
       border-radius: 10px;
-      background: rgba(102, 201, 244, .08);
-      color: var(--blue);
-    }
-    .feature-icon svg { width: 19px; height: 19px; }
-    .feature-card h3 { margin-bottom: 9px; font-size: 24px; }
-    .feature-card p { max-width: 450px; margin-bottom: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
-    .card-visual {
-      position: absolute;
-      right: 22px;
-      bottom: 20px;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      opacity: .82;
-    }
-    .signal { display: flex; height: 42px; align-items: center; gap: 3px; padding: 0 11px; border: 1px solid rgba(102, 201, 244, .14); border-radius: 9px; background: rgba(4, 9, 13, .58); }
-    .signal i { width: 3px; height: var(--h); border-radius: 9px; background: var(--blue); }
-    .room-pill { padding: 8px 11px; border: 1px solid rgba(102, 201, 244, .14); border-radius: 8px; background: #10171d; color: #a6b6c2; font-size: 9px; }
-    .screen-tile {
-      width: 105px;
-      height: 59px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(102, 201, 244, .2);
-      border-radius: 8px;
-      background: linear-gradient(145deg, #182c36, #111821 60%, #213341);
-      color: var(--blue);
-    }
-    .screen-tile svg { width: 22px; }
-    .avatar-stack { display: flex; align-items: center; }
-    .avatar-stack .avatar { width: 28px; height: 28px; margin-left: -7px; border: 2px solid #11171d; font-size: 8px; }
-    .avatar-stack .avatar:first-child { margin-left: 0; }
-    .card-visual.profile { gap: 9px; color: #9caab6; font-size: 9px; }
-    .profile-ring { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid rgba(102, 201, 244, .65); border-radius: 50%; box-shadow: 0 0 18px rgba(102, 201, 244, .19), inset 0 0 12px rgba(102, 201, 244, .12); }
-    .noise-tag { padding: 7px 9px; border: 1px solid rgba(138, 226, 192, .15); border-radius: 8px; background: rgba(138, 226, 192, .06); color: #a4dfc6; font-size: 9px; }
-
-    .story-section {
-      position: relative;
-      padding: 112px 0 118px;
-      border-block: 1px solid var(--line);
-      background:
-        radial-gradient(ellipse at 82% 48%, rgba(105, 72, 157, .15), transparent 38rem),
-        linear-gradient(110deg, rgba(15, 19, 28, .9), rgba(10, 13, 18, .92));
-      overflow: hidden;
-    }
-    .story-section::before {
-      position: absolute;
-      top: -38%;
-      right: -18%;
-      width: 62%;
-      aspect-ratio: 1;
-      border: 1px solid rgba(218, 161, 208, .08);
-      border-radius: 50%;
-      box-shadow: 0 0 0 38px rgba(218, 161, 208, .018), 0 0 0 86px rgba(218, 161, 208, .012);
-      content: "";
-      pointer-events: none;
-    }
-    .story-section > .wrap { position: relative; z-index: 1; }
-    .story-heading { max-width: 760px; margin-bottom: 45px; }
-    .story-heading h2 { margin: 14px 0; font-size: clamp(40px, 5.2vw, 64px); line-height: 1.02; }
-    .story-heading p { max-width: 590px; margin-bottom: 0; color: var(--muted); }
-    .story-layout { display: grid; grid-template-columns: minmax(230px, .7fr) minmax(0, 1.3fr); align-items: center; gap: clamp(32px, 6vw, 76px); }
-    .story-copy { min-width: 0; }
-    .story-intro { margin-bottom: 22px; color: #aeb9c5; font-size: 13px; line-height: 1.75; }
-    .story-tabs { display: grid; gap: 8px; }
-    .story-tab {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 37px 1fr 18px;
-      align-items: center;
-      gap: 11px;
-      padding: 11px;
-      border: 1px solid rgba(193, 212, 232, .11);
-      border-radius: 11px;
-      background: rgba(6, 10, 15, .38);
-      color: var(--muted);
-      text-align: left;
-      cursor: pointer;
-      transition: border-color .2s ease, background .2s ease, transform .2s var(--ease), color .2s ease;
-    }
-    .story-tab:hover { transform: translateX(3px); border-color: rgba(218, 161, 208, .35); color: var(--text); }
-    .story-tab:focus-visible { outline: 2px solid #d9a3d1; outline-offset: 3px; }
-    .story-tab[aria-selected="true"] { border-color: rgba(218, 161, 208, .48); background: linear-gradient(100deg, rgba(118, 75, 137, .25), rgba(68, 89, 132, .12)); color: var(--text); }
-    .story-tab-icon { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid rgba(218, 161, 208, .19); border-radius: 9px; background: rgba(218, 161, 208, .08); color: #e4b7dc; }
-    .story-tab-icon svg { width: 17px; height: 17px; }
-    .story-tab-copy strong, .story-tab-copy small { display: block; }
-    .story-tab-copy strong { color: #e8edf2; font-size: 12px; font-weight: 700; }
-    .story-tab-copy small { margin-top: 2px; color: #85919e; font-size: 10px; }
-    .story-tab-arrow { color: #d9a3d1; font-size: 17px; opacity: 0; transform: translateX(-3px); transition: opacity .2s ease, transform .2s ease; }
-    .story-tab[aria-selected="true"] .story-tab-arrow { opacity: 1; transform: none; }
-    .story-panels { min-height: 146px; margin-top: 21px; }
-    .story-panel[hidden] { display: none; }
-    .story-panel h3 { margin: 0 0 8px; font-size: 23px; line-height: 1.12; letter-spacing: -.035em; }
-    .story-panel p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.75; }
-    .story-panel .story-detail { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: #c6a9cc; font-size: 10px; font-weight: 650; }
-    .story-panel .story-detail::before { width: 17px; height: 1px; background: currentColor; content: ""; }
-    .story-demo-wrap { position: relative; min-width: 0; width: 100%; }
-    .story-demo-wrap::before {
-      position: absolute;
-      inset: 9% -5% -9% 7%;
-      border-radius: 50%;
-      background: rgba(160, 91, 155, .18);
-      filter: blur(50px);
-      content: "";
-      pointer-events: none;
-    }
-    .story-demo-caption { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 2px 10px; color: #aeb9c5; font-size: 10px; }
-    .story-demo-caption span:first-child { display: inline-flex; align-items: center; gap: 8px; }
-    .story-demo-caption span:first-child::before { width: 7px; height: 7px; border-radius: 50%; background: #d995cb; box-shadow: 0 0 12px rgba(217, 149, 203, .6); content: ""; }
-    .story-demo-caption small { color: #77828e; font-size: 9px; }
-    .demo-window {
-      --app-bg: #f2eefb;
-      --app-rail: #e4ddf5;
-      --app-panel: #eae5f7;
-      --app-card: #fff;
-      --app-line: #d3c9ec;
-      --app-text: #1f1836;
-      --app-muted: #6d6488;
-      --app-pink: #e8336f;
-      --app-blue: #2f7fd1;
-      position: relative;
-      overflow: hidden;
-      border: 1px solid rgba(228, 214, 245, .34);
-      border-radius: 16px;
-      background: var(--app-bg);
-      box-shadow: 0 32px 80px rgba(0, 0, 0, .42), 0 0 0 7px rgba(255, 255, 255, .025);
-      color: var(--app-text);
-      font-family: var(--body);
-    }
-    .demo-window.scene-change { animation: demo-arrive .28s var(--ease); }
-    @keyframes demo-arrive { from { opacity: .82; transform: translateY(5px) scale(.995); } }
-    .demo-topbar { height: 42px; display: flex; align-items: center; gap: 6px; padding: 0 13px; border-bottom: 1px solid var(--app-line); background: rgba(255, 255, 255, .5); }
-    .demo-dot { width: 7px; height: 7px; border-radius: 50%; background: #cfbfdc; }
-    .demo-brand { display: inline-flex; align-items: center; gap: 7px; margin-left: 8px; color: #55496c; font-size: 9px; font-weight: 800; letter-spacing: .08em; }
-    .demo-brand-mark { width: 19px; height: 19px; display: grid; place-items: center; border-radius: 6px; background: #08090d; color: white; font-size: 10px; }
-    .demo-window-label { margin-left: auto; color: #7d7293; font-size: 8px; font-weight: 700; letter-spacing: .08em; }
-    .demo-layout { min-height: 370px; display: grid; grid-template-columns: 47px minmax(112px, .62fr) minmax(170px, 1.1fr) minmax(150px, .82fr); }
-    .demo-rail { display: flex; flex-direction: column; align-items: center; gap: 11px; padding: 13px 0; background: var(--app-rail); }
-    .demo-rail-mark,.demo-rail-item { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 10px; background: #fff; color: #786a92; font-size: 10px; font-weight: 800; }
-    .demo-rail-mark { border-radius: 9px; background: #08090d; color: white; font-size: 13px; }
-    .demo-rail-rule { width: 19px; height: 1px; background: #cec3e1; }
-    .demo-rail-item.is-active { background: var(--app-pink); color: white; }
-    .demo-sidebar { min-width: 0; padding: 13px 9px; border-right: 1px solid var(--app-line); background: var(--app-panel); }
-    .demo-side-title { margin: 0 0 7px; color: #897e9c; font-size: 8px; font-weight: 800; letter-spacing: .1em; }
-    .demo-room { display: flex; align-items: center; gap: 6px; padding: 7px 6px; border-radius: 7px; color: var(--app-muted); font-size: 8px; white-space: nowrap; }
-    .demo-room::before { width: 6px; height: 6px; border-radius: 50%; background: #afa3c4; content: ""; }
-    .demo-room.is-active { background: white; color: var(--app-text); font-weight: 700; }
-    .demo-room.is-active::before { background: var(--app-pink); box-shadow: 0 0 0 3px rgba(232, 51, 111, .12); }
-    .demo-side-spacer { height: 17px; }
-    .demo-friend { display: flex; align-items: center; gap: 6px; padding: 5px 4px; color: var(--app-muted); font-size: 8px; }
-    .demo-avatar { width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(140deg, #8d67d8, #5d55ab); color: white; font-size: 8px; font-weight: 800; }
-    .demo-avatar.pink { background: linear-gradient(140deg, #f078a1, #bf3568); }
-    .demo-avatar.blue { background: linear-gradient(140deg, #62b7e5, #3979bd); }
-    .demo-avatar.green { background: linear-gradient(140deg, #72c9a7, #3e8b77); }
-    .demo-main { min-width: 0; display: flex; flex-direction: column; padding: 14px 13px; background: var(--app-bg); }
-    .demo-main-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--app-line); }
-    .demo-main-head strong { overflow: hidden; color: var(--app-text); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-    .demo-connected { display: inline-flex; flex: none; align-items: center; gap: 4px; color: #308a68; font-size: 7px; font-weight: 800; }
-    .demo-connected::before { width: 5px; height: 5px; border-radius: 50%; background: #2fc28c; content: ""; }
-    .demo-people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 18px 0; }
-    .demo-person { min-width: 0; min-height: 118px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--app-line); border-radius: 13px; background: linear-gradient(160deg, #fff, #f6f3fc); }
-    .demo-person.is-speaking { border-color: rgba(232, 51, 111, .54); box-shadow: 0 5px 17px rgba(232, 51, 111, .12); }
-    .demo-person .demo-avatar { width: 42px; height: 42px; font-size: 13px; }
-    .demo-person.is-speaking .demo-avatar { box-shadow: 0 0 0 4px rgba(232, 51, 111, .14), 0 0 0 6px rgba(232, 51, 111, .25); }
-    .demo-person strong { max-width: 90%; overflow: hidden; color: #443956; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
-    .demo-person small { color: #897e9c; font-size: 7px; }
-    .demo-audio { height: 35px; display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: auto; border: 1px solid rgba(47, 127, 209, .13); border-radius: 8px; background: rgba(47, 127, 209, .05); }
-    .demo-audio i { width: 3px; height: var(--bar-height); border-radius: 4px; background: linear-gradient(#e8336f, #7b6ce0); opacity: .76; }
-    .demo-dock { display: flex; justify-content: center; gap: 6px; padding-top: 10px; }
-    .demo-control { width: 25px; height: 25px; display: grid; place-items: center; border: 1px solid var(--app-line); border-radius: 8px; background: white; color: #615472; font-size: 10px; }
-    .demo-control.leave { border-color: transparent; background: var(--app-pink); color: white; }
-    .demo-share { min-height: 190px; display: none; place-items: center; margin: 17px 0; overflow: hidden; border: 1px solid #d8c8e9; border-radius: 11px; background: linear-gradient(140deg, #252044, #3f326b 48%, #cf6799); }
-    .demo-window[data-scene="share"] .demo-people { display: none; }
-    .demo-window[data-scene="share"] .demo-share { display: grid; }
-    .demo-share-card { width: 65%; padding: 12px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 8px; background: rgba(13, 12, 29, .74); box-shadow: 0 12px 35px rgba(0, 0, 0, .3); color: white; }
-    .demo-share-lines { display: grid; gap: 5px; margin-top: 10px; }
-    .demo-share-lines i { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .24); }
-    .demo-share-lines i:nth-child(2) { width: 72%; }
-    .demo-share-lines i:nth-child(3) { width: 48%; }
-    .demo-share-card small { color: #d9cce8; font-size: 7px; }
-    .demo-chat { min-width: 0; display: flex; flex-direction: column; border-left: 1px solid var(--app-line); background: var(--app-panel); }
-    .demo-chat-head { padding: 14px 11px 11px; border-bottom: 1px solid var(--app-line); color: #54496a; font-size: 9px; font-weight: 800; }
-    .demo-messages { display: grid; align-content: start; gap: 13px; padding: 13px 10px; }
-    .demo-message { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; gap: 6px; }
-    .demo-message .demo-avatar { width: 20px; height: 20px; font-size: 7px; }
-    .demo-message strong { color: #443956; font-size: 7px; }
-    .demo-message p { margin: 2px 0 0; color: #726785; font-size: 7px; line-height: 1.55; }
-    .demo-message time { margin-left: 4px; color: #9a90aa; font-size: 6px; }
-    .demo-input { min-height: 28px; margin: auto 9px 10px; padding: 7px; border: 1px solid var(--app-line); border-radius: 7px; background: white; color: #9a90aa; font-size: 7px; }
-    .demo-direct { min-height: 280px; display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; padding: 16px 10px; text-align: center; }
-    .demo-window[data-scene="message"] .demo-people,.demo-window[data-scene="message"] .demo-share,.demo-window[data-scene="message"] .demo-audio,.demo-window[data-scene="message"] .demo-dock,.demo-window[data-scene="message"] .demo-chat { display: none; }
-    .demo-window[data-scene="message"] .demo-direct { display: flex; }
-    .demo-direct .demo-avatar { width: 49px; height: 49px; font-size: 15px; box-shadow: 0 0 0 6px rgba(232, 51, 111, .09); }
-    .demo-direct strong { margin-top: 12px; font-size: 10px; }
-    .demo-direct p { max-width: 210px; margin: 7px 0 13px; color: var(--app-muted); font-size: 8px; line-height: 1.6; }
-    .demo-direct-thread { width: 100%; display: grid; gap: 7px; padding: 10px; border: 1px solid var(--app-line); border-radius: 9px; background: white; text-align: left; }
-    .demo-direct-thread i { width: 82%; height: 5px; border-radius: 5px; background: #e8e1f2; }
-    .demo-direct-thread i:nth-child(2) { width: 55%; margin-left: auto; background: #f6cddd; }
-    .demo-direct-thread i:nth-child(3) { width: 68%; }
-
-    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; counter-reset: step; }
-    .step { position: relative; padding-top: 22px; border-top: 1px solid var(--line); counter-increment: step; }
-    .step::before { color: var(--blue); content: "0" counter(step); font-size: 11px; font-weight: 750; letter-spacing: .12em; }
-    .step h3 { margin: 14px 0 8px; font-size: 22px; }
-    .step p { max-width: 310px; margin-bottom: 0; color: var(--muted); font-size: 13px; }
-
-    .control-panel {
-      display: grid;
-      grid-template-columns: .9fr 1.1fr;
-      gap: 58px;
-      align-items: center;
-      padding: clamp(28px, 6vw, 62px);
-      border: 1px solid var(--line);
-      border-radius: 17px;
-      background:
-        radial-gradient(ellipse at 100% 0%, rgba(40, 103, 137, .16), transparent 52%),
-        linear-gradient(145deg, #11171d, #0c1015);
-    }
-    .control-copy h2 { margin: 14px 0; font-size: clamp(36px, 4.2vw, 50px); line-height: 1.06; }
-    .control-copy p { margin-bottom: 0; color: var(--muted); font-size: 14px; }
-    .control-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-    .control-list li {
-      display: grid;
-      grid-template-columns: 34px 1fr;
-      align-items: start;
-      gap: 13px;
-      padding: 15px;
-      border: 1px solid rgba(193, 212, 232, .09);
-      border-radius: 11px;
-      background: rgba(5, 9, 13, .42);
-    }
-    .control-list svg { width: 19px; height: 19px; margin: 2px auto 0; color: var(--blue); }
-    .control-list strong { display: block; margin-bottom: 3px; color: #e5edf4; font-size: 13px; }
-    .control-list span { color: #96a3af; font-size: 12px; line-height: 1.65; }
-
-    .faq-list { display: grid; gap: 10px; max-width: 850px; }
-    .faq-list details { border: 1px solid var(--line); border-radius: 11px; background: rgba(15, 20, 26, .74); }
-    .faq-list summary {
-      position: relative;
-      padding: 18px 52px 18px 20px;
-      color: #e4ebf2;
+      background: var(--cyan);
+      color: #071016;
+      text-decoration: none;
       font-size: 14px;
-      font-weight: 650;
-      cursor: pointer;
-      list-style: none;
+      font-weight: 800;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
     }
-    .faq-list summary::-webkit-details-marker { display: none; }
-    .faq-list summary::after { position: absolute; top: 50%; right: 20px; color: var(--blue); content: "+"; font-size: 20px; font-weight: 400; transform: translateY(-50%); }
-    .faq-list details[open] summary::after { content: "−"; }
-    .faq-list details p { max-width: 710px; margin: 0; padding: 0 20px 19px; color: var(--muted); font-size: 13px; line-height: 1.75; }
-    .faq-list details a { color: var(--blue); text-underline-offset: 3px; }
+    .button:hover { transform: translateY(-2px); background: #9be7ff; }
+    .button.secondary { border-color: var(--line); background: rgba(255,255,255,.025); color: var(--text); }
+    .button.secondary:hover { border-color: rgba(120,215,244,.5); background: rgba(120,215,244,.07); }
+    .button.small { min-height: 40px; padding-inline: 14px; font-size: 12px; }
+    .button svg { width: 17px; height: 17px; }
 
-    .about-panel {
-      position: relative;
-      display: grid;
-      grid-template-columns: .8fr 1.2fr;
-      gap: 65px;
-      padding: clamp(28px, 6vw, 65px);
-      border: 1px solid rgba(102, 201, 244, .18);
+    .hero { min-height: 690px; display: grid; align-items: center; padding: 72px 0 84px; }
+    .hero-grid { display: grid; grid-template-columns: .88fr 1.12fr; align-items: center; gap: 34px; }
+    .kicker { display: inline-flex; align-items: center; gap: 9px; color: var(--cyan); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .kicker::before { width: 28px; height: 1px; background: currentColor; content: ""; }
+    h1, h2, h3 { margin: 0; font-family: "Arial Narrow", "Segoe UI", Arial, sans-serif; letter-spacing: -.045em; line-height: 1.03; }
+    h1 { max-width: 590px; margin: 20px 0 22px; font-size: clamp(54px, 7vw, 88px); }
+    .glow-word { color: var(--cyan); background: linear-gradient(100deg, #edfbff 5%, #78d7f4 48%, #55a5ed 100%); background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-copy { max-width: 520px; margin: 0 0 28px; color: #b2bdc7; font-size: 18px; line-height: 1.7; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .release-note { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; color: #7f8c98; font-size: 12px; }
+    .release-note::before { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(130,221,181,.55); content: ""; }
+
+    .product { position: relative; min-width: 0; }
+    .product::before { position: absolute; z-index: -1; inset: 8% -12% -10% 2%; border-radius: 50%; background: rgba(52, 157, 190, .16); filter: blur(70px); content: ""; }
+    .app {
+      width: 100%;
+      border: 1px solid rgba(210,226,238,.18);
       border-radius: 18px;
-      background:
-        radial-gradient(ellipse at 5% 0%, rgba(39, 120, 158, .15), transparent 55%),
-        #0d1217;
+      background: #10151c;
+      box-shadow: 0 36px 100px rgba(0,0,0,.48), 0 0 0 8px rgba(255,255,255,.018);
       overflow: hidden;
+      transform: perspective(1500px) rotateY(-3deg) rotateX(1deg);
     }
-    .about-mark {
-      min-height: 190px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(193, 212, 232, .1);
-      border-radius: 13px;
-      background: radial-gradient(circle, rgba(102, 201, 244, .11), transparent 65%);
-    }
-    .about-mark svg { width: 89px; height: 89px; filter: drop-shadow(0 0 22px rgba(102, 201, 244, .18)); }
-    .about-copy h2 { margin: 13px 0 15px; font-size: clamp(36px, 4vw, 48px); line-height: 1.06; }
-    .about-copy p { margin-bottom: 13px; color: var(--muted); font-size: 14px; }
-    .about-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .app-bar { height: 42px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-bottom: 1px solid var(--line); background: #0c1015; }
+    .app-bar i { width: 7px; height: 7px; border-radius: 50%; background: #3d4752; }
+    .app-bar span { margin-left: auto; color: #74818d; font-size: 9px; letter-spacing: .12em; }
+    .app-grid { min-height: 390px; display: grid; grid-template-columns: 150px minmax(240px,1fr) 172px; }
+    .rail { padding: 14px 9px; border-right: 1px solid var(--line); background: #0c1117; }
+    .rail-title { padding: 0 7px 8px; color: #71808d; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+    .rail-members { margin-top: 19px; }
+    .room { display: flex; align-items: center; gap: 7px; margin: 3px 0; padding: 8px 7px; border-radius: 8px; color: #929fab; font-size: 10px; }
+    .room.active { background: rgba(120,215,244,.1); color: #daf5ff; }
+    .room-symbol { width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid rgba(120,215,244,.18); border-radius: 6px; color: var(--cyan); font-size: 9px; }
+    .member { display: flex; align-items: center; gap: 7px; padding: 6px 7px 6px 15px; color: #87939f; font-size: 9px; }
+    .avatar { width: 22px; height: 22px; display: grid; place-items: center; flex: none; border-radius: 50%; background: linear-gradient(145deg,#66c8ea,#35639c); color: white; font-size: 8px; font-weight: 800; }
+    .avatar.pink { background: linear-gradient(145deg,#d68db4,#70459b); }
+    .avatar.green { background: linear-gradient(145deg,#79cca9,#317268); }
+    .member::after { width: 5px; height: 5px; margin-left: auto; border-radius: 50%; background: var(--green); content: ""; }
+    .stage { min-width: 0; display: flex; flex-direction: column; }
+    .stage-head { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; border-bottom: 1px solid var(--line); color: #dfe8ef; font-size: 11px; }
+    .live { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+    .live::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; content: ""; }
+    .people { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; padding: 14px; }
+    .person { min-height: 132px; display: grid; place-items: center; align-content: center; gap: 7px; border: 1px solid var(--line); border-radius: 11px; background: linear-gradient(145deg,#171d25,#10151b); color: #a8b4bf; font-size: 9px; }
+    .person.speaking { border-color: rgba(240,141,183,.48); box-shadow: inset 0 0 26px rgba(240,141,183,.06); }
+    .person .avatar { width: 38px; height: 38px; font-size: 11px; }
+    .person.speaking .avatar { box-shadow: 0 0 0 4px rgba(240,141,183,.12), 0 0 0 7px rgba(240,141,183,.18); }
+    .bars { height: 46px; display: flex; align-items: center; justify-content: center; gap: 3px; margin: auto 14px 12px; border: 1px solid rgba(120,215,244,.12); border-radius: 9px; background: rgba(120,215,244,.035); }
+    .bars i { width: 3px; height: var(--h); border-radius: 4px; background: linear-gradient(var(--cyan), #5370c7); }
+    .dock { display:flex; justify-content:center; gap:6px; padding: 0 14px 12px; }
+    .dock i { width:24px; height:24px; display:grid; place-items:center; border:1px solid var(--line); border-radius:7px; color:#9ca9b4; font-size:9px; font-style:normal; }
+    .dock i:last-child { border-color:transparent; background:#bd4b63; color:white; }
+    .chat { min-width: 0; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: #0f141a; }
+    .chat-head { padding: 14px 11px 10px; border-bottom:1px solid var(--line); color:#cfd8e0; font-size:9px; font-weight:800; }
+    .messages { display:grid; gap:13px; padding:13px 10px; }
+    .message { display:grid; grid-template-columns:21px 1fr; gap:6px; }
+    .message .avatar { width:21px; height:21px; }
+    .message b { color:#dce5ec; font-size:8px; }
+    .message time { margin-left:5px; color:#697784; font-size:7px; }
+    .message p { margin:2px 0 0; color:#94a1ad; font-size:8px; line-height:1.55; }
+    .chat-input { margin:auto 9px 10px; padding:7px; border:1px solid var(--line); border-radius:7px; color:#697784; font-size:7px; }
 
-    .final-cta { padding: 8px 0 110px; }
-    .cta-panel {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 28px;
-      padding: 40px 43px;
-      border: 1px solid rgba(102, 201, 244, .23);
-      border-radius: 15px;
-      background:
-        radial-gradient(ellipse at 10% 0%, rgba(61, 146, 188, .16), transparent 55%),
-        #0c1116;
-      overflow: hidden;
-    }
-    .cta-panel h2 { margin: 0 0 5px; font-size: clamp(27px, 3vw, 37px); }
-    .cta-panel p { margin: 0; color: var(--muted); font-size: 13px; }
-    .site-footer { border-top: 1px solid var(--line); }
-    .footer-inner { min-height: 91px; display: flex; align-items: center; justify-content: space-between; gap: 20px; color: #7e8a95; font-size: 11px; }
-    .footer-inner .brand { color: var(--text); font-size: 15px; }
-    .footer-inner .brand-mark { width: 27px; height: 27px; border-radius: 8px; }
-    .footer-inner .brand-mark svg { width: 18px; height: 18px; }
-    .footer-links { display: flex; gap: 21px; }
-    .footer-links a { color: #9ba7b1; text-decoration: none; }
-    .footer-links a:hover { color: var(--blue); }
+    .trust { display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; margin-top:-28px; padding:20px 0; border-block:1px solid var(--line); color:#87949f; font-size:12px; }
+    .trust strong { color:#d8e1e8; }
+    .trust i { width:3px; height:3px; border-radius:50%; background:var(--cyan); }
 
-    .reveal { opacity: 1; transform: none; }
-    .js-ready .reveal { opacity: 0; transform: translateY(18px); transition: opacity .65s var(--ease), transform .65s var(--ease); }
-    .js-ready .reveal.is-visible { opacity: 1; transform: none; }
-    [data-parallax] { transform: translate3d(0, var(--parallax-y, 0px), 0); }
+    .section { padding: 118px 0; }
+    .section-head { max-width:680px; margin-bottom:42px; }
+    .section-head h2 { margin:14px 0 15px; font-size:clamp(40px,5vw,62px); }
+    .section-head p { max-width:560px; margin:0; color:var(--muted); }
+    .features { display:grid; grid-template-columns:repeat(12,1fr); gap:14px; }
+    .feature { position:relative; min-height:254px; grid-column:span 4; padding:25px; border:1px solid var(--line); border-radius:15px; background:radial-gradient(ellipse at 100% 0%,rgba(60,140,174,.11),transparent 58%),linear-gradient(145deg,#11171e,#0d1116); overflow:hidden; }
+    .feature.wide { grid-column:span 8; }
+    .feature-icon { width:38px; height:38px; display:grid; place-items:center; margin-bottom:22px; border:1px solid rgba(120,215,244,.2); border-radius:10px; background:rgba(120,215,244,.07); color:var(--cyan); font-size:17px; }
+    .feature h3 { margin-bottom:9px; font-size:24px; }
+    .feature p { margin:0; color:var(--muted); font-size:13px; line-height:1.75; }
+    .feature-tags { position:absolute; right:22px; bottom:20px; display:flex; gap:7px; }
+    .feature-tags span { padding:7px 9px; border:1px solid rgba(120,215,244,.14); border-radius:8px; background:#10161c; color:#9fadb8; font-size:9px; }
 
-    @media (max-width: 900px) {
-      .hero { min-height: 0; padding-top: 75px; }
-      .hero-grid { grid-template-columns: 1fr; gap: 27px; }
-      .hero-copy { max-width: 610px; }
-      .scene { min-height: 420px; }
-      .app-window { margin-inline: auto; }
-      .chip-a { left: 5%; }
-      .chip-b { right: 4%; }
-      .feature-card { grid-column: span 6; }
-      .feature-card.wide { grid-column: span 6; }
-      .story-layout { grid-template-columns: 1fr; gap: 26px; }
-      .story-copy { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 0 26px; }
-      .story-intro { grid-column: 1 / -1; max-width: 620px; }
-      .story-tabs { grid-column: 1; }
-      .story-panels { grid-column: 2; grid-row: 2; min-height: 0; margin-top: 0; }
-      .story-demo-wrap { max-width: 720px; margin-inline: auto; }
-      .about-panel { grid-template-columns: .6fr 1.4fr; gap: 35px; }
-      .control-panel { grid-template-columns: 1fr; gap: 29px; }
+    .privacy { border-block:1px solid var(--line); background:radial-gradient(ellipse at 85% 50%,rgba(107,76,150,.13),transparent 45%),linear-gradient(110deg,#10141b,#0b0e13); }
+    .privacy-grid { display:grid; grid-template-columns:.78fr 1.22fr; align-items:center; gap:70px; }
+    .privacy h2 { margin:14px 0 16px; font-size:clamp(40px,5vw,60px); }
+    .privacy-copy > p { color:var(--muted); }
+    .privacy-list { display:grid; gap:10px; }
+    .privacy-item { display:grid; grid-template-columns:38px 1fr; gap:13px; padding:16px; border:1px solid var(--line); border-radius:12px; background:rgba(7,10,14,.42); }
+    .privacy-item b { width:38px; height:38px; display:grid; place-items:center; border-radius:9px; background:rgba(120,215,244,.08); color:var(--cyan); }
+    .privacy-item strong { display:block; margin-bottom:3px; font-size:13px; }
+    .privacy-item span { color:#96a3ae; font-size:12px; line-height:1.65; }
+
+    .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; counter-reset: step; }
+    .step { min-height:220px; padding:22px 0 0; border-top:1px solid var(--line); counter-increment:step; }
+    .step::before { color:var(--cyan); content:"0" counter(step); font-size:11px; font-weight:800; letter-spacing:.12em; }
+    .step h3 { margin:15px 0 8px; font-size:23px; }
+    .step p { max-width:320px; margin:0; color:var(--muted); font-size:13px; }
+
+    .faq { max-width:850px; }
+    details { border:1px solid var(--line); border-radius:11px; background:rgba(15,20,26,.74); }
+    details + details { margin-top:10px; }
+    summary { position:relative; padding:18px 52px 18px 20px; font-size:14px; font-weight:750; cursor:pointer; list-style:none; }
+    summary::-webkit-details-marker { display:none; }
+    summary::after { position:absolute; right:20px; top:50%; color:var(--cyan); content:"+"; font-size:20px; transform:translateY(-50%); }
+    details[open] summary::after { content:"−"; }
+    details p { max-width:710px; margin:0; padding:0 20px 19px; color:var(--muted); font-size:13px; }
+    details a { color:var(--cyan); text-underline-offset:3px; }
+
+    .cta { padding:0 0 100px; }
+    .cta-panel { display:flex; align-items:center; justify-content:space-between; gap:28px; padding:40px 43px; border:1px solid rgba(120,215,244,.22); border-radius:16px; background:radial-gradient(ellipse at 10% 0%,rgba(61,146,188,.16),transparent 55%),#0c1116; }
+    .cta h2 { margin-bottom:7px; font-size:clamp(29px,3vw,38px); }
+    .cta p { margin:0; color:var(--muted); font-size:13px; }
+    footer { border-top:1px solid var(--line); }
+    .footer { min-height:92px; display:flex; align-items:center; justify-content:space-between; gap:20px; color:#7e8a95; font-size:11px; }
+    .footer-links { display:flex; gap:18px; }
+    .footer-links a { color:#9ba7b1; text-decoration:none; }
+
+    @media (max-width:900px) {
+      .hero { min-height:0; }
+      .hero-grid { grid-template-columns:1fr; }
+      .hero-copy { max-width:650px; }
+      .product { max-width:720px; width:100%; margin-inline:auto; }
+      .feature { grid-column:span 6; }
+      .feature.wide { grid-column:span 6; }
+      .privacy-grid { grid-template-columns:1fr; gap:30px; }
     }
-    @media (max-width: 620px) {
-      .wrap { width: min(var(--content), calc(100% - 34px)); }
-      .nav { min-height: 66px; gap: 12px; }
-      .brand { font-size: 17px; }
-      .brand-mark { width: 31px; height: 31px; }
-      .nav-links { gap: 15px; }
-      .nav-links a { font-size: 11px; }
-      .nav-links li:nth-child(2), .nav-links li:nth-child(3), .nav-links li:nth-child(4) { display: none; }
-      .nav-cta { min-height: 36px; padding-inline: 11px; font-size: 10px; }
-      .hero { padding: 65px 0 66px; }
-      h1 { font-size: clamp(49px, 15vw, 76px); }
-      .hero-copy { font-size: 15px; }
-      .hero-actions { gap: 9px; }
-      .hero-actions .button { min-height: 45px; padding-inline: 13px; font-size: 12px; }
-      .scene { min-height: 340px; margin-inline: -5px; }
-      .app-window { transform: none; }
-      .window-body { grid-template-columns: 106px 1fr; min-height: 278px; }
-      .room-list { padding-inline: 6px; }
-      .room-item { gap: 5px; padding-inline: 5px; font-size: 8px; }
-      .room-user { padding-left: 17px; font-size: 8px; }
-      .room-caption { font-size: 8px; }
-      .message-list { gap: 12px; padding: 15px 10px; }
-      .message { grid-template-columns: 22px 1fr; gap: 6px; }
-      .message .avatar { width: 22px; height: 22px; }
-      .message p { font-size: 8px; }
-      .chip-a { top: 0; left: 0; }
-      .chip-b { right: 0; bottom: 0; }
-      .float-chip { padding: 8px 10px; font-size: 9px; }
-      .trust-line { flex-wrap: wrap; gap: 8px 12px; font-size: 10px; }
-      .section { padding: 83px 0; }
-      .section-heading { margin-bottom: 30px; }
-      .section-heading h2 { font-size: 40px; }
-      .section-heading p { font-size: 14px; }
-      .features-grid { gap: 10px; }
-      .feature-card, .feature-card.wide { min-height: 252px; grid-column: span 12; padding: 21px; }
-      .feature-card h3 { font-size: 22px; }
-      .feature-card p { font-size: 12px; }
-      .story-section { padding: 82px 0; }
-      .story-heading { margin-bottom: 30px; }
-      .story-heading h2 { font-size: 40px; }
-      .story-copy { display: block; }
-      .story-intro { margin-bottom: 17px; font-size: 12px; }
-      .story-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-      .story-tab { grid-template-columns: 1fr; justify-items: center; gap: 6px; min-height: 73px; padding: 8px 4px; text-align: center; }
-      .story-tab:hover { transform: translateY(-2px); }
-      .story-tab-icon { width: 29px; height: 29px; }
-      .story-tab-copy strong { font-size: 9px; }
-      .story-tab-copy small,.story-tab-arrow { display: none; }
-      .story-panels { min-height: 132px; margin-top: 18px; }
-      .story-panel h3 { font-size: 21px; }
-      .story-demo-caption { align-items: flex-start; flex-direction: column; gap: 3px; margin-bottom: 8px; font-size: 9px; }
-      .story-demo-caption small { font-size: 8px; }
-      .demo-layout { min-height: 330px; grid-template-columns: minmax(0, 1fr) minmax(120px, .78fr); }
-      .demo-rail,.demo-sidebar { display: none; }
-      .demo-main { padding: 12px 9px; }
-      .demo-people { gap: 6px; padding: 13px 0; }
-      .demo-person { min-height: 100px; }
-      .demo-chat-head { padding: 12px 8px 9px; font-size: 8px; }
-      .demo-messages { gap: 10px; padding: 11px 7px; }
-      .demo-input { margin-inline: 7px; }
-      .demo-share { min-height: 160px; }
-      .demo-direct { min-height: 254px; }
-      .steps { grid-template-columns: 1fr; gap: 23px; }
-      .step { padding-top: 16px; }
-      .control-panel { gap: 23px; padding: 24px; }
-      .control-copy h2 { font-size: 36px; }
-      .control-list li { gap: 9px; padding: 13px; }
-      .control-list span, .faq-list details p { font-size: 12px; }
-      .faq-list summary { padding: 16px 46px 16px 16px; font-size: 13px; }
-      .faq-list details p { padding: 0 16px 16px; }
-      .about-panel { grid-template-columns: 1fr; gap: 24px; padding: 25px; }
-      .about-mark { min-height: 135px; }
-      .about-mark svg { width: 65px; height: 65px; }
-      .about-copy h2 { font-size: 38px; }
-      .about-copy p { font-size: 13px; }
-      .about-links .button { min-height: 42px; padding-inline: 13px; font-size: 11px; }
-      .final-cta { padding-bottom: 76px; }
-      .cta-panel { align-items: flex-start; flex-direction: column; padding: 27px 22px; }
-      .cta-panel .button { width: 100%; }
-      .footer-inner { min-height: 120px; align-items: flex-start; flex-direction: column; justify-content: center; gap: 10px; padding-block: 16px; }
-      .footer-links { gap: 14px; }
+    @media (max-width:620px) {
+      .wrap { width:min(var(--max),calc(100% - 34px)); }
+      .nav { height:66px; }
+      .nav-links li:not(:last-child) { display:none; }
+      .nav-links { display:none; }
+      .hero { padding:58px 0 66px; }
+      h1 { font-size:clamp(48px,15vw,70px); }
+      .hero-copy { font-size:15px; }
+      .hero-actions .button { min-height:45px; padding-inline:13px; font-size:12px; }
+      .app { transform:none; }
+      .app-grid { min-height:325px; grid-template-columns:1fr 124px; }
+      .rail { display:none; }
+      .people { gap:6px; padding:10px; }
+      .person { min-height:105px; }
+      .chat-head { font-size:8px; }
+      .trust { margin-top:-5px; }
+      .section { padding:82px 0; }
+      .section-head { margin-bottom:30px; }
+      .section-head h2 { font-size:40px; }
+      .feature,.feature.wide { min-height:230px; grid-column:span 12; padding:21px; }
+      .feature h3 { font-size:22px; }
+      .feature p { font-size:12px; }
+      .privacy h2 { font-size:40px; }
+      .privacy-item { padding:13px; }
+      .steps { grid-template-columns:1fr; gap:18px; }
+      .step { min-height:0; padding-bottom:5px; }
+      summary { padding:16px 46px 16px 16px; font-size:13px; }
+      details p { padding:0 16px 16px; font-size:12px; }
+      .cta { padding-bottom:76px; }
+      .cta-panel { align-items:flex-start; flex-direction:column; padding:27px 22px; }
+      .cta-panel .button { width:100%; }
+      .footer { min-height:120px; align-items:flex-start; flex-direction:column; justify-content:center; gap:10px; }
     }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        scroll-behavior: auto !important;
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
-      }
-      [data-parallax] { transform: none !important; }
-      .js-ready .reveal { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion:reduce) {
+      html { scroll-behavior:auto; }
+      *,*::before,*::after { transition-duration:.01ms !important; }
     }
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#main">İçeriğe geç</a>
-  <header class="site-header">
+  <a class="skip" href="#main">İçeriğe geç</a>
+  <header class="header">
     <nav class="nav wrap" aria-label="Ana gezinme">
-      <a class="brand" href="#top" aria-label="Chiz ana sayfa">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none"><path d="M22.8 8.6a10.5 10.5 0 1 0 0 14.8" stroke="#f5f8fb" stroke-width="5" stroke-linecap="round"/><path d="M21.7 16h5.1" stroke="#66c9f4" stroke-width="3" stroke-linecap="round"/></svg>
-        </span>
-        <span>CHIZ</span>
-      </a>
+      <a class="brand" href="#top" aria-label="Chiz ana sayfa"><span class="brand-mark" aria-hidden="true"></span><span>CHIZ</span></a>
       <ul class="nav-links">
         <li><a href="#ozellikler">Özellikler</a></li>
-        <li><a href="#deneyim">Deneyim</a></li>
-        <li><a href="#nasil-calisir">Nasıl çalışır?</a></li>
+        <li><a href="#gizlilik">Mahremiyet</a></li>
+        <li><a href="#baslangic">Başlangıç</a></li>
         <li><a href="#sss">SSS</a></li>
-        <li><a href="#hakkinda">Hakkında</a></li>
       </ul>
-      <a class="button nav-cta" href="https://github.com/Chiz121/Chiz/releases/latest" target="_blank" rel="noopener noreferrer">
-        İndir
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
+      <a class="button small" href="https://github.com/Chiz121/Chiz/releases/download/v0.14.0/Chiz-Setup-0.14.0.exe" rel="noopener noreferrer">Windows indir</a>
     </nav>
   </header>
 
   <main id="main">
-    <section class="hero wrap" id="top" aria-labelledby="hero-title">
+    <section class="hero wrap" id="top">
       <div class="hero-grid">
-        <div class="hero-content reveal">
-          <span class="eyebrow">Sesin, arkadaşların, Chiz</span>
-          <h1 id="hero-title">Aynı odada,<br><span class="gradient-word">aynı frekansta.</span></h1>
-          <p class="hero-copy">Arkadaşlarınla sesli sohbete katıl, mesajlaş, kameranı ya da ekranını paylaş. Chiz, birlikte vakit geçirmek için tasarlanmış sade bir buluşma alanı.</p>
+        <div>
+          <span class="kicker">Sesin, arkadaşların, Chiz</span>
+          <h1>Aynı odada,<br><span class="glow-word">aynı frekansta.</span></h1>
+          <p class="hero-copy">Arkadaşlarınla sesli sohbet, oda mesajları, kamera ve ekran paylaşımı; gece oyunundan uzun çalışma oturumlarına kadar buluşmanın sade merkezi.</p>
           <div class="hero-actions">
-            <a class="button" href="https://github.com/Chiz121/Chiz/releases/latest" target="_blank" rel="noopener noreferrer">
+            <a class="button" href="https://github.com/Chiz121/Chiz/releases/download/v0.14.0/Chiz-Setup-0.14.0.exe" rel="noopener noreferrer">
               Windows için indir
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
-            <a class="button button-quiet" href="#deneyim">Chiz'i keşfet <span aria-hidden="true">↓</span></a>
+            <a class="button secondary" href="#ozellikler">Özelliklere bak ↓</a>
           </div>
-          <p class="hero-note">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            En güncel sürüm ve kurulum dosyası GitHub Releases'ta
-          </p>
+          <p class="release-note">Resmî v0.14.0 kurulum paketi · Windows</p>
         </div>
 
-        <div class="scene reveal" aria-label="Chiz arayüzünden ilham alan görsel sohbet önizlemesi">
-          <div class="scene-glow" data-parallax="-0.025" aria-hidden="true"></div>
-          <div class="float-chip chip-a" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3ZM6 10v1a6 6 0 0 0 12 0v-1m-6 7v4m-4 0h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-            <span>Sesli odalar<small>Birlikte, gerçek zamanlı</small></span>
-          </div>
-          <div class="app-window" role="img" aria-label="Ses odaları, katılımcılar ve sohbet mesajları gösteren Chiz arayüzü illüstrasyonu">
-            <div class="window-top"><i class="window-dot"></i><i class="window-dot"></i><i class="window-dot"></i><span class="window-label">CHIZ · SESLİ SOHBET</span></div>
-            <div class="window-body">
-              <div class="room-list">
-                <div class="room-caption">SES ODALARI</div>
-                <div class="room-item active"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3ZM6 10v1a6 6 0 0 0 12 0v-1m-6 7v4m-4 0h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Genel sohbet</div>
-                <div class="room-item"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18m7-14-14 10m0-10 14 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Oyun sesi</div>
-                <div class="room-item"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h16M7 8h10M9 16h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Sessiz çalışma</div>
-                <div class="room-item"><svg viewBox="0 0 24 24" fill="none"><path d="m8 5 12 7-12 7V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Film gecesi</div>
-                <div class="room-caption" style="margin-top:20px">ODADAKİLER</div>
-                <div class="room-user"><i class="avatar">D</i>Deniz<i class="room-online"></i></div>
-                <div class="room-user"><i class="avatar violet">E</i>Ece</div>
-                <div class="room-user"><i class="avatar green">M</i>Mert</div>
-              </div>
-              <div class="chat-preview">
-                <div class="chat-head"><span>⌗ &nbsp; Genel sohbet</span><span class="live-tag">BAĞLI</span></div>
-                <div class="message-list">
-                  <div class="message"><i class="avatar violet">E</i><div><b>Ece</b><time>21:08</time><p>Herkes burada mı? Birazdan oyuna geçelim ✨</p></div></div>
-                  <div class="message"><i class="avatar">D</i><div><b>Deniz</b><time>21:09</time><p>Buradayım, ekranı da açıyorum.</p></div></div>
-                  <div class="message"><i class="avatar green">M</i><div><b>Mert</b><time>21:09</time><p>Tamamdır, ses geliyor 🎧</p></div></div>
+        <div class="product">
+          <div class="app" role="img" aria-label="Chiz ses odası, konuşan üyeler ve oda sohbetini gösteren temsili arayüz">
+            <div class="app-bar"><i></i><i></i><i></i><span>CHIZ · SES ODASI</span></div>
+            <div class="app-grid">
+              <aside class="rail" aria-label="Temsili oda listesi">
+                <div class="rail-title">SES ODALARI</div>
+                <div class="room active"><b class="room-symbol">#</b>Genel sohbet</div>
+                <div class="room"><b class="room-symbol">⌁</b>Oyun sesi</div>
+                <div class="room"><b class="room-symbol">◐</b>Sessiz çalışma</div>
+                <div class="room"><b class="room-symbol">▶</b>Film gecesi</div>
+                <div class="rail-title rail-members">ODADAKİLER</div>
+                <div class="member"><i class="avatar pink">E</i>Ece</div>
+                <div class="member"><i class="avatar">D</i>Deniz</div>
+                <div class="member"><i class="avatar green">M</i>Mert</div>
+              </aside>
+              <section class="stage">
+                <div class="stage-head"><b># Genel sohbet</b><span class="live">BAĞLI</span></div>
+                <div class="people">
+                  <div class="person"><i class="avatar pink">E</i><b>Ece</b></div>
+                  <div class="person speaking"><i class="avatar">D</i><b>Deniz</b></div>
                 </div>
-                <div class="audio-bars" aria-hidden="true">
-                  <i style="--h:10px"></i><i style="--h:16px"></i><i style="--h:24px"></i><i style="--h:13px"></i><i style="--h:31px"></i><i style="--h:19px"></i><i style="--h:11px"></i><i style="--h:25px"></i><i style="--h:15px"></i><i style="--h:29px"></i><i style="--h:12px"></i><i style="--h:20px"></i><i style="--h:9px"></i><i style="--h:17px"></i><i style="--h:27px"></i><i style="--h:13px"></i><i style="--h:21px"></i><i style="--h:10px"></i>
+                <div class="bars" aria-hidden="true"><i style="--h:10px"></i><i style="--h:18px"></i><i style="--h:29px"></i><i style="--h:13px"></i><i style="--h:32px"></i><i style="--h:22px"></i><i style="--h:10px"></i><i style="--h:27px"></i><i style="--h:16px"></i><i style="--h:31px"></i><i style="--h:12px"></i><i style="--h:20px"></i></div>
+                <div class="dock" aria-hidden="true"><i>◉</i><i>▣</i><i>▰</i><i>×</i></div>
+              </section>
+              <aside class="chat" aria-label="Temsili oda sohbeti">
+                <div class="chat-head">ODA SOHBETİ</div>
+                <div class="messages">
+                  <div class="message"><i class="avatar pink">E</i><div><b>Ece</b><time>21:08</time><p>Herkes burada mı? Birazdan oyuna geçelim.</p></div></div>
+                  <div class="message"><i class="avatar">D</i><div><b>Deniz</b><time>21:09</time><p>Buradayım, ekranı açıyorum.</p></div></div>
+                  <div class="message"><i class="avatar green">M</i><div><b>Mert</b><time>21:09</time><p>Tamam, ses geliyor.</p></div></div>
                 </div>
-                <div class="window-controls" aria-hidden="true">
-                  <span class="control"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6 11a6 6 0 0 0 12 0m-6 6v4" stroke-width="2" stroke-linecap="round"/></svg></span>
-                  <span class="control"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8h16v11H4zM9 8l1-3h4l1 3m-3 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
-                  <span class="control is-live"><svg viewBox="0 0 24 24" fill="none"><path d="m8 5 12 7-12 7V5Z" stroke-width="2" stroke-linejoin="round"/></svg></span>
-                </div>
-              </div>
+                <div class="chat-input">Mesaj yaz…</div>
+              </aside>
             </div>
-          </div>
-          <div class="float-chip chip-b" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="m10 9 5 3-5 3V9Z" fill="currentColor"/></svg>
-            <span>Ekranını paylaş<small>Birlikte bakın, birlikte oynayın</small></span>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="wrap">
-      <div class="trust-line reveal" aria-label="Chiz hakkında kısa bilgiler">
-        <strong>Bağımsız bir proje</strong><span class="divider" aria-hidden="true"></span>
-        <span>Windows masaüstü uygulaması</span><span class="divider" aria-hidden="true"></span>
-        <span>Node.js · WebSocket · WebRTC</span>
-      </div>
-    </div>
+    <div class="wrap trust"><strong>Bağımsız bir proje</strong><i></i><span>Windows masaüstü + web/PWA kabuğu</span><i></i><span>Node.js · WebSocket · WebRTC</span></div>
 
-    <section class="section wrap" id="ozellikler" aria-labelledby="features-title">
-      <div class="section-heading reveal">
-        <span class="eyebrow">Bir arada olmanın yolları</span>
-        <h2 id="features-title">Sohbetin akışına<br>ayak uydurur.</h2>
-        <p>Bir odaya katıl, sesini aç, sohbete devam et. İhtiyaç duyduğun araçlar aynı yerde, karmaşadan uzak.</p>
+    <section class="section wrap" id="ozellikler">
+      <div class="section-head">
+        <span class="kicker">Bir arada olmanın yolları</span>
+        <h2>Sohbetin akışına ayak uydurur.</h2>
+        <p>Bir odaya katıl, sesini aç, sohbete devam et. İhtiyacın olan araçlar, sende değil; yanında.</p>
       </div>
-      <div class="features-grid">
-        <article class="feature-card wide reveal">
-          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3ZM6 10v1a6 6 0 0 0 12 0v-1m-6 7v4m-4 0h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
-          <h3>Sesli odalarda buluşun</h3>
-          <p>Genel sohbetten sessiz çalışmaya, farklı odalara geç. Konuşan kişiler görünür; mikrofonu ve dinlediğin sesi kolayca yönetebilirsin.</p>
-          <div class="card-visual" aria-hidden="true"><span class="room-pill">◉ &nbsp; Genel sohbet</span><span class="signal"><i style="--h:10px"></i><i style="--h:21px"></i><i style="--h:16px"></i><i style="--h:30px"></i><i style="--h:12px"></i><i style="--h:24px"></i><i style="--h:15px"></i><i style="--h:28px"></i><i style="--h:11px"></i></span></div>
+      <div class="features">
+        <article class="feature wide">
+          <div class="feature-icon" aria-hidden="true">◉</div>
+          <h3>Sesli odalarda buluş</h3>
+          <p>Genel sohbetten oyun oturumuna, sessiz çalışmadan film gecesine geç. Konuşan kişi, oda rolü ve el kaldırma akışı görünür; mikrofon ve dinleme kontrollerini yönetebilirsin.</p>
+          <div class="feature-tags"><span>Ses odaları</span><span>El kaldırma</span></div>
         </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-          <h3>Sohbet hep yanında</h3>
-          <p>Oda mesajları gönder, mesajlara yanıt ver ve geçmişte ara. Arkadaşlarına kodla istek gönderip doğrudan mesajlaş.</p>
-          <div class="card-visual" aria-hidden="true"><span class="room-pill">Mesaj gönder&nbsp; ↗</span></div>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">#</div>
+          <h3>Odayı konuştur</h3>
+          <p>Açık oda mesajlarını gönder, yanıtla, tepki ekle ve ara. Çizim tahtası, anket, plan kartı ve kısa oda notlarıyla etkinliği birlikte sürdür.</p>
+          <div class="feature-tags"><span>100 mesaj / oda</span></div>
         </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 22h8m-4-4v4m-2-12 5 3-5 3V10Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">▣</div>
           <h3>Ekranını veya kameranı aç</h3>
-          <p>Odadakilerle ekranını ya da kamera görüntünü paylaş. Ekran paylaşımının çözünürlüğünü ve kare hızını ayarlardan seç.</p>
-          <div class="card-visual" aria-hidden="true"><span class="screen-tile"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <p>Ekran veya kamera yayınını başlat, kalite ayarlarını seç ve yayınları tam ekrana aç. Birlikte izleme yalnızca onaylı HTTPS video kaynaklarıyla çalışır.</p>
+          <div class="feature-tags"><span>WebRTC</span></div>
         </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 14 8l5-2-2 5 5 2-5 2 2 5-5-2-2 5-2-5-5 2 2-5-5-2 5-2-2-5 5 2 2-5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
-          <h3>Kendine göre kişiselleştir</h3>
-          <p>Profil fotoğrafı, renk, durum ve banner seç. Temayı, arka planı ve konuşma halkasının görünümünü kendine göre düzenle.</p>
-          <div class="card-visual profile" aria-hidden="true"><span class="profile-ring"><i class="avatar">Ç</i></span><span>Senin tarzın</span></div>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">◎</div>
+          <h3>Arkadaşını bul</h3>
+          <p>Chiz koduyla arkadaş isteği gönder, çevrimdışı/çevrimiçi durumunu ve bulunduğu odanı gör. Davet gönderip bire bir mesajlaş veya kısa grup araması başlat.</p>
+          <div class="feature-tags"><span>8 kişiye kadar</span></div>
         </article>
-        <article class="feature-card wide reveal">
-          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10v4m4-8v12m4-16v20m4-15v10m4-7v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
-          <h3>Sesi kendi ortamına göre ayarla</h3>
-          <p>Mikrofon ve hoparlörünü seç; bas-konuşu, yankı engellemeyi ve otomatik kazancı kullan. Gürültü kapısı, alçak kesme ve isteğe bağlı RNNoise / GTCRN temizleme seçenekleriyle mikrofon sesini düzenle.</p>
-          <div class="card-visual" aria-hidden="true"><span class="noise-tag">RNNoise</span><span class="noise-tag">GTCRN</span><span class="signal"><i style="--h:13px"></i><i style="--h:24px"></i><i style="--h:16px"></i><i style="--h:29px"></i><i style="--h:18px"></i><i style="--h:10px"></i><i style="--h:25px"></i></span></div>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm12 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
-          <h3>Arkadaşlarını bul</h3>
-          <p>Chiz kodunu paylaş, arkadaşlık isteği gönder. Çevrimiçi arkadaşlarının hangi odada olduğunu görüp katılabilirsin.</p>
-          <div class="card-visual" aria-hidden="true"><span class="avatar-stack"><i class="avatar">D</i><i class="avatar violet">E</i><i class="avatar green">M</i></span></div>
+        <article class="feature wide">
+          <div class="feature-icon" aria-hidden="true">≋</div>
+          <h3>Sesi ortamına göre ayarla</h3>
+          <p>Mikrofon, hoparlör ve kişi bazlı ses seviyelerini seç. Yankı/gürültü engelleme, gürültü kapısı, alçak kesme, RNNoise, GTCRN, müzik modu ve bas-konuş seçeneklerini kullan.</p>
+          <div class="feature-tags"><span>Ses filtresi</span><span>Cihaz seçimi</span></div>
         </article>
       </div>
     </section>
 
-    <section class="story-section" id="deneyim" aria-labelledby="story-title">
-      <div class="wrap">
-        <div class="story-heading reveal">
-          <span class="eyebrow">Buluşma, sizin akışınızda</span>
-          <h2 id="story-title">Sohbetin şekli değişir.<br><span class="gradient-word">Buluşma aynı yerde.</span></h2>
-          <p>Ses odası, ekran paylaşımı ve mesajlar; arkadaşlarınla geçirdiğin zamana uyum sağlar.</p>
+    <section class="section privacy" id="gizlilik">
+      <div class="wrap privacy-grid">
+        <div class="privacy-copy">
+          <span class="kicker">Mahremiyet sınırları</span>
+          <h2>Ne koruyabildiğini açıkça anla.</h2>
+          <p>Chiz için mahremiyet tek bir “şifreli” sözüyle anlatılamaz. Yeni hesap DM'lerinde belirli bir şifreleme yolu bulunur; oda, ses/video ve dosya gibi diğer akışlar aynı kapsamda korunmaz.</p>
         </div>
-        <div class="story-layout">
-          <div class="story-copy reveal">
-            <p class="story-intro">Bir kullanım seç; Chiz'in farklı parçalarının bir araya gelişini keşfet. Görsel, seçimlerine göre değişir.</p>
-            <div class="story-tabs" role="tablist" aria-label="Chiz ile buluşma biçimleri">
-              <button class="story-tab" id="story-tab-voice" type="button" role="tab" aria-selected="true" aria-controls="story-panel-voice" tabindex="0" data-scene="voice">
-                <span class="story-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm-6 8v1a6 6 0 0 0 12 0v-1m-6 7v3m-4 0h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-                <span class="story-tab-copy"><strong>Ses odası</strong><small>Konuşun, mesajlaşın</small></span>
-                <span class="story-tab-arrow" aria-hidden="true">→</span>
-              </button>
-              <button class="story-tab" id="story-tab-share" type="button" role="tab" aria-selected="false" aria-controls="story-panel-share" tabindex="-1" data-scene="share">
-                <span class="story-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 22h8m-4-4v4m-2-11 5 3-5 3v-6Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                <span class="story-tab-copy"><strong>Ekranı paylaş</strong><small>Birlikte bakın</small></span>
-                <span class="story-tab-arrow" aria-hidden="true">→</span>
-              </button>
-              <button class="story-tab" id="story-tab-message" type="button" role="tab" aria-selected="false" aria-controls="story-panel-message" tabindex="-1" data-scene="message">
-                <span class="story-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8 8 0 0 1-3.5-.8L4 20l1.3-4.5A7.2 7.2 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 12h8m-8 3h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-                <span class="story-tab-copy"><strong>Mesajlaş</strong><small>Yazıyla devam et</small></span>
-                <span class="story-tab-arrow" aria-hidden="true">→</span>
-              </button>
-            </div>
-            <div class="story-panels">
-              <div class="story-panel" id="story-panel-voice" role="tabpanel" aria-labelledby="story-tab-voice" tabindex="0">
-                <h3>Önce ses. Sohbet de yanında.</h3>
-                <p>Odaya katılan kişileri bir bakışta gör; konuşurken oda mesajlarını yan tarafta sürdür.</p>
-                <span class="story-detail">Ses odası + oda sohbeti</span>
-              </div>
-              <div class="story-panel" id="story-panel-share" role="tabpanel" aria-labelledby="story-tab-share" tabindex="0" hidden>
-                <h3>Ekranını aç, birlikte bakın.</h3>
-                <p>Paylaşacağın ekranı veya pencereyi seç; görüntü, odada canlı bir önizleme olarak görünür.</p>
-                <span class="story-detail">Ekran ya da kamera paylaşımı</span>
-              </div>
-              <div class="story-panel" id="story-panel-message" role="tabpanel" aria-labelledby="story-tab-message" tabindex="0" hidden>
-                <h3>Mesajla başla, yanıtla.</h3>
-                <p>Arkadaşlarınla doğrudan mesajlaş; oda sohbetinde de mesajlara yanıt verip konuşmanın bağlamını koru.</p>
-                <span class="story-detail">Doğrudan mesaj + oda mesajı</span>
-              </div>
-            </div>
-          </div>
-          <div class="story-demo-wrap reveal">
-            <div class="story-demo-caption">
-              <span>Chiz arayüzünden esinlenen çizim</span>
-              <small>Gerçek ekran görüntüsü değildir</small>
-            </div>
-            <div class="demo-window" id="story-demo" data-scene="voice" role="img" aria-label="Chiz'in ses odası, katılımcı kartları ve oda mesajlarını gösteren arayüz çizimi">
-              <div class="demo-topbar" aria-hidden="true">
-                <i class="demo-dot"></i><i class="demo-dot"></i><i class="demo-dot"></i>
-                <span class="demo-brand"><i class="demo-brand-mark">C</i> CHIZ</span>
-                <span class="demo-window-label">BİRLİKTE, AYNI YERDE</span>
-              </div>
-              <div class="demo-layout" aria-hidden="true">
-                <div class="demo-rail">
-                  <span class="demo-rail-mark">C</span><span class="demo-rail-rule"></span>
-                  <span class="demo-rail-item is-active">◉</span><span class="demo-rail-item">✳</span><span class="demo-rail-item">+</span>
-                </div>
-                <aside class="demo-sidebar">
-                  <p class="demo-side-title">SESLİ ODALAR</p>
-                  <div class="demo-room is-active">Genel sohbet</div>
-                  <div class="demo-room">Oyun sesi</div>
-                  <div class="demo-room">Sessiz çalışma</div>
-                  <div class="demo-room">Film gecesi</div>
-                  <div class="demo-side-spacer"></div>
-                  <p class="demo-side-title">ARKADAŞLAR</p>
-                  <div class="demo-friend"><i class="demo-avatar pink">E</i>Ece</div>
-                  <div class="demo-friend"><i class="demo-avatar blue">D</i>Deniz</div>
-                </aside>
-                <div class="demo-main">
-                  <div class="demo-main-head"><strong id="demo-title">Genel sohbet</strong><span class="demo-connected">ODADA</span></div>
-                  <div class="demo-people">
-                    <div class="demo-person is-speaking"><i class="demo-avatar pink">E</i><strong>Ece</strong><small>Konuşuyor</small></div>
-                    <div class="demo-person"><i class="demo-avatar blue">D</i><strong>Deniz</strong><small>Mikrofon açık</small></div>
-                    <div class="demo-person"><i class="demo-avatar green">M</i><strong>Mert</strong><small>Dinliyor</small></div>
-                    <div class="demo-person"><i class="demo-avatar">S</i><strong>Sen</strong><small>Odaya katıldın</small></div>
-                  </div>
-                  <div class="demo-share">
-                    <div class="demo-share-card"><small>PAYLAŞILAN PENCERE</small><div class="demo-share-lines"><i></i><i></i><i></i></div></div>
-                  </div>
-                  <div class="demo-audio" aria-hidden="true">
-                    <i style="--bar-height:8px"></i><i style="--bar-height:14px"></i><i style="--bar-height:23px"></i><i style="--bar-height:12px"></i><i style="--bar-height:28px"></i><i style="--bar-height:18px"></i><i style="--bar-height:11px"></i><i style="--bar-height:25px"></i><i style="--bar-height:15px"></i><i style="--bar-height:21px"></i><i style="--bar-height:9px"></i>
-                  </div>
-                  <div class="demo-dock"><span class="demo-control">◖</span><span class="demo-control">▣</span><span class="demo-control leave">↗</span></div>
-                  <div class="demo-direct">
-                    <i class="demo-avatar pink">E</i><strong>Ece ile mesajlaşma</strong>
-                    <p>Arkadaşınla bire bir sohbetini burada sürdür.</p>
-                    <div class="demo-direct-thread"><i></i><i></i><i></i></div>
-                  </div>
-                </div>
-                <aside class="demo-chat">
-                  <div class="demo-chat-head">ODA SOHBETİ</div>
-                  <div class="demo-messages">
-                    <div class="demo-message"><i class="demo-avatar pink">E</i><div><strong>Ece<time>21:08</time></strong><p>Herkes burada mı?</p></div></div>
-                    <div class="demo-message"><i class="demo-avatar blue">D</i><div><strong>Deniz<time>21:09</time></strong><p>Buradayım, hazırım.</p></div></div>
-                    <div class="demo-message"><i class="demo-avatar green">M</i><div><strong>Mert<time>21:09</time></strong><p>Ses geliyor 🎧</p></div></div>
-                  </div>
-                  <div class="demo-input">Mesaj yaz…</div>
-                </aside>
-              </div>
-            </div>
-          </div>
+        <div class="privacy-list">
+          <div class="privacy-item"><b>01</b><div><strong>Yeni hesap DM'lerinde E2EE</strong><span>İki hesap arkadaşsa ve anahtar kurulmuşsa yeni DM'ler Web Crypto RSA-OAEP ve AES-GCM ile şifrelenir. Özel kurtarma parolasıyla şifreli anahtar yedeği açılır.</span></div></div>
+          <div class="privacy-item"><b>02</b><div><strong>Oda ve ses akışı farklı</strong><span>Oda sohbeti, dosyalar, ses/video ve eski anonim DM'ler uçtan uca şifrelenmez. WebRTC eşler arasıdır; bağlantı kurulamazsa TURN kullanılabilir.</span></div></div>
+          <div class="privacy-item"><b>03</b><div><strong>Saklama sınırı görünür</strong><span>Açık oda geçmişi oda başına en fazla 100 mesaj ve 30 gün tutulur. Hesaplar, oturumlar ve açık oda verileri sunucu veri dizininde saklanabilir; barındırma ve disk yedekleri bu kontrolün dışındadır.</span></div></div>
         </div>
       </div>
     </section>
 
-    <section class="section wrap" id="nasil-calisir" aria-labelledby="steps-title">
-      <div class="section-heading reveal">
-        <span class="eyebrow">Başlamak kolay</span>
-        <h2 id="steps-title">Üç adımda sohbete.</h2>
-        <p>Kurulum dosyasından ilk sesli odaya kadar, başlangıç için gerekenler.</p>
+    <section class="section wrap" id="baslangic">
+      <div class="section-head">
+        <span class="kicker">Üç adım, hiçbir karmaşa yok</span>
+        <h2>Kur; odaya geç.</h2>
       </div>
       <div class="steps">
-        <article class="step reveal"><h3>Uygulamayı indir</h3><p>GitHub Releases sayfasından güncel Windows kurulum dosyasını indirip çalıştır.</p></article>
-        <article class="step reveal"><h3>Adını belirle</h3><p>Chiz'i aç, sohbette görünecek adını yaz ve mikrofon ayarlarını kontrol et.</p></article>
-        <article class="step reveal"><h3>Odaya katıl</h3><p>Bir ses odası seç, arkadaşlarına Chiz kodunu gönder ve sohbete başlayın.</p></article>
+        <article class="step"><h3>Chiz'i indir</h3><p>Windows için v0.14.0 NSIS kurulum paketini GitHub Releases'taki resmî bağlantıdan indir.</p></article>
+        <article class="step"><h3>Oturumunu aç</h3><p>İsteğe bağlı hesap oluştur veya misafir olarak dene. Arkadaş kodunla kişileri bul ve oda daveti gönder.</p></article>
+        <article class="step"><h3>Sesini aç</h3><p>Mikrofon ve hoparlörünü seç, bir oda oluştur veya hazır odalara katıl. Kamera ve ekranı yalnızca ihtiyacın olduğunda paylaş.</p></article>
       </div>
     </section>
 
-    <section class="section wrap" aria-labelledby="control-title">
-      <div class="control-panel reveal">
-        <div class="control-copy">
-          <span class="eyebrow">Kendi ritmin, kendi ayarların</span>
-          <h2 id="control-title">Sohbetin kontrolü sende.</h2>
-          <p>Herkesin mikrofonu, cihazı ve konuşma alışkanlığı farklı. Chiz'in ayarları, buluşmayı kendi kullanımına göre düzenlemene yardımcı olur.</p>
-        </div>
-        <ul class="control-list">
-          <li>
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3ZM6 10v1a6 6 0 0 0 12 0v-1m-6 7v4m-4 0h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-            <span><strong>Mikrofonunu ayarla</strong>Mikrofon ve çıkış cihazını seç; yankı engelleme, otomatik kazanç ve gürültü azaltma seçeneklerini ihtiyacına göre düzenle.</span>
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3v3m0 4v11m7-18v8m0 4v6m7-18v6m0 4v8M2 6h6m1 8h6m1-6h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-            <span><strong>Konuşma biçimini seç</strong>Bas-konuşu etkinleştir, mikrofon hassasiyetini düzenle veya beş dakika etkileşim olmadığında mikrofonu otomatik kapatmayı kullan.</span>
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 14 8l5-2-2 5 5 2-5 2 2 5-5-2-2 5-2-5-5 2 2-5-5-2 5-2-2-5 5 2 2-5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
-            <span><strong>Profilini kişiselleştir</strong>Adını, durumunu, profil görünümünü ve uygulama temasını kendine uygun hale getir.</span>
-          </li>
-        </ul>
+    <section class="section wrap" id="sss">
+      <div class="section-head"><span class="kicker">Net cevaplar</span><h2>Sık sorulanlar</h2></div>
+      <div class="faq">
+        <details><summary>Chiz ile konuşmalarım uçtan uca şifreleniyor mu?</summary><p>Tüm konuşmalar değil. v0.14.0'da arkadaş olduğu ve anahtarları kurulmuş hesaplar arasındaki yeni bire bir DM'ler Web Crypto ile şifrelenir. Ses/video, açık oda sohbetleri, dosyalar ve eski anonim DM'ler E2EE kapsamına girmez.</p></details>
+        <details><summary>Açık odalar ve sohbetler herkese görünür mü?</summary><p>Açık odalara katılabilen kullanıcılar oda sohbetini ve son 100 mesajı görebilir. Geçmiş sunucuda en fazla 30 gün tutulur. Özel grup daveti erişimi taşıyıcı sırla kontrol eder ve bağlantıya sahip olanlar katılabilir.</p></details>
+        <details><summary>Sesli mesaj kaydı veya çeviri yapabiliyor muyum?</summary><p>v0.14.0'daki tarayıcı altyazısı yalnızca cihazdaki varsayılan mikrofon için kullanılabilir; uzak konuşmacıları kapsamaz ve çeviri desteği yoktur. Sesli mesaj kaydı ve saklama bu sürümde bulunmaz.</p></details>
+        <details><summary>Windows dışında kullanılabilir mi?</summary><p>Proje web uygulaması olarak Node.js sunucusuyla tarayıcıda çalışabilir ve PWA kabuğu yüklenebilir. HTTPS veya localhost üzerinden mikrofon, kamera ve ekran izinleri gerekir. Windows NSIS kurulum paketi mevcut resmî sürümün kurulum yolu.</p></details>
+        <details><summary>Ücretsiz mi?</summary><p>Bu sayfa fiyat, kota veya kurumsal garanti iddiası taşımaz. v0.14.0'ın resmî kurulum dosyasını ve sürüm notlarını <a href="https://github.com/Chiz121/Chiz/releases/tag/v0.14.0" target="_blank" rel="noopener noreferrer">GitHub Release sayfasından</a> kontrol edebilirsin.</p></details>
       </div>
     </section>
 
-    <section class="section wrap" id="sss" aria-labelledby="faq-title">
-      <div class="section-heading reveal">
-        <span class="eyebrow">Merak edilenler</span>
-        <h2 id="faq-title">Başlamadan önce.</h2>
-        <p>İndirme, ses odaları ve arkadaş ekleme hakkında kısa yanıtlar.</p>
-      </div>
-      <div class="faq-list reveal">
-        <details>
-          <summary>Chiz'i nereden indirebilirim?</summary>
-          <p>Güncel Windows kurulum dosyası <a href="https://github.com/Chiz121/Chiz/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> sayfasında. Sürümler ve değişiklik notları da aynı yerde yayımlanır.</p>
-        </details>
-        <details>
-          <summary>Arkadaşlarımı nasıl eklerim?</summary>
-          <p>Uygulamadaki Chiz kodunu arkadaşınla paylaş. Arkadaşlık isteği göndermek için arkadaşının kodunu kullanabilir; isteği kabul edildiğinde arkadaş listenden sohbete geçebilirsin.</p>
-        </details>
-        <details>
-          <summary>Ses odalarında neler yapabilirim?</summary>
-          <p>Mikrofonla konuşabilir, oda mesajlarını kullanabilir ve ekranını ya da kameranı paylaşabilirsin. Mikrofon erişimi gerekir; web tarayıcısında mikrofon izni için bağlantının HTTPS veya localhost üzerinden açılması gerekir.</p>
-        </details>
-        <details>
-          <summary>Kendi ses odalarımı oluşturabilir miyim?</summary>
-          <p>Oda listesi sunucu yapılandırmasındaki <code>ROOMS</code> listesinden düzenlenebilir. Teknik kurulum adımları ve proje notları <a href="https://github.com/Chiz121/Chiz" target="_blank" rel="noopener noreferrer">GitHub deposunda</a> yer alır.</p>
-        </details>
-        <details>
-          <summary>Bir sorunla karşılaşırsam ya da önerim varsa ne yapabilirim?</summary>
-          <p><a href="https://github.com/Chiz121/Chiz/issues" target="_blank" rel="noopener noreferrer">GitHub üzerinden sorun bildirebilir</a> veya yeni özellik önerisi paylaşabilirsin. Geri bildirimler Chiz'in gelişmesine yardımcı olur.</p>
-        </details>
-      </div>
-    </section>
-
-    <section class="section wrap" id="hakkinda" aria-labelledby="about-title">
-      <div class="about-panel reveal">
-        <div class="about-mark" aria-hidden="true">
-          <svg viewBox="0 0 100 100" fill="none"><path d="M70 24a33 33 0 1 0 0 52" stroke="#f4f7fb" stroke-width="10" stroke-linecap="round"/><path d="M68 50h17" stroke="#66c9f4" stroke-width="6" stroke-linecap="round"/></svg>
-        </div>
-        <div class="about-copy">
-          <span class="eyebrow">Hakkında</span>
-          <h2 id="about-title">Arkadaşlarla sohbet için, özenle.</h2>
-          <p>Chiz, bağımsız bir geliştirici tarafından tek başına geliştiriliyor. Amaç; arkadaşlarınla kolayca sesli sohbet edebileceğin sıcak ve pratik bir yer sunmak.</p>
-          <p>Geri bildirimlerle adım adım gelişen bu projeyi inceleyebilir, sorun bildirebilir veya GitHub üzerinden katkıda bulunabilirsin.</p>
-          <div class="about-links">
-            <a class="button button-quiet" href="https://github.com/Chiz121/Chiz" target="_blank" rel="noopener noreferrer">GitHub projesi <span aria-hidden="true">↗</span></a>
-            <a class="button button-quiet" href="https://github.com/Chiz121/Chiz/issues" target="_blank" rel="noopener noreferrer">Geri bildirim gönder <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="final-cta wrap" aria-label="Chiz'i indir">
-      <div class="cta-panel reveal">
-        <div><h2>Sohbetiniz kaldığı yerden.</h2><p>Chiz'i keşfet, arkadaşlarınla aynı odada buluş.</p></div>
-        <a class="button" href="https://github.com/Chiz121/Chiz/releases/latest" target="_blank" rel="noopener noreferrer">
-          Güncel sürümü indir
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
+    <section class="cta">
+      <div class="wrap cta-panel">
+        <div><h2>Bir sonraki buluşma burada başlasın.</h2><p>Chiz v0.14.0 — Windows kurulum paketi.</p></div>
+        <a class="button" href="https://github.com/Chiz121/Chiz/releases/download/v0.14.0/Chiz-Setup-0.14.0.exe" rel="noopener noreferrer">Chiz'i indir <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-inner wrap">
-      <a class="brand" href="#top">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M22.8 8.6a10.5 10.5 0 1 0 0 14.8" stroke="#f5f8fb" stroke-width="5" stroke-linecap="round"/><path d="M21.7 16h5.1" stroke="#66c9f4" stroke-width="3" stroke-linecap="round"/></svg></span>
-        <span>CHIZ</span>
-      </a>
-      <span>Bağımsız geliştirilen bir sesli sohbet uygulaması.</span>
-      <div class="footer-links">
-        <a href="#sss">SSS</a>
-        <a href="https://github.com/Chiz121/Chiz" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://github.com/Chiz121/Chiz/releases/latest" target="_blank" rel="noopener noreferrer">Sürümler</a>
-        <a href="https://github.com/Chiz121/Chiz/issues" target="_blank" rel="noopener noreferrer">Geri bildirim</a>
-      </div>
+  <footer>
+    <div class="wrap footer">
+      <a class="brand" href="#top" aria-label="Chiz ana sayfa"><span class="brand-mark" aria-hidden="true"></span><span>CHIZ</span></a>
+      <span>Bağımsız iletişim deneyimi.</span>
+      <div class="footer-links"><a href="https://github.com/Chiz121/Chiz" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://github.com/Chiz121/Chiz/releases/tag/v0.14.0" target="_blank" rel="noopener noreferrer">v0.14.0</a></div>
     </div>
   </footer>
-
-  <script>
-    (() => {
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const revealItems = document.querySelectorAll(".reveal");
-      if (!reduceMotion && "IntersectionObserver" in window) {
-        document.documentElement.classList.add("js-ready");
-        const observer = new IntersectionObserver((entries, currentObserver) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-visible");
-              currentObserver.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
-        revealItems.forEach(item => observer.observe(item));
-      }
-
-      const storyTabs = Array.from(document.querySelectorAll(".story-tab[role='tab']"));
-      const storyPanels = Array.from(document.querySelectorAll(".story-panel[role='tabpanel']"));
-      const storyTablist = document.querySelector(".story-tabs");
-      const storyDemo = document.getElementById("story-demo");
-      const demoTitle = document.getElementById("demo-title");
-      const demoStatus = document.querySelector(".demo-connected");
-      const storyStates = {
-        voice: {
-          panel: "story-panel-voice",
-          title: "Genel sohbet",
-          status: "ODADA",
-          label: "Chiz'in katılımcı kartları ve oda mesajlarıyla ses odasını gösteren arayüz çizimi"
-        },
-        share: {
-          panel: "story-panel-share",
-          title: "Genel sohbet",
-          status: "PAYLAŞIM",
-          label: "Chiz'in ses odasında paylaşılan pencere ve oda mesajlarını gösteren arayüz çizimi"
-        },
-        message: {
-          panel: "story-panel-message",
-          title: "Ece ile mesajlaşma",
-          status: "SOHBET",
-          label: "Chiz'in arkadaşla doğrudan mesajlaşma görünümünden esinlenen arayüz çizimi"
-        }
-      };
-      const storyOrientation = window.matchMedia("(max-width: 620px)");
-      if (storyTablist) storyTablist.setAttribute("aria-orientation", storyOrientation.matches ? "horizontal" : "vertical");
-      if (storyOrientation.addEventListener) {
-        storyOrientation.addEventListener("change", event => {
-          if (storyTablist) storyTablist.setAttribute("aria-orientation", event.matches ? "horizontal" : "vertical");
-        });
-      }
-      const activateStoryTab = (tab, focusTab) => {
-        const scene = tab.dataset.scene;
-        const state = storyStates[scene];
-        if (!state) return;
-        storyTabs.forEach(item => {
-          const selected = item === tab;
-          item.setAttribute("aria-selected", String(selected));
-          item.tabIndex = selected ? 0 : -1;
-        });
-        storyPanels.forEach(panel => { panel.hidden = panel.id !== state.panel; });
-        if (storyDemo) {
-          storyDemo.dataset.scene = scene;
-          storyDemo.setAttribute("aria-label", state.label);
-          if (!reduceMotion) {
-            storyDemo.classList.remove("scene-change");
-            void storyDemo.offsetWidth;
-            storyDemo.classList.add("scene-change");
-          }
-        }
-        if (demoTitle) demoTitle.textContent = state.title;
-        if (demoStatus) demoStatus.textContent = state.status;
-        if (focusTab) tab.focus();
-      };
-      storyTabs.forEach((tab, index) => {
-        tab.addEventListener("click", () => activateStoryTab(tab, false));
-        tab.addEventListener("keydown", event => {
-          const vertical = storyTablist && storyTablist.getAttribute("aria-orientation") === "vertical";
-          const previousKey = vertical ? "ArrowUp" : "ArrowLeft";
-          const nextKey = vertical ? "ArrowDown" : "ArrowRight";
-          let nextIndex = index;
-          if (event.key === previousKey) nextIndex = (index - 1 + storyTabs.length) % storyTabs.length;
-          else if (event.key === nextKey) nextIndex = (index + 1) % storyTabs.length;
-          else if (event.key === "Home") nextIndex = 0;
-          else if (event.key === "End") nextIndex = storyTabs.length - 1;
-          else return;
-          event.preventDefault();
-          activateStoryTab(storyTabs[nextIndex], true);
-        });
-      });
-
-      const parallaxItems = document.querySelectorAll("[data-parallax]");
-      if (!reduceMotion && parallaxItems.length) {
-        let frame = 0;
-        const updateParallax = () => {
-          frame = 0;
-          parallaxItems.forEach(item => {
-            const factor = Number(item.getAttribute("data-parallax")) || 0;
-            const offset = Math.max(-24, Math.min(24, window.scrollY * factor));
-            item.style.setProperty("--parallax-y", `${offset.toFixed(1)}px`);
-          });
-        };
-        window.addEventListener("scroll", () => {
-          if (!frame) frame = window.requestAnimationFrame(updateParallax);
-        }, { passive: true });
-        updateParallax();
-      }
-    })();
-  </script>
 </body>
 </html>
