@@ -75,9 +75,10 @@ test("message pinning has server protocol, panel, search, and renderer actions",
 });
 
 test("feature release metadata is updated", () => {
-  assert.equal(pkg.version, "0.13.0");
-  assert.match(releases.title, /0\.13\.0/);
-  assert.match(releases.title, /Profil vitrini ve oda selamları/);
+  assert.equal(pkg.version, "0.14.0");
+  assert.match(releases.title, /0\.14\.0/);
+  assert.match(releases.title, /Odaya katılma sesi/);
+  assert.ok(releases.highlights.some(highlight => /katılma sesi/i.test(highlight)));
   assert.ok(releases.highlights.length >= 5);
 });
 

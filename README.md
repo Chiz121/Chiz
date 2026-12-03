@@ -175,6 +175,7 @@ Uygulamadaki sürüm bilgisi `package.json`'dan, sürüm notları `public/releas
 | `public/preload.js` | Electron arayüzüyle sınırlı ve güvenli IPC köprüsü. |
 | `public/crypto.js` | Web Crypto tabanlı DM şifreleme ve kullanıcı denetimli kurtarma yedeği. |
 | `public/room-activities.js` | Oda çizim tahtası, anket, plan kartı, not ve birlikte izleme arayüzü. |
+| `public/room-join-sound.js` | Gerçek oda katılımlarını doğrulayan, yalnızca yerel kısa katılma sesi. |
 | `public/picker.html` | Electron'daki ekran/pencere kaynağı seçicisi. |
 | `public/sw.js`, `public/manifest.json` | PWA uygulama kabuğu önbelleği ve yükleme metadata'sı. |
 | `public/rnnoise/` | RNNoise/GTCRN ses işleme modülleri ve WASM dosyaları. |
